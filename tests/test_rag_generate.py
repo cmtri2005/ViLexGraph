@@ -49,7 +49,7 @@ def test_empty_retrieval_never_enables_model_knowledge_or_calls_provider(monkeyp
     monkeypatch.setattr(llm, "complete", lambda *a, **kw: pytest.fail("empty retrieval called provider"))
     system, _, ids = generate.build_prompt("q", "2024-05-01", [], with_context=True)
     assert system == generate.SYSTEM and ids == []
-    got = generate.answer("q", "2024-05-01", [])
+    got = generate.answer("q", "2024-05-01", [], complete=llm.complete)
     assert got.text == "" and got.answerable is True and got.citations == ()
     assert got.abstention_reason == "no_evidence"
     assert (got.prompt_tokens, got.completion_tokens) == (0, 0)
@@ -64,7 +64,7 @@ def test_model_knowledge_mode_cannot_be_combined_with_evidence():
 def test_unresolved_labels_survive_as_diagnostics(monkeypatch):
     raw = "TRẢ LỜI: a\nHIỆU LỰC: còn\nCĂN CỨ: [1], [999]"
     monkeypatch.setattr(llm, "complete", lambda *a, **kw: llm.Completion(raw, "fake", "fake", 0.0))
-    got = generate.answer("q", "2024-05-01", [unit(1)])
+    got = generate.answer("q", "2024-05-01", [unit(1)], complete=llm.complete)
     assert got.citations == (unit(1).unit_id,)
     assert got.citation_errors == ("unresolved_label:[999]",)
     assert not generate.format_ok(raw, got.citations, has_evidence=True, errors=got.citation_errors)

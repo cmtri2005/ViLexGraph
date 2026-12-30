@@ -15,11 +15,13 @@ import json
 import re
 import sqlite3
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Callable
 
+from .graphx import SEEDS, Graph, expand
+from .hits import RRF_K, Hit
 from .systems import SystemSpec
 from .temporal import predicate
 
@@ -27,19 +29,6 @@ MAX_TERMS = 30          # an OR of every word in a long question scans most of t
 MIN_TERM = 2
 CTX_WEIGHT = 1.0        # when the header is in play
 NO_CTX_WEIGHT = 0.0
-RRF_K = 60              # standard reciprocal-rank offset
-
-
-@dataclass(frozen=True, slots=True)
-class Hit:
-    """One candidate, with each signal that put it there kept apart."""
-
-    unit_id: str
-    signals: dict[str, float] = field(default_factory=dict)
-
-    @property
-    def score(self) -> float:
-        return sum(self.signals.values())
 
 
 def fuse_rrf(lexical_hits: list[Hit], dense_hits: list[Hit], k: int) -> list[Hit]:
@@ -346,14 +335,10 @@ def searcher(corpus, spec: SystemSpec, cache: "RetrievalCache | None" = None, *,
         raise RuntimeError(f"{spec.name} needs the embeddings: pass --embed <dir>")
     if spec.query_expansion and expansions is None:
         raise RuntimeError(f"{spec.name} expands queries: pass an expansion store")
-    graph = None
-    if spec.expand or spec.ppr:
-        from .graphx import Graph  # late: graphx imports Hit from this module
-        graph = Graph(corpus)
+    graph = Graph(corpus) if spec.expand or spec.ppr else None
 
     @lru_cache(maxsize=1)
     def seed_hits(question: str) -> tuple[Hit, ...]:
-        from .graphx import SEEDS
         return tuple(lexical(corpus, question, "", layer=spec.layer, tier="none",
                              context=spec.context, k=SEEDS))
 
@@ -372,7 +357,7 @@ def searcher(corpus, spec: SystemSpec, cache: "RetrievalCache | None" = None, *,
             pool_key = RetrievalCache.key(pool_spec(spec), question, as_of) if cache and reranker else None
             found = cache.get(pool_key) if pool_key else None
             if found is None and spec.query_expansion:
-                from .expansion import fuse_many
+                from .expansion import fuse_many     # late: needs fcntl, absent on Windows
                 rankings = []
                 for query in expansions.queries(question):
                     rankings.append(lexical(corpus, query, as_of, layer=spec.layer, tier=spec.temporal,
@@ -402,7 +387,6 @@ def searcher(corpus, spec: SystemSpec, cache: "RetrievalCache | None" = None, *,
             from .expansion import ppr_rank
             found = ppr_rank(graph, found, spec.k)
         elif graph is not None:
-            from .graphx import expand
             initial = None
             if spec.expand_edges == "rel_up":
                 initial = seeds(question, as_of)

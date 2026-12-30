@@ -11,7 +11,7 @@ import hashlib
 import sqlite3
 from pathlib import Path
 
-from .framework.corpus import Corpus, Unit
+from .framework.corpus import Corpus
 
 MODEL = "dangvantuan/vietnamese-embedding"      # reads word-segmented text, 256 positions
 MAX_TOKENS = 256
@@ -31,19 +31,16 @@ def embed(index: Path, out: Path, layer: str, *, shard_size: int = 20_000, batch
         CREATE TABLE IF NOT EXISTS unit (unit_id TEXT PRIMARY KEY, sha TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS text (sha TEXT PRIMARY KEY, shard INTEGER NOT NULL, row INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);""")
-    source = corpus.db.execute("SELECT value FROM meta WHERE key='build_inputs'").fetchone()
     want = {"model": MODEL, "layer": layer, "max_seq_length": str(MAX_TOKENS),
-            "text": "pyvi(Unit.retrieval_text(True))", "index": source[0] if source else ""}
+            "text": "pyvi(Unit.retrieval_text(True))", "index": corpus.build_inputs()}
     meta = dict(db.execute("SELECT key, value FROM meta"))
     if meta and {k: meta.get(k) for k in want} != want:
-        raise SystemExit(f"{out} was built from another index or model; use another --out")
+        raise ValueError(f"{out} was built from another index or model; use another --out")
     db.executemany("INSERT OR REPLACE INTO meta VALUES (?,?)", want.items())
     last = int(meta.get("last_rowid", 0))
     shard = db.execute("SELECT COALESCE(MAX(shard) + 1, 0) FROM text").fetchone()[0]
     model = SentenceTransformer(MODEL)
     model.max_seq_length = MAX_TOKENS
-    select = Corpus._SELECT.replace("SELECT ", "SELECT u.rowid AS rid, ", 1) + \
-        " WHERE u.layer = ? AND u.rowid > ? ORDER BY u.rowid LIMIT ?"
     pending: dict[str, str] = {}
     owners: list[tuple[str, str]] = []
 
@@ -63,13 +60,11 @@ def embed(index: Path, out: Path, layer: str, *, shard_size: int = 20_000, batch
         pending.clear()
         owners.clear()
 
-    while rows := corpus.db.execute(select, (layer, last, READ)).fetchall():
-        for row in rows:
-            fields = dict(row)
-            last = fields.pop("rid")
-            text = Unit(**fields).retrieval_text(True)
+    while rows := corpus.units_after(layer, last, READ):
+        for last, unit in rows:
+            text = unit.retrieval_text(True)
             sha = hashlib.sha256(text.encode()).hexdigest()
-            owners.append((fields["unit_id"], sha))
+            owners.append((unit.unit_id, sha))
             if sha not in pending and not db.execute("SELECT 1 FROM text WHERE sha=?", (sha,)).fetchone():
                 pending[sha] = text
         if len(pending) >= shard_size:

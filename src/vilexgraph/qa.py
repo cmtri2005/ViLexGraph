@@ -61,12 +61,11 @@ class Engine:
         dense = Dense(Path(embed) / spec.layer) if spec.dense else None
         if dense:
             self.count_tokens = _phobert_counter(dense.meta["model"])
-        scope = self.corpus.db.execute("SELECT value FROM meta WHERE key='build_inputs'").fetchone()
         store = None
         if spec.query_expansion:
             from .framework.expansion import ExpansionStore
             store = ExpansionStore(expansions or Path("outputs/query_expansions.jsonl"), self._expand)
-        self.search = searcher(self.corpus, spec, RetrievalCache(cache, scope[0] if scope else ""),
+        self.search = searcher(self.corpus, spec, RetrievalCache(cache, self.corpus.build_inputs()),
                                dense=dense, expansions=store)
 
     def _expand(self, system: str, user: str):
@@ -96,7 +95,8 @@ class Engine:
             return result | {"evidence": self.evidence(units, as_of)}
 
         def call(evidence):
-            return generate.answer(question, as_of, evidence, with_context=spec.context, prompt=spec.prompt,
+            return generate.answer(question, as_of, evidence, complete=llm.complete,
+                                   with_context=spec.context, prompt=spec.prompt,
                                    validity=self.validity(evidence) if spec.validity_note else None,
                                    provider=self.provider, model=self.model,
                                    allow_model_knowledge=not spec.retrieves, **SETTINGS)
@@ -123,7 +123,7 @@ class Engine:
             return f"lệnh sửa đổi, bãi bỏ trong {law}"
         names, node = [], unit.provision_id
         while node:
-            row = self.corpus.db.execute("SELECT level, title, parent_id FROM provisions WHERE id=?", (node,)).fetchone()
+            row = self.corpus.provision(node)
             if row is None:
                 break
             short = re.match(r"(Điểm|Khoản|Điều)\s+[\w.]*\w", row["title"] or "")

@@ -15,7 +15,7 @@ import json
 import os
 from pathlib import Path
 
-from .retrieve import RRF_K, Hit
+from .hits import RRF_K, Hit
 
 N_REWRITES = 3
 PPR_DAMPING = 0.5          # HippoRAG's restart setting
@@ -171,7 +171,7 @@ def ppr_rank(graph, hits: list[Hit], k: int, *, hops: int = PPR_HOPS) -> list[Hi
     scores = personalized_pagerank(edges, seeds)
     provision_nodes = [n for n in scores if n.startswith("provision:")]
     unit_of: dict[str, str] = {}
-    for unit_id in graph._units_of(provision_nodes, "asis"):
+    for unit_id in corpus.units_of(provision_nodes, "asis"):
         pid = corpus.unit(unit_id).provision_id
         unit_of.setdefault(pid, unit_id)
     ranked = []

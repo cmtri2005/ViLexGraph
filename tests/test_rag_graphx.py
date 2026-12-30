@@ -167,7 +167,7 @@ def test_deferred_instruction_date_controls_expansion_and_verification(graph, ti
         db.execute("INSERT INTO units(unit_id,layer,kind,provision_id,document_id,instruction_from,text) "
                    "VALUES (?, 'asis', 'instruction', ?, 'delayed_actor', '2025-01-01', '')", (uid, CLAUSE))
     assert (uid in g.rel(CLAUSE, tier=tier, as_of=as_of)) is expected
-    assert (uid in g._admit([uid], tier, as_of)) is expected
+    assert (uid in g.corpus.admitted([uid], tier, as_of)) is expected
     assert invalid_units(corpus, tier, as_of, [uid]) == (() if expected else (uid,))
     assert windows_for(corpus, uid, tier) == [("2025-01-01", None)]
 

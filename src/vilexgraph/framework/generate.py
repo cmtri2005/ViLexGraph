@@ -12,8 +12,6 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from .. import llm
-
 SYSTEM = """Bạn là trợ lý pháp luật Việt Nam. Bạn trả lời câu hỏi về nội dung quy định \
 tại MỘT MỐC THỜI GIAN cụ thể.
 
@@ -213,16 +211,16 @@ def _normalise_force(value: str) -> str:
     return "unknown"
 
 
-def answer(question: str, as_of: str, units, *, with_context: bool = True, validity=None,
+def answer(question: str, as_of: str, units, *, complete, with_context: bool = True, validity=None,
            prompt: str = "default", provider: str | None = None, model: str | None = None,
            allow_model_knowledge: bool = False, **settings) -> Answer:
-    """One answer for one (question, date); `settings` go to `llm.complete`."""
+    """One answer for one (question, date); `complete` calls the model (`llm.complete`) and receives `settings`."""
     system, user, ids = build_prompt(question, as_of, units, with_context=with_context, validity=validity,
                                      prompt=prompt, allow_model_knowledge=allow_model_knowledge)
     if not ids and not allow_model_knowledge:
         return Answer("", True, (), "TRẢ LỜI:\nHIỆU LỰC: không rõ\nCĂN CỨ:", "none", "none", 0, 0,
                       citation_errors=("missing_citations",), abstention_reason="no_evidence")
-    done = llm.complete(system, user, provider=provider, model=model, **settings)
+    done = complete(system, user, provider=provider, model=model, **settings)
     text, answerable, citations = parse(done.text, ids)
     return Answer(text, answerable, citations, done.text, done.provider, done.model,
                   done.prompt_tokens, done.completion_tokens,

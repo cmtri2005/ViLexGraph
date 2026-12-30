@@ -28,6 +28,8 @@ from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 
+from .temporal import INSTRUCTION_STARTED, predicate
+
 ANCESTOR_LEVELS = ("Part", "Chapter", "Section", "Subsection", "Article")
 HEADING_CHARS = 150          # an ancestor contributes its heading, never its body
 BATCH = 20_000
@@ -439,6 +441,62 @@ class Corpus:
     def document(self, document_id: str) -> sqlite3.Row | None:
         return self.db.execute("SELECT * FROM documents WHERE document_id=?",
                                (document_id,)).fetchone()
+
+    def build_inputs(self) -> str:
+        """Fingerprint of the sources this index was built from."""
+        row = self.db.execute("SELECT value FROM meta WHERE key='build_inputs'").fetchone()
+        return row[0] if row else ""
+
+    def units_after(self, layer: str, rowid: int, limit: int) -> list[tuple[int, Unit]]:
+        """The next `limit` units of a layer in storage order, each with its rowid."""
+        select = self._SELECT.replace("SELECT ", "SELECT u.rowid AS rid, ", 1)
+        rows = self.db.execute(f"{select} WHERE u.layer = ? AND u.rowid > ? ORDER BY u.rowid LIMIT ?",
+                               (layer, rowid, limit))
+        return [(fields.pop("rid"), Unit(**fields)) for fields in map(dict, rows)]
+
+    # -- provision tree and instructions ---------------------------------------------------
+
+    def provision(self, provision_id: str) -> sqlite3.Row | None:
+        return self.db.execute("SELECT level, title, parent_id FROM provisions WHERE id=?",
+                               (provision_id,)).fetchone()
+
+    def parent(self, provision_id: str) -> str | None:
+        row = self.provision(provision_id)
+        return row["parent_id"] if row else None
+
+    def children(self, provision_id: str, limit: int) -> list[str]:
+        return [r[0] for r in self.db.execute(
+            "SELECT id FROM provisions WHERE parent_id=? ORDER BY order_index LIMIT ?", (provision_id, limit))]
+
+    def instructions(self, provision_id: str, limit: int, *, started_by: str | None = None) -> list[str]:
+        """Instructions aimed at a provision; with `started_by`, only those already in effect then."""
+        where, params = (f" AND {INSTRUCTION_STARTED}", [started_by]) if started_by is not None else ("", [])
+        return [r[0] for r in self.db.execute(
+            "SELECT u.unit_id FROM units u WHERE u.kind='instruction' AND u.provision_id=?"
+            f"{where} ORDER BY u.unit_id LIMIT ?", [provision_id, *params, limit])]
+
+    def units_of(self, provision_ids: list[str], layer: str) -> list[str]:
+        """The units that stand for these provisions in `layer`."""
+        if not provision_ids:
+            return []
+        marks = ",".join("?" * len(provision_ids))
+        kind = "provision" if layer == "asis" else "version"
+        return [r[0] for r in self.db.execute(
+            f"SELECT unit_id FROM units WHERE layer=? AND kind=? AND provision_id IN ({marks})",
+            [layer, kind, *provision_ids])]
+
+    def admitted(self, unit_ids: list[str], tier: str, as_of: str) -> list[str]:
+        """Keep the units this tier admits at `as_of`, in the order given."""
+        if not unit_ids or tier == "none":
+            return unit_ids
+        marks = ",".join("?" * len(unit_ids))
+        kept = set()
+        for op, (clause, params) in (("=", (INSTRUCTION_STARTED, [as_of])), ("!=", predicate(tier, as_of))):
+            kept.update(r[0] for r in self.db.execute(
+                "SELECT u.unit_id FROM units u LEFT JOIN documents d ON d.document_id = u.document_id"
+                f" WHERE u.unit_id IN ({marks}) AND u.kind {op} 'instruction' AND {clause}",
+                [*unit_ids, *params]))
+        return [u for u in unit_ids if u in kept]
 
     @property
     def lexical(self) -> bool:
