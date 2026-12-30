@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vilexgraph"
+version = "1.0.0"
+description = "Temporal-aware knowledge graph RAG for point-in-time Vietnamese legal question answering"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["requests", "markdown-it-py"]
+
+[project.optional-dependencies]
+dense = ["numpy", "pyvi", "torch", "transformers", "sentence-transformers"]
+dev = ["pytest", "numpy"]
+
+[project.scripts]
+vilexgraph = "vilexgraph.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+vilexgraph = ["web.html", "framework/*.txt", "build/vocab/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "scripts"]

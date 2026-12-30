@@ -1,0 +1,97 @@
+"""The Temporal Verifier: re-reads the units an answer cites against the system's own tier.
+
+    off      leave the answer alone
+    warn     leave the answer alone, record what would have been rejected
+    reject   drop invalid citations and regenerate once from the valid evidence; if nothing valid
+             remains, or the second answer still cites an invalid unit, abstain
+
+**Abstention is "I did not answer", never "it is not in force".** It returns `answerable=True` with
+an empty text and the cause on the `Verdict`. Retrieval and expansion already apply the same tier,
+so the verifier is a last check: in the thesis experiments it changed no score.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+
+from .generate import Answer
+from .temporal import in_force, windows_for
+
+
+@dataclass(frozen=True, slots=True)
+class Verdict:
+    """What the Verifier did to one answer."""
+
+    mode: str
+    action: str                      # off | pass | flagged | regenerated | abstained
+    checked: int = 0                 # citations examined
+    invalid: tuple[str, ...] = ()    # cited units outside 𝒰ₜ in the first answer
+    cause: str | None = None         # set when action == abstained
+
+    def as_dict(self) -> dict:
+        return {"mode": self.mode, "action": self.action, "checked": self.checked,
+                "invalid": list(self.invalid), "cause": self.cause}
+
+
+def invalid_units(corpus, tier: str, as_of: str, unit_ids) -> tuple[str, ...]:
+    """Those of `unit_ids` that are not in force at `as_of` under `tier`.
+
+    Tier `none` has no windows to consult, so it admits everything — it must not
+    fall through to `in_force`, which reads the absent window as "never in force".
+    """
+    if tier == "none":
+        return ()
+    return tuple(u for u in unit_ids if not in_force(windows_for(corpus, u, tier), as_of))
+
+
+def verify(corpus, *, mode: str, tier: str, as_of: str, units, answer: Answer,
+           regenerate) -> tuple[Answer, Verdict]:
+    """Apply `mode` to `answer`.
+
+    `units` is the evidence the answer was generated from; `regenerate(units)`
+    produces a new `Answer` from a (smaller) evidence list. Only the answer's own
+    citations are judged: an invalid unit that was shown but not cited is not
+    something the answer asserts.
+    """
+    if mode == "off":
+        return answer, Verdict("off", "off")
+    shown = {u.unit_id for u in units}
+    problem = _citation_problem(answer, shown)
+    if problem:
+        if mode == "warn":
+            return answer, Verdict(mode, "flagged", len(answer.citations), cause=problem)
+        return _abstain(answer, mode, len(answer.citations), (), problem)
+    bad = invalid_units(corpus, tier, as_of, answer.citations)
+    checked = len(answer.citations)
+    if not bad:
+        return answer, Verdict(mode, "pass", checked)
+    if mode == "warn":
+        return answer, Verdict(mode, "flagged", checked, bad)
+
+    # reject: one retry on the evidence that survives the tier.
+    refused = set(invalid_units(corpus, tier, as_of, shown))
+    kept = [u for u in units if u.unit_id not in refused]
+    if not kept:
+        return _abstain(answer, mode, checked, bad, "no_valid_evidence")
+    second = regenerate(kept)
+    if _citation_problem(second, {u.unit_id for u in kept}):
+        return _abstain(second, mode, checked, bad, "invalid_citations_after_regeneration")
+    if invalid_units(corpus, tier, as_of, second.citations):
+        return _abstain(second, mode, checked, bad, "invalid_after_regeneration")
+    return second, Verdict(mode, "regenerated", checked, bad)
+
+
+def _abstain(answer: Answer, mode: str, checked: int, bad, cause: str):
+    empty = replace(answer, text="", answerable=True, citations=(), abstention_reason=cause)
+    return empty, Verdict(mode, "abstained", checked, bad, cause)
+
+
+def _citation_problem(answer: Answer, shown: set[str]) -> str | None:
+    if answer.abstention_reason:
+        return answer.abstention_reason
+    if answer.citation_errors:
+        return "unresolved_citations"
+    if not answer.citations:
+        return "missing_citations"
+    if not set(answer.citations) <= shown:
+        return "citation_not_in_evidence"
+    return None

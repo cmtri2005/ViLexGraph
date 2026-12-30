@@ -1,0 +1,266 @@
+\chapter{Bộ dữ liệu ViLexTime}
+\label{chap:data}
+
+ViLexTime đặt cùng một câu hỏi ở nhiều ngày. Nếu nội dung điều khoản thay đổi giữa hai ngày, hệ thống phải tìm được phần lời văn tương ứng ở mỗi ngày. Nếu điều khoản bị bãi bỏ, hệ thống phải nhận ra thời điểm câu hỏi không còn đáp án theo điều khoản đó.
+
+\section{Nhiệm vụ và đơn vị đánh giá}
+\label{sec:data-task}
+
+Đơn vị dữ liệu của ViLexTime là \emph{mẫu đánh giá}, gồm một câu hỏi $x$ và một mốc thời gian $t$. Mỗi mẫu đánh giá (sau đây gọi tắt là \emph{mẫu}) tương ứng với một dòng trong tệp dữ liệu. Câu hỏi không chứa ngày, số hiệu văn bản, số điều hay số khoản. Mốc $t$ được cung cấp riêng để thể hiện thời điểm phát sinh sự việc. Mỗi mẫu đánh giá ghi nhận các thông tin sau.
+\begin{itemize}
+  \item điều khoản có còn hiệu lực tại $t$ không (\texttt{answerable});
+  \item nếu còn, phiên bản có hiệu lực tại $t$ (\texttt{version\_id}), lời văn của phiên bản đó và một hoặc vài đoạn trích nguyên văn làm đáp án (\emph{span đáp án});
+  \item tập đơn vị trong kho văn bản được chấp nhận làm bằng chứng đúng (\path{accepted_evidence}).
+\end{itemize}
+
+Trong ViLexTime, \emph{chuỗi phiên bản của một đơn vị pháp lý} (lineage) gồm một điều khoản và các phiên bản kế tiếp nhau của điều khoản đó; từ đây khóa luận dùng thuật ngữ lineage. Các mẫu thuộc cùng một lineage dùng chung câu hỏi và khác nhau ở mốc thời gian. Do đó, 706 mẫu không tương ứng với 706 câu hỏi độc lập. Khi ước lượng khoảng tin cậy, khóa luận lấy mẫu lại theo lineage (Chương~\ref{chap:exp}).
+
+Với những điều khoản có thay đổi về nội dung được hỏi, các mốc được chọn ở hai phía của lần thay đổi. Cách chọn này tạo thành cặp tương phản theo thời gian. Cùng một câu trả lời có thể đúng ở mốc trước và sai ở mốc sau. Nếu hệ thống đưa cả lời văn của hai phiên bản vào một câu trả lời, quy tắc chấm ở Chương~\ref{chap:exp} cũng tính lỗi đối với phần lời văn sai tại mốc đang xét.
+
+Bộ dữ liệu đo khả năng tìm đúng điều khoản, chọn đúng phiên bản và trích đúng lời văn. Nó không đánh giá việc tư vấn một vụ việc, xác định thẩm quyền hay giải quyết xung đột giữa các văn bản. ``Đúng'' trong phép chấm là đúng với phiên bản có hiệu lực theo kho và theo các quy tắc đã công bố.
+
+\section{Quy trình xây dựng}
+\label{sec:data-build}
+
+Kho dữ liệu ở Chương~\ref{chap:kg} cung cấp lời văn, phiên bản, khoảng hiệu lực và các ngày dùng để chọn mốc. Từ những dữ liệu này, mô hình ngôn ngữ viết câu hỏi và chọn đoạn trích làm đáp án. Nhóm dùng AI để sàng lọc sơ bộ các ứng viên rồi kiểm tra lại kết quả bằng tay. Hai sinh viên luật đánh giá và gán nhãn độc lập cho các trường hợp đạt yêu cầu (Hình~\ref{fig:data-pipeline}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{diagram/Hinh4_1.pdf}
+\caption{Quy trình xây dựng ViLexTime}
+\label{fig:data-pipeline}
+\end{figure}
+
+\subsection{Quy tắc phiên bản}
+
+Thời điểm kết thúc của một phiên bản phải có căn cứ bằng văn bản, chẳng hạn thời hạn ghi trong văn bản hoặc quy định thay thế, sửa đổi hay bãi bỏ. Khóa luận quy ước rằng khi đơn vị cha hết hiệu lực, các đơn vị con cũng hết hiệu lực. Quy ước này phù hợp với cách văn bản tác động thường bãi bỏ cả một chương hay một điều mà không liệt kê từng khoản, và được dùng nhất quán trong lan truyền hiệu lực (Mục~\ref{sec:kg-pipeline}). ViLexTime chỉ ghi nhận chuyển tiếp giữa các phiên bản khi nội dung pháp lý thay đổi. Vì vậy, những thay đổi thuần túy về hình thức, việc đổi tên cơ quan sau đợt sắp xếp bộ máy năm 2025 mà vẫn giữ nguyên nhiệm vụ, hay việc tự động cập nhật dẫn chiếu đều không tạo phiên bản mới trong bộ dữ liệu.
+
+\subsection{Chọn chuỗi phiên bản của điều khoản}
+
+Lineage được chọn theo bốn nhóm, mỗi nhóm có điều kiện riêng:
+\begin{itemize}
+  \item \texttt{control} gồm các điều khoản chỉ có một phiên bản, thuộc văn bản còn hiệu lực và có đơn vị cha chưa bị bãi bỏ. Nhóm đối chứng này dùng để kiểm tra xem hệ thống có giữ nguyên câu trả lời ở các mốc khác nhau hay không.
+  \item \texttt{two\_versions}: hai câu trả lời khác nhau cho cùng câu hỏi theo thời gian, và thay đổi phải chạm vào đúng nội dung được hỏi. Phân nhóm \texttt{near\_identical} gồm các cặp phiên bản giống nhau từ 90\% trở lên, chỉ khác ở một mức tiền, một thời hạn, một chủ thể, một phạm vi hay một điều kiện.
+  \item \texttt{multi\_versions}: từ ba câu trả lời khác nhau trở lên.
+  \item \texttt{repealed}: điều khoản bị bãi bỏ trực tiếp, hoặc gián tiếp vì đơn vị cha bị bãi bỏ, và nội dung không được chuyển sang nơi khác. Trước mốc bãi bỏ câu hỏi có đáp án; sau mốc bãi bỏ câu trả lời đúng là khẳng định điều khoản không còn hiệu lực.
+\end{itemize}
+
+\subsection{Chọn ngày hỏi}
+
+Với lineage có các khoảng hiệu lực $[s_1, e_1), [s_2, e_2), \ldots$, mỗi câu hỏi được đặt ở hai chế độ mốc:
+\begin{align}
+T^{\mathrm{boundary}} &= \{\, e_i - 1,\ e_i \mid e_i \text{ là một ngày chuyển tiếp} \,\}, \label{eq:boundary}\\
+T^{\mathrm{mid}} &\subseteq \{\, t \mid \exists i:\ s_i + 30 \le t \le e_i - 30 \,\}. \label{eq:mid}
+\end{align}
+Ở chế độ \texttt{boundary}, hai mốc được chọn là ngày ngay trước và ngày bắt đầu có hiệu lực của thay đổi. Để trả lời đúng ở cả hai mốc, hệ thống phải xác định chính xác ngày chuyển tiếp. Ở chế độ \texttt{mid\_interval}, mỗi mốc cách hai đầu khoảng hiệu lực ít nhất 30 ngày. Chế độ này đánh giá khả năng chọn đúng phiên bản ở thời điểm cách xa ngày chuyển tiếp. Mốc muộn nhất được phép chọn là ngày chụp kho (17/09/2026). Khóa luận dùng \texttt{mid\_interval} cho đánh giá chính và báo cáo riêng kết quả của \texttt{boundary}.
+
+Với nhóm có sửa đổi, mỗi phiên bản được hỏi tại một ngày trong khoảng hiệu lực. Với nhóm đối chứng, các ngày hỏi nằm trong cùng khoảng hiệu lực. Với nhóm bãi bỏ, hai ngày hỏi nằm trước và sau ngày bãi bỏ. Đối với khoảng còn mở, nhóm lấy ngày chụp kho làm giới hạn trên.
+
+Một mẫu có khoảng quan sát chỉ dài 56 ngày, từ 23/07/2026 đến ngày chụp kho. Nhóm chọn trung điểm 20/08/2026, cách hai đầu 28 ngày. Đây là ngoại lệ duy nhất của quy tắc 30 ngày. Nếu bỏ mẫu này, chênh lệch độ chính xác giữa hệ đề xuất và truy xuất lai chỉ đổi từ 0,370 thành 0,371 ở lượt đầu và từ 0,373 thành 0,374 ở lượt sau.
+
+\subsection{Viết câu hỏi và chọn đoạn trích làm đáp án}
+
+Với mỗi lineage, mô hình ngôn ngữ lớn viết câu hỏi từ lời văn điều khoản. Câu hỏi phải tránh tiết lộ đáp án và không được chứa ngày, số hiệu văn bản, số điều hay số khoản. Với các lineage có thay đổi, câu hỏi phải đề cập đến phần nội dung đã thay đổi giữa các phiên bản. Mỗi span đáp án là một đoạn trích nguyên văn từ phiên bản có hiệu lực, do mô hình chọn hoặc lấy từ phiếu sàng lọc. Câu hỏi được viết bởi năm mô hình ngôn ngữ lớn của ba nhà cung cấp (Bảng~\ref{tab:qsource}), với cùng một prompt và cùng một bản hướng dẫn. Dùng nhiều nhà cung cấp làm cách diễn đạt câu hỏi đa dạng hơn so với dùng một mô hình, đồng thời cho phép kiểm tra rủi ro mô hình sinh được lợi khi câu hỏi do mô hình cùng nhà cung cấp viết (Mục~\ref{sec:e-analysis}). Việc giao lineage cho từng mô hình không ngẫu nhiên mà theo đợt sinh dữ liệu, nên các nhóm nguồn có thể khác nhau về độ khó. Với mỗi mẫu, nhóm ghi lại mô hình đã viết câu hỏi và 12 ký tự đầu của mã băm SHA-256 của prompt.
+
+\begin{table}[htbp]
+\centering
+\caption{Mô hình ngôn ngữ lớn dùng để viết câu hỏi, theo số mẫu}
+\label{tab:qsource}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Nhà cung cấp & Mô hình & Số mẫu \\
+\midrule
+OpenAI & \texttt{gpt-6.1-sol} & 280 \\
+Anthropic & \texttt{claude-opus-5-5} & 236 \\
+ & \texttt{claude-haiku-5-5} & 82 \\
+ & \texttt{claude-sonnet-5-5} & 36 \\
+DeepSeek & \texttt{deepseek-flash} & 72 \\
+\midrule
+Tổng & & 706 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Sàng lọc ứng viên}
+
+Mục đích của bước này là loại các trường hợp có câu hỏi hoặc đáp án chưa phù hợp trước khi gán nhãn. Nhóm dùng AI để hỗ trợ sàng lọc và đối chiếu lại với văn bản nguồn trước khi quyết định giữ hay loại từng ứng viên~\cite{gray2023gptannotation,gilardi2023chatgpt}.
+
+Hai tác nhân AI dùng mô hình của hai nhà cung cấp khác nhau và đánh giá độc lập từng ứng viên. Cả hai dựa vào nguồn chính thức để kiểm tra câu hỏi có rõ và nhắm đúng nội dung thay đổi không, đáp án có duy nhất và đúng tại mốc hỏi không, và có quy định nào khác chi phối đáp án không. Mỗi đánh giá kèm lý do và đoạn trích để đối chiếu. Một tác nhân rà thêm các trường hợp chưa rõ và toàn bộ trường hợp bãi bỏ để xem nội dung có được chuyển sang điều khoản khác hay không.
+
+Một thành viên nhóm kiểm tra thủ công cả 374 ứng viên, kể cả những trường hợp hai tác nhân đã đồng thuận. Nhóm giữ 199 ứng viên và loại 175. Các đợt rà soát sau đó loại thêm 3 trường hợp, còn 196 lineage trong tập cuối. Bảng~\ref{tab:excluded} tổng hợp lý do loại của 175 ứng viên ở đợt đầu. Mỗi ứng viên có thể có nhiều lý do loại.
+
+Trong 196 lineage được giữ ở tập cuối, hai tác nhân đồng thuận ngay từ đầu ở 181 trường hợp (92,3\%). Với 15 trường hợp còn lại, một tác nhân đề xuất cách xử lý cho 11 trường hợp và nhóm trực tiếp phân xử 4 trường hợp. Hai sinh viên luật gán nhãn hiệu lực độc lập ở bước tiếp theo. Luật sư phân xử khi có bất đồng về nhãn dùng để chấm điểm (Mục~\ref{sec:data-label}).
+
+\begin{table}[htbp]
+\centering
+\caption{Lý do loại 175 ứng viên}
+\label{tab:excluded}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X r@{}}
+\toprule
+Lý do loại & Số ứng viên \\
+\midrule
+Câu hỏi mơ hồ hoặc có nhiều đáp án & 57 \\
+Ứng viên không phù hợp với nhóm đã xếp & 36 \\
+Lý do khác được ghi trong phiếu & 29 \\
+Quy định khác chi phối đáp án & 23 \\
+Không thể trả lời theo cách đặt câu hỏi & 19 \\
+Sắp xếp bộ máy năm 2025 ảnh hưởng đến đáp án & 16 \\
+Đáp án của kho sai & 15 \\
+Thay đổi chỉ liên quan đến viện dẫn & 14 \\
+Không rõ nội dung bị bãi bỏ có được chuyển sang nơi khác hay không & 12 \\
+Câu hỏi để lộ đáp án & 10 \\
+Thay đổi chỉ là đổi tên & 7 \\
+Nội dung đã chuyển sang nơi khác & 1 \\
+Quy định chuyển tiếp chi phối đáp án & 1 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Gán nhãn thủ công và phân xử}
+\label{sec:data-label}
+
+\subsection{Gán nhãn độc lập}
+
+Hai sinh viên luật gán nhãn độc lập cho 722 mẫu trước khi chốt tập thực nghiệm. Họ chỉ dùng hướng dẫn, văn bản nguồn và phiếu có câu hỏi, mốc thời gian, điều khoản cần tra cùng liên kết đến văn bản gốc. Hai người không trao đổi đáp án hay xem kết quả sàng lọc của AI. Không ai báo cáo đã xem trước đáp án. Nhóm lưu phiếu cùng mã băm trước khi đối chiếu với kho.
+
+Mỗi người đánh giá độ rõ của câu hỏi và chọn nhãn ``còn hiệu lực'', ``không còn hiệu lực'' hoặc ``không rõ'' tại mốc hỏi. Nhãn ``không rõ'' phải kèm lý do. Khi trích đáp án, họ giữ phần dẫn nếu phần này xác định chủ thể hoặc điều kiện áp dụng. Phiếu ghi điều khoản áp dụng và nguồn, văn bản tác động và đoạn trích nếu có, cùng ngày thay đổi có hiệu lực và căn cứ xác định ngày đó.
+
+Trên 593 mẫu mà cả hai sinh viên xác định được trạng thái, Cohen $\kappa = 0{,}970$. Khi tính cả nhãn ``không rõ'' trên 706 mẫu, $\kappa$ giảm còn $0{,}356$ (Bảng~\ref{tab:agreement}). Người thứ nhất ghi ``không rõ'' ở 113 mẫu thuộc 50 lineage, trong khi người thứ hai luôn chọn một trong hai trạng thái. Vì vậy, 113 mẫu này đều là bất đồng theo cách tính thứ hai. Chỉ hai mẫu còn lại trong số 115 bất đồng có hai kết luận trái ngược về hiệu lực.
+
+Theo ghi chú của người thứ nhất, 80 mẫu thiếu căn cứ xác định lời văn áp dụng tại ngày hỏi, 26 mẫu chưa tìm được bản toàn văn đủ rõ, 6 mẫu thiếu căn cứ về ngày bắt đầu áp dụng và một mẫu chưa đối chiếu được lịch sử điều khoản. Cả hai hệ số đều dùng nhãn trước phân xử trên các mẫu được giữ lại.
+
+\begin{table}[htbp]
+\centering
+\caption{Độ đồng thuận khi gán nhãn trạng thái hiệu lực}
+\label{tab:agreement}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+Phạm vi & \makecell[r]{Số mẫu đồng ý\\/ Tổng số} & $\kappa$ của Cohen & AC1 của Gwet \\
+\midrule
+Cả hai xác định được trạng thái & 591 / 593 & 0,970 & 0,996 \\
+Tất cả các mẫu, tính cả nhãn ``không rõ'' & 591 / 706 & 0,356 & 0,815 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+So với nhãn dùng để chấm, người thứ nhất khớp trạng thái ở 593/593 mẫu đã xác định và người thứ hai khớp ở 702/706 mẫu. Trong các mẫu có đáp án mà người gán nhãn xác định là còn hiệu lực, lời văn chép lại chứa đủ các đoạn trích trong đáp án ở 553/557 mẫu của người thứ nhất và 629/662 mẫu của người thứ hai. Phép so khớp chỉ xét văn bản sau khi chuẩn hóa chữ hoa, dấu câu và khoảng trắng.
+
+\subsection{Phân xử}
+
+Nhóm đọc lại văn bản nguồn khi hai sinh viên gán nhãn khác nhau, có người ghi ``không rõ'', phiếu khác với kho về lời văn hoặc ngày hiệu lực, hoặc câu hỏi bị đánh dấu là mơ hồ. Có 147 mẫu thuộc 63 lineage cần xem lại. Luật sư xử lý 106 mẫu. Một thành viên của nhóm xử lý 41 mẫu còn lại khi khác biệt chỉ nằm ở cách chép lời văn hoặc văn bản nguồn đã đủ để kết luận.
+
+Sau khi rà soát, nhóm loại 14 mẫu: 7 mẫu có câu hỏi mơ hồ, 4 mẫu thiếu tình tiết để trả lời và 3 mẫu có vấn đề về đáp án chấm hoặc quy định thay thế. Nhóm cũng bổ sung một sửa đổi còn thiếu vào kho và thu hẹp phạm vi của một câu hỏi. Khi cập nhật dữ liệu theo hồ sơ phân xử, nhóm loại thêm 2 mẫu của một lineage thuộc nhóm \texttt{control} (một mốc giữa khoảng hiệu lực và một mốc sát ngày thay đổi) vì câu hỏi cần nhiều điều khoản để trả lời, nằm ngoài phạm vi của bộ dữ liệu (Phụ lục~\ref{app:repro}). Bảng~\ref{tab:rowflow} đối soát số mẫu qua các bước.
+
+\begin{table}[htbp]
+\centering
+\caption{Đối soát số mẫu từ gán nhãn đến tập thực nghiệm}
+\label{tab:rowflow}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+Bước & Mẫu & Lineage \\
+\midrule
+Gán nhãn độc lập & 722 & 199 \\
+\quad Loại sau phân xử: câu hỏi mơ hồ (7), thiếu tình tiết (4), đáp án chấm hoặc quy định thay thế (3) & $-$14 & $-$2 \\
+Sau phân xử & 708 & 197 \\
+\quad Loại khi cập nhật dữ liệu: câu hỏi cần nhiều điều khoản & $-$2 & $-$1 \\
+\midrule
+Tập thực nghiệm & 706 & 196 \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+{\footnotesize\raggedright Một số mẫu bị loại thuộc lineage vẫn còn mẫu khác trong tập, nên số lineage giảm ít hơn số mẫu.\par}
+\end{table}
+
+Trong đợt rà soát bổ sung, luật sư đưa ra 44 quyết định gồm giữ nguyên 41 mẫu, sửa đáp án ở 1 mẫu và sửa câu hỏi ở 2 mẫu. Trong số này, 43 mẫu thuộc tập chấm cuối. Phụ lục~\ref{app:repro} ghi chi tiết về các lần rà soát và cập nhật dữ liệu.
+
+\subsection{Các lượt đọc mù trước đó}
+
+Trong các lượt đọc mù, người đọc đối chiếu một mốc của mỗi lineage trong số 133 lineage mà họ kiểm tra, chỉ dựa trên câu hỏi và nguồn tra cứu. Trong hai vòng đầu, 135 trên 139 lượt đọc khớp với kho. Nhóm đã sửa ba lỗi kho phát hiện từ bốn chỗ lệch. Một vòng ngẫu nhiên trên 30 lineage chưa được đọc không phát hiện lỗi kho nào. Với 35 chuyển tiếp của nhóm \texttt{two\_versions}, hai người đọc khác đọc cả hai ngày quanh chuyển tiếp; ngày chuyển và văn bản sửa đổi họ tìm được khớp với kho ở cả 35 cặp. Hai đợt đọc này dẫn tới sáu lần sửa span đáp án: bốn mẫu nay chấm cả nơi nhận và hình thức báo cáo mà câu hỏi hỏi tới, hai mẫu khôi phục cách viết một con số theo văn bản ban hành.
+
+\section{Thống kê bộ dữ liệu}
+\label{sec:data-stats}
+
+ViLexTime gồm 706 mẫu thuộc 196 lineage, lấy từ 172 văn bản quy phạm pháp luật trung ương. Trong đó, 662 mẫu có đáp án và 44 mẫu hỏi về thời điểm sau khi điều khoản đã bị bãi bỏ. Các mốc trải từ 03/07/1997 đến 20/08/2026, với 354 mẫu ở chế độ \texttt{boundary} và 352 mẫu ở chế độ \texttt{mid\_interval}. Bảng~\ref{tab:groups} trình bày phân bố theo nhóm.
+
+\begin{table}[htbp]
+\centering
+\caption[Các nhóm của ViLexTime]{Các nhóm của ViLexTime. Lineage: chuỗi phiên bản của một đơn vị pháp lý}
+\label{tab:groups}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+Nhóm & Nội dung đánh giá & Lineage & Mẫu \\
+\midrule
+\texttt{control} & Một phiên bản; thêm mốc không được đổi đáp án & 41 & 82 \\
+\texttt{two\_versions} & Một thay đổi nội dung (152 mẫu thuộc phân nhóm \texttt{near\_identical}) & 127 & 500 \\
+\texttt{multi\_versions} & Ba hoặc bốn phiên bản & 6 & 36 \\
+\texttt{repealed} & Bãi bỏ trực tiếp (56 mẫu) hoặc qua đơn vị cha (32 mẫu) & 22 & 88 \\
+\midrule
+Tổng & & 196 & 706 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Hình~\ref{fig:split706} cho thấy cách dùng 706 mẫu trong thực nghiệm. Tập đánh giá chính là nhánh 311 mẫu, gồm các điều khoản có thay đổi được hỏi ở mốc nằm giữa khoảng hiệu lực.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{diagram/Hinh4_2.pdf}
+\caption[Phân bổ 706 mẫu ViLexTime trong thực nghiệm]{Phân bổ 706 mẫu ViLexTime trong thực nghiệm. Nét đậm là nhánh dẫn tới tập đánh giá chính}
+\label{fig:split706}
+\end{figure}
+
+Theo loại văn bản, nghị định chiếm 427 mẫu, thông tư 247, luật 18 và các loại khác 14. Câu hỏi có độ dài trung vị 34,5 từ; lời văn điều khoản có độ dài trung vị 63 từ. Theo biểu diễn tối thiểu cần để trả lời, 562 mẫu chỉ cần phiên bản của chính điều khoản, 64 mẫu cần thêm siêu dữ liệu văn bản, 48 mẫu cần đối chiếu sang văn bản khác và 32 mẫu cần chuỗi đơn vị cấp trên. Phân loại này được dùng ở Chương~\ref{chap:exp} để xem lợi ích của hệ đề xuất tập trung ở đâu.
+
+\paragraph{Ví dụ.}\label{par:data-example} Một câu hỏi thuộc nhóm \texttt{two\_versions} hỏi: khi chấp hành viên áp dụng biện pháp bảo đảm hoặc cưỡng chế trong thi hành án dân sự, biện pháp đó phải tương ứng với những khoản nào và khi nào được vượt quá (khoản~1 Điều~13 Nghị định 62/2015/NĐ-CP). Tại mốc 30/04/2020, đáp án là lời văn gốc, có hiệu lực từ 01/09/2015: biện pháp tương ứng với nghĩa vụ và chi phí cần thiết, với ngoại lệ cho tài sản duy nhất không thể phân chia. Tại mốc 01/05/2020, đáp án là lời văn do Nghị định 33/2020/NĐ-CP đưa vào, bổ sung ngoại lệ cho tài sản bảo đảm đã được bản án tuyên dùng để thi hành. Cả hai mẫu mang định danh phiên bản, khoảng hiệu lực, văn bản sửa đổi và ngày hiệu lực của nó; cả hai sinh viên luật xác định cùng trạng thái hiệu lực ở cả hai ngày. Hình~\ref{fig:twodates} đặt hai mẫu này cạnh nhau.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{diagram/Hinh4_3.pdf}
+\caption{Cùng một câu hỏi tại hai mốc trước và sau ngày sửa đổi có hiệu lực (khoản 1 Điều 13 Nghị định 62/2015/NĐ-CP)}
+\label{fig:twodates}
+\end{figure}
+
+\paragraph{Định dạng dữ liệu.} Hai tệp JSON Lines lưu dữ liệu chấm và siêu dữ liệu, liên kết bằng \texttt{id} (Bảng~\ref{tab:schema}). Gói nội bộ còn lưu kho truy xuất, phiếu gán nhãn, hồ sơ phân xử, lý do loại mẫu, mã băm và công cụ kiểm tra, chấm điểm.
+
+\begin{table}[htbp]
+\centering
+\caption{Các trường chính của tệp dữ liệu}
+\label{tab:schema}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Trường & Nội dung \\
+\midrule
+\texttt{id} & Định danh mẫu \\
+\texttt{group}, \texttt{as\_of\_strategy} & Nhóm và chế độ mốc \\
+\texttt{question}, \texttt{as\_of} & Câu hỏi và mốc \\
+\texttt{answerable} & Điều khoản còn hiệu lực tại mốc hay không \\
+\texttt{context}, \texttt{answer} & Lời văn phiên bản có hiệu lực và span đáp án \\
+\texttt{citation} & Điều, khoản của phiên bản đáp án \\
+\texttt{lineage\_id}, \texttt{version\_id} & Mã điều khoản và mã phiên bản. Mã phiên bản để trống sau bãi bỏ \\
+\texttt{accepted\_evidence} & Các mã căn cứ được chấp nhận \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Giới hạn}
+\label{sec:data-limit}
+
+Câu hỏi do mô hình soạn thường lặp từ của điều khoản, có lợi cho truy xuất từ vựng. Khi so sánh theo nguồn câu hỏi (Mục~\ref{sec:e-analysis}), cần xét cả độ khó của nhóm điều khoản giao cho từng mô hình.
+
+Khi sàng lọc, nhóm đã xem đề xuất của AI nên có thể ưu tiên trường hợp dễ thống nhất. Hai sinh viên luật gán nhãn độc lập sau bước này (Mục~\ref{sec:data-label}).
+
+ViLexTime chỉ xét văn bản trung ương trong kho ngày 17/09/2026, có thể thiếu sự kiện (Mục~\ref{sec:kg-quality}). Tập có ít chuỗi nhiều lần sửa đổi, chưa đánh giá riêng hồi tố, văn bản đã ký nhưng chưa có hiệu lực hay điều kiện chuyển tiếp.
+
+\section{Đạo đức nghiên cứu và sử dụng công cụ AI}
+\label{sec:data-ethics}
+
+Nguồn là Cơ sở dữ liệu quốc gia về văn bản pháp luật. Theo khoản~2 Điều~15 Luật Sở hữu trí tuệ~\cite{luatshtt2005}, văn bản quy phạm pháp luật không thuộc phạm vi bảo hộ quyền tác giả.
+
+AI hỗ trợ soạn câu hỏi, chọn đoạn đáp án, sàng lọc ứng viên và thống nhất cách hỏi của một điều khoản qua các mốc (Mục~\ref{sec:data-build} và~\ref{sec:data-label}). Nhóm quyết định giữ hay loại từng ứng viên. Người gán nhãn xác định trạng thái hiệu lực. Bộ dữ liệu được lưu nội bộ; điều kiện chia sẻ nêu ở Phụ lục~\ref{app:repro}.

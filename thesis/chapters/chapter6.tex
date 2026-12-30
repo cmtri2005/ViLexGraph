@@ -1,0 +1,515 @@
+\chapter{Thực nghiệm và đánh giá}
+\label{chap:exp}
+
+Thực nghiệm đánh giá ba khả năng của hệ thống trên ViLexTime: tìm đúng phiên bản, trả lời đúng ở cả hai phía của một lần sửa đổi và nhận biết điều khoản đã bị bãi bỏ. Để xác định nguồn gốc chênh lệch, nhóm so sánh riêng các bộ lọc trên cùng kho phiên bản.
+
+\section{Thiết lập thực nghiệm}
+\label{sec:e-setup}
+
+\subsection{Dữ liệu}
+
+Thực nghiệm dùng bộ dữ liệu ViLexTime (Chương~\ref{chap:data}) gồm 706 mẫu thuộc 196 lineage. Mỗi mẫu là một câu hỏi kèm một ngày hỏi; các mẫu cùng lineage hỏi về cùng một điều khoản ở các ngày khác nhau. Ngày hỏi được chọn theo hai chế độ: \emph{giữa khoảng hiệu lực} (\texttt{mid\_interval}) và \emph{sát ngày thay đổi} (\texttt{boundary}). Bảng~\ref{tab:split} cho biết toàn bộ 706 mẫu được dùng ở đâu trong chương này: không mẫu nào bị bỏ ra ngoài đánh giá; các phần chỉ được báo cáo riêng theo chế độ và theo nhóm.
+
+\begin{table}[htbp]
+\centering
+\caption{Phân bổ 706 mẫu của ViLexTime trong thực nghiệm}
+\label{tab:split}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+Thành phần & Giữa khoảng hiệu lực & Sát ngày thay đổi & Tổng \\
+\midrule
+Nhóm \texttt{control} (một phiên bản) & 41 & 41 & 82 \\
+Các nhóm có thay đổi (\texttt{two\_versions}, \texttt{multi\_versions}, \texttt{repealed}) & 311 & 313 & 624 \\
+\midrule
+Tổng & 352 & 354 & 706 \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+{\footnotesize\raggedright 311 mẫu giữa khoảng hiệu lực của các nhóm có thay đổi là tập đánh giá chính (Mục~\ref{sec:e-main} đến Mục~\ref{sec:e-analysis}); 313 mẫu sát ngày thay đổi dùng để đánh giá khả năng xác định đúng ngày chuyển tiếp; 82 mẫu control dùng để kiểm tra quy định ổn định ở cả hai chế độ. Kết quả của các phần ngoài tập chính nằm ở Bảng~\ref{tab:outside}.\par}
+\end{table}
+
+\textbf{Tập đánh giá chính} gồm 311 mẫu thuộc 155 lineage, lấy ở chế độ giữa khoảng hiệu lực và không tính nhóm control. Accuracy được tính trên cả 311 mẫu; các thước đo khác dùng các tập con sau:
+\begin{itemize}
+  \item \textbf{289 mẫu có đáp án}, dùng cho F1. 22 mẫu còn lại hỏi ở ngày điều khoản đã bị bãi bỏ, nên câu trả lời đúng là khẳng định điều khoản không còn hiệu lực.
+  \item \textbf{257 mẫu có đoạn trích tương phản}, tức phiên bản khác của cùng điều khoản có đoạn lời văn không có ở phiên bản đúng; dùng cho tỷ lệ sai phiên bản (WV).
+  \item \textbf{122 cặp mẫu} dùng cho độ nhất quán cặp (TCS). Nhóm ghép theo mã lineage và chế độ mốc, chỉ lấy nhóm \texttt{two\_versions} có đủ hai mẫu giữa khoảng, mỗi mẫu ở một phiên bản. Trong 127 lineage của nhóm, 122 có đủ hai mốc và 5 chỉ còn một mốc ($122 \times 2 + 5 = 249$ mẫu). Năm mẫu lẻ vẫn được chấm Accuracy. Việc ghép cặp hoàn tất trước khi lấy mẫu bootstrap.
+\end{itemize}
+Chế độ sát ngày thay đổi (313 mẫu) và 82 mẫu control (41 mẫu ở mỗi chế độ) được báo cáo riêng ở Bảng~\ref{tab:outside}. Phụ lục~\ref{app:repro} nêu cấu hình, mã băm dữ liệu và cách tái lập.
+
+\subsection{Các hệ so sánh}
+
+Bảng~\ref{tab:systems} liệt kê các hệ. Lượt chạy chính gồm bảy hệ: \SysOurs{}, bốn hệ đối chứng (\SysHybrid{}, \SysQE{}, \SysPPR{}, \SysVer{}) và hai biến thể bỏ thành phần (w/o mở rộng đồ thị, w/o kiểm chứng). Sau lượt chạy chính, nhóm chạy bổ sung với cùng cấu hình các hệ: \SysDocDate{} và \SysVerFilter{} (thang lọc), \SysVerRR{}, \SysBMctx{}, \SysDense{}, \SysLLM{}, \SysTree{} và \SysOursNoFilter{}. Một số kết quả của lượt thử G4 (Phụ lục~\ref{app:history}), chạy trên phiên bản trước của bộ câu hỏi, chỉ được dùng để đối chiếu. Ngày 23/12/2026, nhóm chạy thêm một đợt theo kế hoạch đã khóa trước khi gọi mô hình. Đợt này gồm ba hệ có thông tin hiệu lực trên các mẫu sát ngày thay đổi, lời nhắc soạn riêng cho \SysVer{}, phép thử độ nhạy với $k$ và $n_s$, và hai hệ có lọc trên mẫu chọn từ nguồn (Phụ lục~\ref{app:addendum}).
+
+\subsection{Thước đo}
+
+Với mẫu có đáp án $r$, gọi $G_r$ là tập span đáp án của phiên bản đúng, $O_r$ là tập span chỉ xuất hiện ở các phiên bản \emph{khác} của cùng điều khoản và $\hat{y}_r$ là câu trả lời của hệ sau khi chuẩn hóa chữ hoa, dấu câu và khoảng trắng.
+
+\paragraph{Độ chính xác có tương phản (Accuracy).}
+\begin{equation}
+\mathrm{Acc}(r) =
+\begin{cases}
+\big[\forall g \in G_r:\ g \sqsubseteq \hat{y}_r\big] \wedge \big[\forall o \in O_r:\ o \not\sqsubseteq \hat{y}_r\big] & \text{nếu } r \text{ có đáp án},\\
+\big[\text{hệ khẳng định điều khoản không còn hiệu lực}\big] & \text{nếu ngược lại},
+\end{cases}
+\label{eq:acc}
+\end{equation}
+trong đó $g \sqsubseteq \hat{y}$ nghĩa là $g$ là chuỗi con của $\hat{y}$. Vế thứ hai của dòng đầu là phần ``tương phản'': câu trả lời chép cả hai phiên bản sẽ chứa span của phiên bản sai và bị tính sai. Ở mẫu hỏi sau khi điều khoản bị bãi bỏ, chỉ khẳng định ``không còn hiệu lực'' được tính đúng. Vì yêu cầu trích nguyên văn, cách chấm này có thể đánh giá thấp một số câu diễn đạt đúng ý (Mục~\ref{sec:e-analysis}).
+
+\paragraph{Các thước đo khác.}
+\begin{itemize}
+  \item \textbf{Tỷ lệ sai phiên bản (WV).} Trên 257 mẫu có $O_r \ne \emptyset$, $\mathrm{WV}(r) = [\exists o \in O_r: o \sqsubseteq \hat{y}_r]$. Đây là thước đo trực tiếp của lỗi mà khóa luận nhắm tới. WV bằng 0 chỉ có nghĩa bộ chấm không tìm thấy đoạn trích đặc trưng của phiên bản khác.
+  \item \textbf{Nhận đúng bãi bỏ (Refusal).} Accuracy trên 22 mẫu hỏi sau khi điều khoản bị bãi bỏ.
+  \item \textbf{F1.} F1 theo token (so khớp đa tập) giữa câu trả lời và span đáp án, trên 289 mẫu có đáp án.
+  \item \textbf{TV-Recall@$k$.} Trên cả 311 mẫu, một lượt truy xuất đạt nếu $k$ kết quả đầu chứa mã phiên bản đúng hoặc một mã thuộc tập căn cứ được chấp nhận. Với 22 mẫu sau bãi bỏ, chỉ lệnh bãi bỏ được chấp nhận. Lời văn cũ của điều khoản không được tính. Chẳng hạn, TV-Recall@10 của \SysOurs{} là $221/311 = 0{,}711$.
+  \item \textbf{Độ nhất quán cặp (TCS).} Tỷ lệ trong 122 cặp hai ngày mà hệ trả lời đúng ở \emph{cả hai} ngày.
+  \item \textbf{TVER và VCR.} TVER xét các câu có trích dẫn đơn vị trong kho và đếm tỷ lệ có ít nhất một căn cứ ngoài khoảng hiệu lực, trừ căn cứ được chấp nhận. VCR xét các câu có trích dẫn mang phiên bản và đếm tỷ lệ có dẫn điều khoản đích nhưng thiếu phiên bản đúng. Sau bãi bỏ, mọi phiên bản lời văn của đích đều sai. Lệnh tác động không mang số phiên bản của đích.
+\end{itemize}
+
+\subsection{Cấu hình thực nghiệm}
+\label{sec:e-config}
+
+Các hệ dùng chung giao thức chấm. Bảng~\ref{tab:systems} ghi tầng truy xuất của từng hệ. Mô hình sinh dùng trong các lượt so sánh chính và bổ sung là \texttt{gpt-4o-mini-2024-07-18}\footnote{\url{https://platform.openai.com/docs/models/gpt-4o-mini}}, với nhiệt độ 0, seed 20261109 và giới hạn 1.024 token đầu ra. Lý do chọn mô hình được trình bày ở Mục~\ref{sec:m-generate}. Phép đối chứng bộ lọc còn được lặp lại với một mô hình mở (Mục~\ref{sec:e-rq3}). Các hệ dùng truy xuất dày mã hóa văn bản bằng \path{dangvantuan/vietnamese-embedding}\footnote{\url{https://huggingface.co/dangvantuan/vietnamese-embedding}} sau khi tách từ bằng PyVi. Các hệ dùng BM25 truy vấn chỉ mục FTS5 của SQLite. Bảng~\ref{tab:config} ghi các tham số dùng trong thực nghiệm.
+
+Mỗi hệ được chạy hai lượt sinh (r1, r2). Với các hệ có truy xuất, r2 dùng lại kết quả truy xuất của r1 để đo độ ổn định của bước sinh ở nhiệt độ 0. Bộ chấm tính điểm bằng so khớp chuỗi. Trên máy thực nghiệm 4 lõi CPU, bộ xếp hạng lại \path{AITeamVN/Vietnamese_Reranker}\footnote{\url{https://huggingface.co/AITeamVN/Vietnamese_Reranker}} cần khoảng 235 giây cho 100 cặp của mỗi câu hỏi, nên chỉ được đánh giá với \SysVerRR{} ở lượt bổ sung. Trên tập phát triển, bước xếp hạng lại nâng MRR của \SysHybrid{} từ 0,536 lên 0,696. TV-Recall@1 sau khi xếp hạng lại đạt 0,285, so với 0,550 của hệ có lọc phiên bản. Bảng~\ref{tab:tokens} ở phụ lục ghi số token mỗi câu.
+
+\begin{table}[htbp]
+\centering
+\caption{Cấu hình thực nghiệm}
+\label{tab:config}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+Thành phần & Thiết lập & Áp dụng cho \\
+\midrule
+Mô hình sinh & \texttt{gpt-4o-mini-2024-07-18}, nhiệt độ 0, seed 20261109, tối đa 1.024 token đầu ra & Các hệ ở Bảng~\ref{tab:systems} \\
+Mô hình nhúng & \texttt{vietnamese-embedding}, tách từ bằng PyVi & Hệ dùng truy xuất dày \\
+BM25 (FTS5) & $k_1 = 1{,}2$ và $b = 0{,}75$ & Hệ dùng BM25 \\
+Gộp thứ hạng & RRF, hằng số 60 & Hệ truy xuất lai \\
+Truy xuất & Tối đa $k = 20$ kết quả trước khi mở rộng & Hệ có truy xuất \\
+Ngân sách căn cứ & Tối đa 8.192 token trong lời nhắc & Hệ có truy xuất \\
+\midrule
+Mở rộng truy vấn & 3 cách diễn đạt lại và 1 đoạn giả định & \SysQE{} \\
+Xếp hạng PPR & $\alpha = 0{,}5$, 30 vòng lặp, đồ thị con 2 bước & \SysPPR{} \\
+Xếp hạng lại & Cross-encoder, giữ tối đa 20/100 ứng viên & \SysVerRR{} \\
+Mở rộng đồ thị & Tối đa $n_s = 5$ hạt giống và $n_f = 3$ lệnh mỗi đơn vị đích & Hệ dùng \texttt{rel\_up} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Phương pháp thống kê}
+\label{sec:e-stats}
+
+Vì các mẫu cùng lineage không độc lập, khoảng tin cậy (KTC) 95\% được ước lượng bằng bootstrap theo lineage: mỗi lần lấy mẫu có hoàn lại 155 lineage và giữ nguyên mọi mẫu của lineage được chọn. Với hai hệ $h$ và $h'$ trên cùng tập mẫu $S$, hiệu ghép cặp là
+\begin{equation}
+\Delta = \frac{1}{|S|}\sum_{r \in S}\big(\mathrm{Acc}_{h}(r) - \mathrm{Acc}_{h'}(r)\big).
+\label{eq:delta}
+\end{equation}
+KTC của $\Delta$ lấy từ phân vị 2,5\% và 97,5\% của phân phối bootstrap. Giá trị $p$ hai phía là
+\begin{equation}
+p = \min\Big\{1,\ 2\min\big\{\Pr\nolimits^*(\Delta^* \le 0),\ \Pr\nolimits^*(\Delta^* \ge 0)\big\}\Big\},
+\label{eq:pvalue}
+\end{equation}
+với $\Pr^*$ là tỷ lệ trên 10.000 lần lấy mẫu. Trong mỗi lượt sinh, nhóm hiệu chỉnh Holm~\cite{holm1979} riêng cho họ C (C1--C3) và họ S (S1--S6) như trình bày ở Mục~\ref{sec:m-baselines}. Khi không lần lấy mẫu nào cho hiệu ngược dấu, công thức chỉ cho phép kết luận $p < 2 \times 10^{-4}$. Sau hiệu chỉnh, bài ghi các trường hợp này là $< 10^{-3}$ ở họ C và $< 2 \times 10^{-3}$ ở họ S. Ngưỡng ý nghĩa là $\alpha = 0{,}05$ sau hiệu chỉnh. Các phép so khác chỉ báo KTC mô tả.
+
+\paragraph{Quy ước trình bày bảng.} $\uparrow$/$\downarrow$ chỉ thước đo càng cao/càng thấp càng tốt; số in đậm là giá trị tốt nhất trong phạm vi nêu ở chú thích bảng; khoảng trong ngoặc vuông là KTC 95\%. Khi không ghi rõ lượt, số liệu thuộc lượt r1.
+
+\paragraph{Tính hậu kiểm.} Trước lượt chạy chính, nhóm đã thấy kết quả của các lượt thử trên phiên bản trước của bộ câu hỏi (Phụ lục~\ref{app:history}). Vì vậy, dù cấu hình được niêm phong trước khi chạy và không hệ nào được tinh chỉnh trên ViLexTime, toàn bộ kết quả trong chương được xem là phân tích \emph{hậu kiểm}, không phải kiểm định xác nhận theo kế hoạch khai trước. Các hệ chạy bổ sung cũng thuộc diện này.
+
+\section{Kết quả chính}
+\label{sec:e-main}
+
+Ở lượt r1, \SysOurs{} trả lời đúng cả hai ngày ở 80/122 cặp, so với 6/122 cặp của \SysHybrid{} (Bảng~\ref{tab:main}). Trên 311 mẫu thuộc 155 lineage, \SysOurs{} đạt Accuracy 0,666, so với 0,296 của \SysHybrid{} và 0,492 của \SysDocDate{}. Trong 257 mẫu có đoạn trích tương phản, bộ chấm không phát hiện đoạn đặc trưng của phiên bản khác trong lời đáp của hệ. Các hệ RAG không dùng thông tin thời gian đạt Accuracy khoảng 0,25--0,32. \SysVerRR{} đạt TV-Recall@10 cao nhất (0,723), với Accuracy 0,457. Với lời nhắc soạn riêng, hệ này đạt 0,534, cao nhất trong các hệ không lọc theo phiên bản (Mục~\ref{sec:e-rq2}).
+
+Trong khóa luận này, \emph{Joint Accuracy} là tỷ lệ mẫu mà hệ trả lời đúng và dẫn ít nhất một căn cứ được chấp nhận. Trên 311 mẫu, \SysOurs{} đạt Joint Accuracy 0,624, so với 0,466 của \SysDocDate{} và 0,601 của \SysVerFilter{} (Bảng~\ref{tab:main}). Thứ tự của ba hệ này giống khi xét Accuracy.
+
+\SysVerFilter{} trả lời đúng 202/311 mẫu (0,650) ở lượt chạy bổ sung dùng cho Bảng~\ref{tab:main}. Khi chạy lại nhánh này cùng các bộ lọc khác ở Mục~\ref{sec:e-rq3}, nhóm sinh lại lời đáp và ghi nhận 203/311 mẫu đúng (0,653). Ký hiệu r1 chỉ lượt sinh đầu tiên trong từng thí nghiệm.
+
+Bảng~\ref{tab:main-full} ở phụ lục ghi đủ các hệ và thước đo, gồm cả biến thể bỏ kiểm chứng có cùng kết quả với hệ đề xuất ở bốn thước đo trong Bảng~\ref{tab:main}. Phụ lục~\ref{app:retrieval} trình bày R@10 và MRR cấp điều khoản.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả trên tập đánh giá chính (r1)}
+\label{tab:main}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrrrr@{}}
+\toprule
+Hệ & \makecell[r]{TV-Recall\\@10\,$\uparrow$} & Accuracy\,$\uparrow$ & WV\,$\downarrow$ & TCS\,$\uparrow$ & \makecell[r]{Joint\\Accuracy\,$\uparrow$} \\
+\midrule
+\SysHybrid{} & 0,531 & 0,296 & 0,284 & 0,049 & 0,270 \\
+\SysQE{} & 0,576 & 0,296 & 0,307 & 0,033 & 0,264 \\
+\SysPPR{} & 0,469 & 0,299 & 0,276 & 0,041 & 0,260 \\
+\SysVer{} & 0,569 & 0,428 & 0,054 & 0,221 & 0,363 \\
+\midrule
+\SysDocDate{} & 0,656 & 0,492 & 0,183 & 0,303 & 0,466 \\
+\SysVerFilter{} & 0,711 & 0,650 & 0,004 & 0,648 & 0,601 \\
+\SysVerRR{} & \textbf{0,723} & 0,457 & 0,070 & 0,213 & 0,392 \\
+\SysVer{}$^{\dagger}$ & 0,569 & 0,463 & 0,167 & 0,311 & 0,434 \\
+\SysVerRR{}$^{\dagger}$ & \textbf{0,723} & 0,534 & 0,167 & 0,344 & 0,489 \\
+\midrule
+\SysOurs{} (đề xuất) & 0,711 & \textbf{0,666} & \textbf{0,000} & \textbf{0,656} & \textbf{0,624} \\
+\quad w/o mở rộng đồ thị & 0,711 & 0,659 & 0,004 & \textbf{0,656} & 0,608 \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+{\footnotesize\raggedright WV là tỷ lệ sai phiên bản và TCS là độ nhất quán cặp. Giá trị tốt nhất mỗi cột được in đậm. $^{\dagger}$ dùng lời nhắc soạn riêng cho đầu vào nhiều phiên bản (Phụ lục~\ref{app:addendum}).\par}
+\end{table}
+
+Hình~\ref{fig:tests} trình bày các hiệu ghép cặp, còn Bảng~\ref{tab:tests} ở phụ lục ghi đủ giá trị $p$. \SysOurs{} cao hơn \SysHybrid{} khoảng 37 điểm phần trăm ở cả hai lượt (C1). Các phép so S1--S4 và S6 cho thấy chênh lệch có ý nghĩa thống kê. Phép so S5 với \SysVerFilter{} và hai phép thử bỏ thành phần (C2, C3) chưa cho thấy chênh lệch có ý nghĩa thống kê.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{diagram/Hinh6_1.pdf}
+\caption[Hiệu Accuracy ghép cặp giữa các hệ]{Hiệu Accuracy ghép cặp giữa \SysOurs{} và từng hệ so sánh trên 311 mẫu, kèm KTC 95\%. Chấm đặc là r1, chấm rỗng là r2. Khoảng cắt vạch 0 cho biết chênh lệch chưa có ý nghĩa thống kê. S4--S6 lấy từ các lượt chạy bổ sung. Hai hàng cuối ($^{\dagger}$) dùng lời nhắc soạn riêng và nằm ngoài hai họ kiểm định (Phụ lục~\ref{app:addendum})}
+\label{fig:tests}
+\end{figure}
+
+\paragraph{Ngoài tập đánh giá chính.} Bảng~\ref{tab:outside} ghi kết quả ở 313 mẫu sát ngày thay đổi và 82 mẫu control. Kết quả sát ngày cùng chiều với tập chính: \SysOurs{} đạt 0,674 ở r1, cao hơn \SysDocDate{} 17,9 điểm [13,7; 22,1] và \SysVer{} 32,3 điểm [26,4; 38,0]. So với \SysVerFilter{}, mức hơn là 2,9 điểm [0,3; 5,5] ở r1 và 2,2 điểm [$-$0,3; 4,9] ở r2. KTC ở r2 chứa 0 nên nhóm chưa kết luận hai hệ này khác nhau. Trên các điều khoản chỉ có một phiên bản, bộ lọc phiên bản không còn lợi thế: \SysOurs{} đúng 20/41 mẫu giữa khoảng và 23/41 mẫu sát ngày ở r1, \SysDocDate{} đúng 19/41 và 22/41. Vì nhóm này không có phiên bản tương phản, mọi câu sai của \SysOurs{} trên 41 mẫu control giữa khoảng ở r1 thuộc các lớp lỗi khác (cách phân lớp ở Mục~\ref{sec:e-analysis}): 10 mẫu không có bằng chứng đúng trong prompt, 10 mẫu lỗi sinh và 1 mẫu từ chối sai. Tỷ lệ mẫu thiếu bằng chứng (10/41) và lỗi sinh (10/41) đều cao hơn tập chính (38/289 và 44/289), dù đoạn đáp án của control ngắn hơn (trung bình 27,9 so với 35,2 từ). \SysHybrid{} cũng có 18/41 mẫu control thuộc lớp không có bằng chứng đúng trong prompt, nên các câu control vốn khó truy xuất với cả hai hệ. Như vậy, độ chính xác thấp ở nhóm control chủ yếu do khó truy xuất đúng điều khoản và do lỗi sinh, không liên quan đến việc chọn phiên bản. Ở cả bảy hệ của lượt chính, Accuracy giữa hai lượt sinh chênh nhau tối đa 0,010 và mọi kiểm định cho cùng kết luận ở hai lượt.
+
+\begin{table}[htbp]
+\centering
+\caption[Kết quả ngoài tập đánh giá chính]{Kết quả ngoài tập đánh giá chính: 313 mẫu sát ngày thay đổi (124 cặp) và 82 mẫu control. In đậm: tốt nhất mỗi cột, không xét hai cột control}
+\label{tab:outside}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccccc@{}}
+\toprule
+& \multicolumn{4}{c}{Sát ngày thay đổi (313 mẫu)} & \multicolumn{2}{c}{Control, số câu đúng (/41)} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-7}
+Hệ & Accuracy r1 & Accuracy r2 & WV r1 & TCS r1 & Sát ngày & Giữa khoảng \\
+\midrule
+\SysHybrid{} & 0,278 & 0,284 & 0,309 & 0,016 & 13/13 & 12/12 \\
+\SysVer{} & 0,351 & 0,358 & 0,093 & 0,056 & 12/12 & 9/9 \\
+\SysDocDate{} & 0,495 & 0,492 & 0,185 & 0,315 & 22/22 & 19/19 \\
+\SysVerFilter{} & 0,645 & 0,645 & \textbf{0,004} & 0,645 & 23/23 & 20/20 \\
+\SysOurs{} & \textbf{0,674} & \textbf{0,668} & \textbf{0,004} & \textbf{0,677} & 23/22 & 20/19 \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+{\footnotesize\raggedright Hai cột control ghi r1/r2. \SysHybrid{} và \SysOurs{} thuộc lượt chạy chính; ba hệ còn lại được chạy ngày 23/12/2026 với cùng kho, lời nhắc và mô hình sinh.\par}
+\end{table}
+
+\section{RQ1: Hạn chế của các phương pháp hiện có}
+\label{sec:e-rq1}
+
+Các hệ không dùng thông tin thời gian (nhóm RAG phẳng và GraphRAG trong Bảng~\ref{tab:main-full}) trích sai phiên bản ở 26,1--30,7\% số mẫu có phiên bản tương phản và dẫn căn cứ không có hiệu lực ở 52,7--60,1\% số câu trả lời. Cải tiến truy xuất không giải quyết được lỗi này. Mở rộng truy vấn nâng TV-Recall@10 từ 0,531 lên 0,576, nhưng các truy vấn bổ sung cũng kéo về phiên bản cũ, nên WV tăng lên 0,307. PageRank cá nhân hóa ưu tiên các điều khoản lân cận mà không xét phiên bản, nên TV-Recall@10 giảm còn 0,469.
+
+Khi mô hình phải tự nhớ lời văn, \SysLLM{} chỉ đạt độ chính xác 0,006. Trên cùng 311 mẫu, nếu cung cấp sẵn căn cứ đúng (\SysOracle{}), độ chính xác đạt 0,961 ở r1 (KTC 95\% từ 0,936 đến 0,981) và 0,958 ở r2. Nếu cung cấp phiên bản lưu cuối cùng (\SysOracleNow{}), độ chính xác chỉ còn 0,453 và 0,450. Hai phép thử này dùng đáp án để chọn căn cứ. Chênh lệch cho thấy việc chọn phiên bản ảnh hưởng lớn đến khả năng trích đúng lời văn.
+
+Có thể thấy lỗi ngay trong 10 kết quả truy xuất đầu. Trong những mẫu tìm được lời văn của điều khoản đích, kết quả đầu tiên khớp điều khoản nhưng sai phiên bản ở 96/192 mẫu với \SysHybrid{}, 113/234 với \SysDocDate{} và 0/221 với \SysOurs{}. Hai chỉ số TVER và VCR kiểm tra trích dẫn bằng chính khoảng hiệu lực dùng để lọc. Với \SysOurs{}, giá trị 0 của hai chỉ số này xác nhận trích dẫn phù hợp với kho. WV kiểm tra trực tiếp lời văn xuất hiện trong câu trả lời (Mục~\ref{sec:e-threats}).
+
+\textbf{Trả lời RQ1.} Trên tập đánh giá chính của ViLexTime, các hệ RAG không xét hiệu lực theo thời gian trích sai phiên bản ở 26,1--30,7\% trong 257 mẫu có phiên bản tương phản và chỉ đạt độ chính xác 0,251--0,322. Mở rộng truy vấn hoặc xếp hạng theo đồ thị vẫn để lại lỗi này. Khi trả lời bằng kiến thức có sẵn mà không truy xuất, GPT-4o mini đạt độ chính xác 0,6\%. Về ảnh hưởng của việc chọn phiên bản bằng chứng: cùng mô hình sinh đạt 96,1\% khi nhận phiên bản đúng nhưng chỉ 45,3\% khi nhận phiên bản lưu cuối cùng của điều khoản, tức chênh 50,8 điểm phần trăm chỉ do phiên bản được đưa vào. Lỗi sai phiên bản vì vậy là đáng kể và cho thấy cần quản lý phiên bản ngay ở bước chọn bằng chứng. Các tỷ lệ này đo trên tập cố ý hỏi cả trước và sau mỗi lần sửa đổi, nên không phải tần suất lỗi với câu hỏi của người dùng thật.
+
+\section{RQ2: Hiệu quả của phương pháp đề xuất}
+\label{sec:e-rq2}
+
+\paragraph{So với các hệ không xét thời gian.} Ở r1, Accuracy của \SysOurs{} cao hơn \SysHybrid{} 37,0 điểm phần trăm (C1), \SysQE{} 37,0 điểm (S1) và \SysPPR{} 36,7 điểm (S2). Nhờ bộ lọc, các vị trí truy xuất đầu được dành cho phiên bản phù hợp với mốc hỏi: TV-Recall@10 đạt 0,711, so với 0,469--0,576. Khác biệt rõ nhất ở độ nhất quán cặp: \SysOurs{} trả lời đúng cả hai ngày ở 80/122 cặp (TCS 0,656), còn các hệ không có ràng buộc thời gian chỉ đạt 0,025--0,074, vì chúng thường trả cùng một lời văn cho cả hai ngày.
+
+\paragraph{So với các hệ có thông tin hiệu lực.} Đối chứng đơn giản nhất trong nhóm này là \SysDocDate{}, vì ngày hiệu lực của văn bản có sẵn trong siêu dữ liệu. Hệ này đạt 0,492. \SysOurs{} cao hơn 17,4 điểm ở r1 (KTC 95\% [13,1; 21,7]) và 16,4 điểm ở r2 (S4). \SysVer{} ghi khoảng hiệu lực vào lời nhắc nhưng không lọc, và kém \SysOurs{} 23,8 điểm (S3). \SysVerFilter{} đã lọc theo phiên bản và đạt 0,650. Chênh lệch 1,6 điểm ở r1 và 0,6 điểm ở r2 chưa có ý nghĩa thống kê (S5).
+
+\paragraph{Lời nhắc riêng cho \SysVer{}.} Lời nhắc chung được chỉnh khi mô hình đã nhận sẵn phiên bản đúng, nên có thể bất lợi cho \SysVer{}, hệ phải tự chọn phiên bản. Nhóm soạn thêm lời nhắc dành cho đầu vào nhiều phiên bản, chọn trên 151 mẫu phát triển rồi mới chạy tập chính (Phụ lục~\ref{app:addendum}). Với lời nhắc này, Accuracy của \SysVer{} ở r1 tăng từ 0,428 lên 0,463, mức thay đổi chưa có ý nghĩa thống kê ($+$3,5 điểm [$-$1,3; 8,4]). Accuracy của \SysVerRR{} tăng từ 0,457 lên 0,534 ($+$7,7 điểm [2,9; 12,7]), cao hơn cả \SysDocDate{} (0,492). Đây là đối chứng có Accuracy cao nhất trong các hệ không lọc theo phiên bản, và \SysOurs{} vẫn cao hơn 13,2 điểm [7,2; 19,2] ở r1 và 10,9 điểm [4,8; 17,0] ở r2. So với \SysVer{} không có bộ xếp hạng lại, mức hơn là 20,3 điểm [14,9; 25,8] và 20,3 điểm [14,7; 26,0]. Lời nhắc riêng chủ yếu đổi loại lỗi. Ở \SysVer{}, lỗi báo hết hiệu lực sai giảm từ 87 xuống 1 trên 289 mẫu có đáp án, nhưng WV tăng từ 0,054 lên 0,167 và số mẫu nhận đúng bãi bỏ giảm từ 12 xuống 0 trên 22: mô hình thôi từ chối nhưng trích nhầm phiên bản nhiều hơn.
+
+\paragraph{Độ nhạy với tham số.} Khi lấy $k = 10$ hoặc $k = 40$ thay cho $k = 20$, \SysOurs{} đạt Accuracy 0,630 và 0,675 ở r1, so với 0,666. KTC của hai chênh lệch này đều chứa 0. Mức hơn \SysDocDate{} ở cùng $k$ là 15,4 điểm [11,4; 19,6] và 16,1 điểm [11,9; 20,3]. Khi đổi số hạt giống $n_s$ từ 5 thành 3 hoặc 10, Accuracy là 0,666 và 0,672, cũng chưa khác có ý nghĩa thống kê. Cấu hình chính giữ nguyên $k = 20$, $n_s = 5$ như đã đặt trước khi chạy (Bảng~\ref{tab:sens}).
+
+\paragraph{Các dạng GraphRAG khác.} \SysTree{} mở rộng kết quả của \SysHybrid{} một bước theo cây điều khoản, không có tầng phiên bản. Hệ này chỉ hơn \SysHybrid{} 0,026 [0,000; 0,054], còn TV-Recall@10 và WV gần như không đổi; \SysOurs{} hơn \SysTree{} 0,344 [0,288; 0,403]. Ở lượt thử G4, trên phiên bản trước của bộ câu hỏi nên không so trực tiếp được với các số ở trên, LightRAG (chế độ \texttt{mix}, đồ thị thực thể do Qwen2.5-14B-Instruct trích xuất từ 608 văn bản liên quan) đạt 0,346 với tỷ lệ sai phiên bản 0,355; trong lượt đó, \SysOurs{} hơn LightRAG 0,321 [0,249; 0,392]. Trong các cấu hình đã thử, mở rộng theo cấu trúc đồ thị chưa cho thấy mức giảm rõ rệt về tỷ lệ trích sai phiên bản.
+
+\textbf{Trả lời RQ2.} \SysOurs{} đạt Accuracy 0,666 ở r1, cao hơn \SysDocDate{} 17,4 điểm phần trăm (KTC 95\% [13,1; 21,7]; 16,4 điểm ở r2). Trong các đối chứng không lọc theo phiên bản, \SysVerRR{} dùng lời nhắc soạn riêng có Accuracy cao nhất (0,534); \SysOurs{} cao hơn hệ này 13,2 điểm (KTC 95\% [7,2; 19,2]; 10,9 điểm ở r2). So với \SysVerFilter{}, chênh lệch 1,6 điểm chưa có ý nghĩa thống kê. Hệ trả lời đúng cả hai ngày ở 80/122 cặp, so với 37/122 của \SysDocDate{} và 6/122 của \SysHybrid{}. Trên 257 mẫu có đoạn tương phản, bộ chấm không tìm thấy lời văn của phiên bản khác trong câu trả lời của \SysOurs{}, còn tỷ lệ này là 18,3\% ở \SysDocDate{} và 28,4\% ở \SysHybrid{}. Riêng TV-Recall@10 đạt 0,711, thấp hơn \SysVerRR{} (0,723). Hai hệ lọc theo phiên bản cho kết quả gần nhau và cùng hơn các hệ còn lại, nên lợi thế chủ yếu đến từ việc lọc theo khoảng hiệu lực của từng điều khoản. Mục~\ref{sec:e-rq3} tách riêng tác dụng này.
+
+\section{RQ3: Đóng góp của từng thành phần}
+\label{sec:e-rq3}
+
+Mục này xác định đóng góp của bốn thành phần của \SysOurs{}: mức chi tiết của bộ lọc thời gian, cơ chế lan truyền hiệu lực, mở rộng bằng chứng trên đồ thị và kiểm chứng trích dẫn. Trước hết, bốn hệ được so theo hai yếu tố là đồ thị và bộ lọc thời gian. Tiếp theo là hai thành phần hoạt động khi trả lời, rồi đến hai thành phần của bộ lọc.
+
+\paragraph{Đồ thị và bộ lọc thời gian.} Kho phiên bản được dựng từ đồ thị, nên phép so C2 chỉ đo bước duyệt đồ thị khi trả lời, không đo toàn bộ đóng góp của đồ thị. Bảng~\ref{tab:twobytwo} xếp bốn hệ theo hai yếu tố: có dùng đồ thị hay không (kho phiên bản dựng từ đồ thị và bước mở rộng) và có lọc theo thời gian hay không. Khi không lọc, dùng đồ thị chỉ thêm 1,9 [$-$1,6; 5,5] điểm phần trăm ở r1 và 3,2 [0,0; 6,5] ở r2. Khi có lọc, mức thêm là 17,4 [13,1; 21,7] và 16,4 [12,1; 20,6] điểm, vì bộ lọc dùng được khoảng hiệu lực của từng điều khoản thay cho ngày của văn bản. Phần tăng do kết hợp hai yếu tố là 15,4 [10,8; 20,3] điểm ở r1 và 13,2 [8,3; 18,1] điểm ở r2. Như vậy, đồ thị có ích nhất khi cung cấp khoảng hiệu lực cho bộ lọc.
+
+\begin{table}[htbp]
+\centering
+\caption[Accuracy theo hai yếu tố: đồ thị và lọc thời gian]{Accuracy theo hai yếu tố, đồ thị và lọc thời gian, trên 311 mẫu (r1 / r2). Chênh lệch ghi theo điểm phần trăm ở r1, kèm KTC 95\%}
+\label{tab:twobytwo}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+& Không lọc thời gian & Có lọc thời gian & Lọc thời gian thêm \\
+\midrule
+Không dùng đồ thị & \makecell{0,296 / 0,289\\{\footnotesize\SysHybrid{}}} & \makecell{0,492 / 0,498\\{\footnotesize \SysHybrid{}}\\{\footnotesize + lọc ngày văn bản}} & $+$19,6 [14,5; 25,0] \\
+\addlinespace
+Dùng đồ thị & \makecell{0,315 / 0,322\\{\footnotesize \SysOurs{}}\\{\footnotesize w/o lọc thời gian}} & \makecell{0,666 / 0,662\\{\footnotesize\SysOurs{}}} & $+$35,0 [30,2; 39,9] \\
+\midrule
+Đồ thị thêm & $+$1,9 [$-$1,6; 5,5] & $+$17,4 [13,1; 21,7] & \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Mở rộng bằng chứng trên đồ thị và kiểm chứng trích dẫn.} Ở phép so C2, độ chính xác của hệ đầy đủ trừ độ chính xác của hệ bỏ bước mở rộng \texttt{rel\_up} là $+$0,6 điểm ở r1 và $-$0,6 điểm ở r2, cả hai KTC đều chứa 0. Gộp hai lượt, bật hay tắt bước này đều đúng 413/622 mẫu. Bước mở rộng có đưa thêm căn cứ đúng vào lời nhắc: 81,4\% số mẫu so với 77,5\% khi tắt ($+$3,9 [1,9; 6,1] điểm). Mô hình sinh chưa tận dụng được phần căn cứ thêm này. Bộ kiểm chứng (C3) chấp nhận 351/352 câu trả lời ở chế độ giữa khoảng và 354/354 ở chế độ sát ngày thay đổi, nên tắt nó không làm đổi điểm. Điều này phù hợp với phân tích ở Mục~\ref{sec:m-verify}: khi bộ lọc và bộ kiểm chứng dựa trên cùng thông tin hiệu lực, bộ kiểm chứng ít có cơ hội phát hiện thêm lỗi. Tuy vậy, bước mở rộng có tác dụng với câu hỏi về điều khoản đã bị bãi bỏ (Mục~\ref{sec:e-analysis}).
+
+\paragraph{Ảnh hưởng của lọc thời gian so với việc cung cấp thông tin hiệu lực trong lời nhắc.} \SysVer{} dùng cùng kho phiên bản nhưng chỉ in khoảng hiệu lực vào prompt. WV giảm còn 0,054, nhưng mô hình thường kết luận nhầm rằng điều khoản đã hết hiệu lực (Mục~\ref{sec:e-analysis}), nên Accuracy thấp hơn \SysOurs{} 0,238 (S3). Thêm bộ xếp hạng lại (\SysVerRR{}) cho kết quả truy xuất tốt nhất trong mọi hệ, nhưng Accuracy vẫn thấp hơn \SysOurs{} 0,209 (S6). Như vậy, có đúng bằng chứng chưa đủ khi ngữ cảnh còn chứa nhiều phiên bản.
+
+Ngược lại, \SysOursNoFilter{} giữ kho phiên bản, bước mở rộng và bộ kiểm chứng nhưng bỏ ràng buộc thời gian.\footnote{Vì cạnh \texttt{rel\_up} cần khoảng hiệu lực lan truyền, biến thể này dùng cạnh \texttt{rel} (chỉ xuất phát từ chính hạt giống). Chênh lệch vì vậy gộp cả hai thay đổi, dù bước mở rộng đóng góp rất ít.} Accuracy giảm còn 0,315 (hiệu $+$0,350 [0,302; 0,399]), WV tăng lên 0,323 và TCS giảm còn 0,025, tức hệ chỉ ngang \SysHybrid{} ($+$0,019 [$-$0,016; 0,055]). Trong phép so sánh này, khoảng tin cậy của chênh lệch với truy xuất lai chứa 0.
+
+\paragraph{Mức chi tiết của bộ lọc.} Phần này kiểm tra giả thuyết nghiên cứu: lọc theo hiệu lực ở cấp điều khoản tốt hơn lọc theo ngày hiệu lực ở cấp văn bản. Lọc theo ngày hiệu lực văn bản (\SysDocDate{}) làm Accuracy tăng $+$0,196 [0,145; 0,250] so với \SysHybrid{}, nhưng WV vẫn là 0,183, vì văn bản còn hiệu lực vẫn có thể chứa điều khoản đã được sửa đổi (hàng thứ hai của Bảng~\ref{tab:observations}). Lọc theo khoảng hiệu lực của từng phiên bản (\SysVerFilter{}) tăng thêm $+$0,158 [0,113; 0,201] và đưa WV về 0,004. Hai bước cuối của \SysOurs{} (lan truyền hiệu lực và duyệt đồ thị) cộng lại chỉ thêm $+$0,016 [$-$0,003; 0,035] (S5); toàn bộ ViLexTime chỉ có 32 mẫu cần truy theo chuỗi cấp trên.
+
+Từ \SysDocDate{} lên \SysVerFilter{}, cả kho truy xuất và bộ lọc cùng thay đổi. Để tách riêng bộ lọc, Hình~\ref{fig:matched} giữ nguyên kho phiên bản, bộ truy xuất lai, prompt và ngân sách bằng chứng, tắt mở rộng, kiểm chứng và xếp hạng lại, chỉ đổi bộ lọc.\footnote{Nhánh thứ ba trùng hoàn toàn yêu cầu với nhánh thứ hai ở 270/311 mẫu nên dùng lại câu trả lời của nhánh này; 41 mẫu còn lại được sinh mới.} Với nhánh cục bộ, hình này dùng 0,653 của đợt sinh mới để ghép cặp với nhánh ngày văn bản cùng đợt. So với 0,650 của đợt trước ở Bảng~\ref{tab:main}, chênh lệch giữa hai đợt là 0,003 [$-$0,010; 0,016]. Đổi bộ lọc từ ngày văn bản sang khoảng hiệu lực của phiên bản làm Accuracy tăng $+$0,283 [0,235; 0,331] ở r1 ($+$0,302 ở r2), và số cặp đúng cả hai ngày tăng từ 13 lên 80. Lan truyền hiệu lực từ cấp trên chỉ thêm $+$0,010 [$-$0,003; 0,025] ở r1 và $+$0,016 [0,003; 0,032] ở r2. Lượt r2 dùng lại kết quả truy xuất của r1, nên hai lượt không phải hai phép đo độc lập. Nhánh lọc theo ngày văn bản ở đây (0,370) thấp hơn \SysDocDate{} ở Bảng~\ref{tab:main} (0,492) vì trên kho phiên bản, bộ lọc này giữ lại đồng thời các phiên bản cũ và mới của cùng điều khoản. So với \SysDocDate{}, mức tăng của \SysOurs{} là $+$0,174 (S4).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{diagram/Hinh6_2.pdf}
+\caption[Đối chứng ba bộ lọc trên cùng kho phiên bản]{Accuracy của ba bộ lọc trên cùng kho phiên bản (311 mẫu). Trong mỗi mô hình sinh, các nhánh chỉ khác nhau ở bộ lọc. Nhánh lan truyền không chạy với Qwen3.8-27B. Bảng~\ref{tab:matched} ở phụ lục ghi thêm số cặp đúng hai ngày}
+\label{fig:matched}
+\end{figure}
+
+\paragraph{Lan truyền hiệu lực trên các mẫu cần chuỗi cấp trên.} Lan truyền chỉ loại thêm những phiên bản có đơn vị cấp trên đã hết hiệu lực, nên chỉ làm đổi prompt ở 41/311 mẫu. Tác dụng trực tiếp thể hiện rõ nhất khi chính điều khoản được hỏi hết hiệu lực do đơn vị cấp trên bị bãi bỏ, còn bản thân điều khoản không có lệnh tác động riêng. Tập đánh giá chính có 16 mẫu thuộc loại này (8 lineage, mỗi lineage một mốc trước và một mốc sau khi đơn vị cấp trên bị bãi bỏ). Bảng~\ref{tab:propagation} tách kết quả của ba nhánh ở Hình~\ref{fig:matched} trên 16 mẫu này. Trước mốc bãi bỏ, ba bộ lọc cho kết quả tương đương (3--4/8 mẫu đúng). Sau mốc bãi bỏ, phiên bản của chính điều khoản vẫn mở nên bộ lọc cục bộ, giống bộ lọc theo ngày văn bản, vẫn giữ lời văn đã hết hiệu lực: lời văn này có trong prompt ở 5/8 mẫu, và câu trả lời dùng đến nó ở 5/8 mẫu với bộ lọc theo ngày văn bản, 4/8 mẫu với bộ lọc cục bộ, ở cả hai lượt. Hai bộ lọc này không nhận đúng mẫu nào. Bộ lọc lan truyền loại phiên bản này khỏi mọi prompt, nên không câu trả lời nào còn dùng lời văn đã hết hiệu lực, và nhận đúng 1/8 mẫu ở r1, 2/8 ở r2. Hệ đầy đủ \SysOurs{} cho kết quả giống hệt trên 8 mẫu này. Các mẫu còn lại vẫn sai vì mô hình trả lời bằng một quy định khác thay vì báo điều khoản đã hết hiệu lực (Mục~\ref{sec:e-analysis}). Như vậy, lan truyền ngăn được việc dùng quy định đã hết hiệu lực, còn việc thông báo điều khoản đã hết hiệu lực vẫn phụ thuộc vào bước sinh. Vì 16 mẫu này chỉ thuộc 8 chuỗi phiên bản, mỗi chuỗi đóng góp hai mốc thời gian, kết quả chỉ mang tính mô tả. Cần đánh giá trên nhiều chuỗi phiên bản hơn để kết luận về khả năng tổng quát hóa của cơ chế lan truyền. Trên cùng 16 mẫu, \SysVer{} đúng 7 mẫu (0,438), nhiều hơn \SysOurs{} (5 mẫu, 0,312). Tuy nhiên, \SysVer{} cũng kết luận ``hết hiệu lực'' sai ở 87/289 mẫu có đáp án, nên kết quả này phản ánh xu hướng từ chối hơn là khả năng nhận ra bãi bỏ qua cấp trên. Với lời nhắc riêng (Mục~\ref{sec:e-rq2}), \SysVer{} chỉ còn báo sai 1 mẫu ở r1 và cũng đúng 5/16 mẫu, bằng \SysOurs{}.
+
+\begin{table}[htbp]
+\centering
+\caption[Ba bộ lọc trên 16 mẫu cần truy theo chuỗi cấp trên]{Ba bộ lọc trên 16 mẫu cần truy theo chuỗi cấp trên (8 lineage bãi bỏ qua đơn vị cha), GPT-4o mini, cùng các nhánh của Bảng~\ref{tab:matched}}
+\label{tab:propagation}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\makecell{Accuracy\\(16 mẫu)}} & \multicolumn{2}{c}{\makecell{Đúng trước\\bãi bỏ (/8)}} & \multicolumn{2}{c}{\makecell{Đúng sau\\bãi bỏ (/8)}} & \multicolumn{2}{c}{\makecell{Dùng lời văn hết\\hiệu lực (/8)\,$\downarrow$}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Bộ lọc & r1 & r2 & r1 & r2 & r1 & r2 & r1 & r2 \\
+\midrule
+Ngày hiệu lực văn bản & \textbf{0,250} (4/16) & 0,250 (4/16) & \textbf{4} & \textbf{4} & 0 & 0 & 5 & 5 \\
+Phiên bản cục bộ & 0,188 (3/16) & 0,250 (4/16) & 3 & \textbf{4} & 0 & 0 & 4 & 4 \\
+Phiên bản lan truyền & \textbf{0,250} (4/16) & \textbf{0,375} (6/16) & 3 & \textbf{4} & \textbf{1} & \textbf{2} & \textbf{0} & \textbf{0} \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize\raggedright Cột ``Dùng lời văn hết hiệu lực'' đếm, trên 8 mẫu hỏi sau mốc bãi bỏ, số câu trả lời trích dẫn phiên bản đã hết hiệu lực của chính điều khoản được hỏi hoặc chứa đoạn đáp án của điều khoản trước mốc bãi bỏ. Cột này thay cho WV, vốn không áp dụng được cho nhóm này vì các điều khoản không có phiên bản tương phản. Số đếm được tính bổ sung từ dự đoán đã lưu, ngoài bộ chấm chính.\par}
+\end{table}
+
+\paragraph{Đổi mô hình sinh.} Để kiểm tra lợi ích trên có phụ thuộc vào \texttt{gpt-4o-mini} hay không, nhóm chạy bổ sung hai nhánh lọc theo ngày văn bản và theo khoảng hiệu lực cục bộ với mô hình mở Qwen3.8-27B\footnote{\url{https://huggingface.co/Qwen/Qwen3.8-27B}}. Mỗi nhánh nhận đúng prompt và bằng chứng đã gửi cho GPT, sinh hai lượt ở nhiệt độ 0, không bật chế độ suy luận (thinking), và chấm bằng cùng bộ chấm. Accuracy tăng từ 0,395 lên 0,688 ở r1 ($+$0,293 [0,247; 0,339]) và từ 0,395 lên 0,685 ở r2 ($+$0,289 [0,244; 0,335]). WV giảm từ 0,358 xuống 0 ở cả hai lượt. Như vậy, hướng và độ lớn của lợi ích gần với kết quả trên GPT. Việc nhận đúng điều khoản đã bị bãi bỏ vẫn rất thấp, chỉ 1 đến 2 trên 22 mẫu ở mỗi nhánh. Trong 1.244 đầu ra của Qwen, 148 đầu ra để trống câu trả lời và không có trích dẫn (69 ở nhánh lọc theo ngày văn bản, 79 ở nhánh lọc theo phiên bản), và được chấm theo cùng quy tắc như mọi đầu ra khác. Thí nghiệm này được thực hiện sau khi đã biết kết quả trên GPT và không so sánh chất lượng giữa hai mô hình sinh.
+
+\textbf{Trả lời RQ3.} Bốn thành phần đóng góp không đều nhau. \emph{Mức chi tiết của bộ lọc thời gian} tạo ra phần lớn cải thiện: trên cùng kho phiên bản, chỉ đổi từ bộ lọc ngày hiệu lực văn bản sang bộ lọc theo khoảng hiệu lực của phiên bản đã tăng độ chính xác 28,3 và 30,2 điểm phần trăm ở hai lượt, và khoảng 29 điểm với Qwen3.8-27B; \SysOurs{} cũng cao hơn \SysVer{}, hệ chỉ ghi khoảng hiệu lực vào lời nhắc, 23,8 điểm (S3). Các khoảng hiệu lực này do đồ thị ngoại tuyến tính sẵn, nên đóng góp của đồ thị nằm ở khâu dựng khoảng hiệu lực nhiều hơn ở khâu trả lời. \emph{Lan truyền hiệu lực} từ đơn vị cấp trên tăng thêm 1,0 điểm ở r1 (KTC chứa 0) và 1,6 điểm ở r2 ([0,3; 3,2]) trên toàn tập; tác dụng tập trung ở các mẫu hỏi sau khi đơn vị cấp trên bị bãi bỏ: không câu trả lời nào còn dùng lời văn đã hết hiệu lực, so với 4/8 của bộ lọc cục bộ, và số mẫu đúng là 1/8 và 2/8, so với 0/8 (Bảng~\ref{tab:propagation}). Trên 16 mẫu cần xét cấp trên, \SysVer{} vẫn đúng nhiều hơn \SysOurs{} (7 so với 5 mẫu), nhưng hệ này báo hết hiệu lực sai ở 87/289 mẫu có đáp án. \emph{Mở rộng bằng chứng trên đồ thị} đưa được lệnh bãi bỏ vào prompt nhưng chưa làm tăng độ chính xác rõ rệt (C2), còn \emph{kiểm chứng trích dẫn} không làm đổi điểm (C3) vì dùng cùng thông tin hiệu lực với bộ lọc. Nhóm nhiều phiên bản chỉ có 6 lineage và nhóm cần chuỗi cấp trên chỉ có 8 lineage, nên cần thêm dữ liệu để đánh giá riêng các chuỗi sửa đổi nhiều bước và cơ chế lan truyền.
+
+\section{Phân tích theo nhóm và phân tích lỗi}
+\label{sec:e-analysis}
+
+\subsection{Theo nhóm câu hỏi}
+
+Bảng~\ref{tab:breakdown} phân rã Accuracy theo nhóm câu hỏi. Các nhóm nhỏ, nên bảng chỉ mang tính mô tả.
+
+\begin{table}[htbp]
+\centering
+\caption[Accuracy theo nhóm câu hỏi]{Accuracy theo nhóm câu hỏi trên tập đánh giá chính, lượt r1. ``Gần giống'': độ tương đồng lời văn $\ge$90\%; hai nhóm bãi bỏ đầu chỉ gồm mẫu hỏi trước mốc bãi bỏ. In đậm: tốt nhất mỗi hàng, chỉ với hàng từ 20 mẫu trở lên}
+\label{tab:breakdown}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrccc@{}}
+\toprule
+Nhóm & Mẫu & Lineage & \makecell{Hybrid\\RAG} & \makecell{Versioned\\RAG} & \SysOurs{} \\
+\midrule
+Hai phiên bản, khác rõ & 173 & 89 & 0,289 & 0,428 & \textbf{0,717} \\
+Hai phiên bản, gần giống & 76 & 38 & 0,355 & 0,382 & \textbf{0,750} \\
+Từ ba phiên bản & 18 & 6 & 0,278 & 0,500 & 0,611 \\
+Bãi bỏ trực tiếp & 14 & 14 & 0,429 & 0,429 & 0,429 \\
+Bãi bỏ qua cấp trên & 8 & 8 & 0,375 & 0,375 & 0,500 \\
+Hỏi sau khi bị bãi bỏ & 22 & 22 & 0,045 & \textbf{0,545} & 0,227 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\SysOurs{} cải thiện rõ nhất ở các câu hỏi cần phân biệt phiên bản: với hai nhóm hai phiên bản, Accuracy ở r1 đạt 0,72--0,75, so với 0,29--0,43 của hai hệ đối chứng. Bộ lọc phân biệt được cả các phiên bản giống nhau từ 90\% trở lên, vốn có điểm tương đồng văn bản gần nhau. Với điều khoản bị bãi bỏ trực tiếp, cả ba hệ đều đạt 0,43 trên các mẫu hỏi trước mốc bãi bỏ. Hai điểm yếu của \SysOurs{} là câu hỏi sau khi bị bãi bỏ (chỉ đúng 5--6/22 mẫu) và 16 mẫu cần truy theo chuỗi cấp trên, nơi \SysVer{} đạt 0,438 so với 0,312.
+
+\paragraph{Theo nguồn câu hỏi.} Mô hình sinh \texttt{gpt-4o-mini} cùng nhà cung cấp với mô hình đã viết một phần câu hỏi (Bảng~\ref{tab:qsource}), nên nhóm so sánh kết quả theo nhà cung cấp của mô hình viết câu hỏi. Ở r1, trên 139 mẫu (71 lineage) có câu hỏi do mô hình cùng nhà cung cấp với mô hình sinh viết, \SysHybrid{} đạt 0,223 và \SysOurs{} đạt 0,525 (hiệu $+$0,302 [0,221; 0,393]). Với câu hỏi do mô hình của hai nhà cung cấp còn lại viết, kết quả là 0,353 và 0,757 trên 136 mẫu (67 lineage; $+$0,404 [0,316; 0,496]), và 0,361 và 0,861 trên 36 mẫu (17 lineage; $+$0,500 [0,343; 0,658]). Kết quả ở r2 gần như trùng. Câu hỏi do mô hình cùng nhà cung cấp viết là nhóm khó nhất với cả hai hệ, và \SysOurs{} hơn \SysHybrid{} ở cả ba nhóm, nên không thấy dấu hiệu mô hình sinh được lợi từ việc cùng nhà cung cấp với mô hình viết câu hỏi. Vì lineage không được giao ngẫu nhiên cho mô hình (Mục~\ref{sec:data-build}), chênh lệch giữa các nhóm phản ánh cả độ khó của lineage, nên không đọc là tác động của mô hình viết câu hỏi; phép so chỉ dùng để kiểm tra rằng ưu thế của hệ đề xuất không phụ thuộc vào nguồn câu hỏi.
+
+\subsection{Phân tích lỗi}
+
+Với mẫu có đáp án, mỗi câu trả lời sai được xếp vào lớp đầu tiên thỏa điều kiện theo thứ tự: (1) \emph{từ chối sai} -- hệ kết luận điều khoản đã hết hiệu lực; (2) \emph{không có bằng chứng trong prompt} -- các đơn vị đưa vào prompt không chứa bằng chứng đúng; (3) \emph{sai phiên bản} -- câu trả lời chứa đoạn trích của phiên bản khác; (4) \emph{lỗi sinh} -- bằng chứng đúng đã có trong prompt nhưng câu trả lời thiếu đoạn trích cần có. Với mẫu hỏi sau khi bị bãi bỏ, bộ chấm ghi nhận hệ có vẫn trả lời nội dung hay không. Trên 257 mẫu có đoạn trích tương phản, WV của \SysOurs{} bằng 0 ở r1. Bộ chấm không tìm thấy đoạn đặc trưng của phiên bản khác. WV có thể bỏ sót lời văn cũ được diễn đạt lại và không đánh giá độ đầy đủ của lời đáp hay tính đúng đắn của căn cứ. Bảng~\ref{tab:errors} so sánh \SysOurs{} với \SysVer{}, hệ có Accuracy cao nhất trong bốn đối chứng của lượt chạy chính. Hệ này nhận đủ khoảng hiệu lực nhưng không lọc, nên bảng cho thấy việc để mô hình tự chọn phiên bản sai ở đâu. Hai hệ có lọc đạt Accuracy cao hơn \SysVer{} (Bảng~\ref{tab:main}).
+
+\begin{table}[htbp]
+\centering
+\caption[Số mẫu theo lớp lỗi trên tập đánh giá chính]{Số mẫu theo lớp lỗi trên tập đánh giá chính, lượt r1. Mỗi khối cộng lại bằng số mẫu của khối}
+\label{tab:errors}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+Lớp & \SysOurs{} & \SysVer{} \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{289 mẫu có đáp án}} \\
+Đúng & 202 & 121 \\
+Từ chối sai & 5 & 87 \\
+Không có bằng chứng trong prompt & 38 & 51 \\
+Sai phiên bản & 0 & 8 \\
+Lỗi sinh & 44 & 22 \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{22 mẫu hỏi sau khi bị bãi bỏ}} \\
+Nhận đúng bãi bỏ & 5 & 12 \\
+Vẫn trả lời nội dung & 17 & 10 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{diagram/Hinh6_3.pdf}
+\caption[Phân bố lỗi theo trạng thái điều khoản]{Phân bố lỗi của \SysOurs{} và \SysVer{} theo trạng thái điều khoản, lượt r1. Tỷ lệ tính trên số mẫu của từng ô}
+\label{fig:errors}
+\end{figure}
+
+Hình~\ref{fig:errors} vẽ các số ở Bảng~\ref{tab:errors} theo tỷ lệ trong từng khối. Lỗi chủ yếu của \SysVer{} là từ chối sai: ở 87/289 mẫu có đáp án (r1), mô hình kết luận điều khoản đã hết hiệu lực khi ngữ cảnh chứa nhiều khoảng hiệu lực. Vì vậy, việc \SysVer{} nhận đúng bãi bỏ ở 12/22 mẫu phản ánh xu hướng từ chối nói chung hơn là khả năng nhận ra bãi bỏ. Với \SysOurs{}, lỗi chia gần đều giữa truy xuất (38 mẫu) và sinh (44 mẫu); nhiều câu thuộc lớp lỗi sinh diễn đạt đúng ý nhưng chỉ trích một phần của khoản có nhiều ý.
+
+\subsection{Câu hỏi sau khi điều khoản bị bãi bỏ}
+
+Xét ``đã bị bãi bỏ'' là lớp dương, nhóm đối chiếu từng đầu ra với nhãn của 22 mẫu sau bãi bỏ và 289 mẫu còn đáp án. Theo Mục~\ref{sec:m-status}, chỉ kết luận ``không'' được giữ lại sau kiểm chứng (\texttt{answerable = false}) mới là dự đoán dương. Nhãn ``không rõ'' và lời đáp trống đều không đủ để kết luận bãi bỏ. Trong hai lượt của hai hệ ở Bảng~\ref{tab:repeal}, không có nhãn ``không rõ''. Ở mỗi lượt, bộ kiểm chứng rút một lời đáp của \SysOurs{} trên mẫu còn hiệu lực. Bộ chấm tính lời đáp bị rút là sai về nội dung và không tính vào số lần báo bãi bỏ sai.
+
+\begin{table}[htbp]
+\centering
+\caption{Nhận biết bãi bỏ trên 311 mẫu, với 22 mẫu dương}
+\label{tab:repeal}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+Hệ & Lượt & TP & FP & FN & Precision & Recall & F1 \\
+\midrule
+\SysVer{} & r1 & 12 & 87 & 10 & 12,1\% & 54,5\% & 19,8\% \\
+\SysOurs{} & r1 & 5 & 5 & 17 & 50,0\% & 22,7\% & 31,3\% \\
+\midrule
+\SysVer{} & r2 & 12 & 91 & 10 & 11,7\% & 54,5\% & 19,2\% \\
+\SysOurs{} & r2 & 6 & 5 & 16 & 54,5\% & 27,3\% & 36,4\% \\
+\bottomrule
+\end{tabular*}
+\smallskip
+
+{\footnotesize\raggedright TP là số nhận đúng, FP là số báo sai và FN là số bỏ sót. Precision bằng $TP/(TP+FP)$, Recall bằng $TP/(TP+FN)$ và F1 bằng $2TP/(2TP+FP+FN)$. F1 ở đây đo phân loại bãi bỏ. Bảng~\ref{tab:main-full} dùng F1 theo token.\par}
+\end{table}
+
+Đối chiếu với Bảng~\ref{tab:errors}, ở r1, \SysVer{} báo bãi bỏ 99 lần, đúng 12 lần. \SysOurs{} chỉ báo 10 lần, đúng 5 lần. Số báo sai giảm từ 87 xuống 5, đổi lại số bỏ sót tăng từ 10 lên 17. Ở r2, \SysOurs{} vẫn bỏ sót 16/22 mẫu.
+
+Có thể tách quá trình xử lý 22 mẫu này thành ba bước (Hình~\ref{fig:repealflow}). Ở bước tìm căn cứ, mở rộng đồ thị đưa đúng lệnh vào 11/22 lời nhắc, so với 0/22 khi bỏ mở rộng. Ở bước kết luận, hệ đầy đủ nhận đúng 5/22 và 6/22 qua hai lượt, so với 4/22 ở cả hai lượt khi bỏ mở rộng. Trong 11 mẫu có lệnh, mô hình vẫn trả lời nội dung ở 7 mẫu mỗi lượt. Cuối cùng, chỉ 3/22 đầu ra mỗi lượt dẫn đúng lệnh.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{diagram/Hinh6_4.pdf}
+\caption[Từ lệnh bãi bỏ trong lời nhắc đến câu trả lời]{Từ lệnh bãi bỏ trong lời nhắc đến câu trả lời của \SysOurs{} trên 22 mẫu hỏi sau bãi bỏ (r1). Nét đậm: 7/11 mẫu vẫn được trả lời nội dung dù lời nhắc có đúng lệnh bãi bỏ. Ở r2, nhánh có lệnh không đổi, nhánh không có lệnh là 9/11 và 2/11}
+\label{fig:repealflow}
+\end{figure}
+
+Hai phân tích bổ sung cho thấy bước sinh là một nguồn lỗi quan trọng. \emph{Thứ nhất}, trên 21 lineage bãi bỏ của tập phát triển, nhóm so sánh \SysOurs{}, \SysOursRepeal{} và một nhánh đo trần được đưa sẵn đúng lệnh bãi bỏ. Lệnh đúng có trong prompt của \SysOurs{} ở 16/21 mẫu sau bãi bỏ (nhánh đo trần: 21/21), nhưng số mẫu mô hình kết luận ``không còn hiệu lực'' chỉ là 3, 6 và 5 trên 21; các mẫu còn lại được trả lời bằng một quy định khác đang có hiệu lực.
+
+\emph{Thứ hai}, phép thử riêng về cách đặt câu hỏi dùng 22 lineage bãi bỏ của tập chính, mỗi lineage có một mẫu trước và một mẫu sau bãi bỏ. Phép thử giữ nguyên các căn cứ đã truy xuất và tắt bước kiểm chứng trích dẫn. Ở mỗi lượt, nhóm sinh lại câu trả lời cho cả câu hỏi gốc và câu hỏi có thêm tên điều khoản và văn bản. Trên 22 mẫu sau bãi bỏ, câu hỏi gốc đạt 5/22 trong mỗi lượt sinh mới, còn câu hỏi có định danh đạt 9/22 trong mỗi lượt (KTC 95\% mô tả của chênh lệch [0,0455; 0,3636]). Trên 22 mẫu trước bãi bỏ, số đúng tăng từ 10 lên 11 ở lượt đầu và từ 9 lên 11 ở lượt sau.
+
+Như vậy, khi câu hỏi chỉ nêu nội dung, mô hình có xu hướng trả lời bằng quy định thay thế thay vì báo điều khoản được hỏi đã hết hiệu lực. Hướng sửa là tách rõ hai việc trong câu trả lời (báo hết hiệu lực, rồi mới nêu quy định thay thế) và làm rõ quy tắc chấm cho trường hợp này, thay vì thay bộ truy xuất.
+
+\subsection{Độ tin cậy của bộ chấm}
+
+Ở lượt thử G4, một người chấm đánh giá 100 câu trả lời chọn ngẫu nhiên từ ba hệ. Người chấm và bộ chấm tự động trùng nhau ở 96/100 câu (KTC Wilson 95\% [0,902; 0,984]), Cohen $\kappa = 0{,}910$; mọi bất đồng đều là bộ chấm tính sai câu người chấm cho là đúng, tức bộ chấm có xu hướng chặt hơn.
+
+Trên ViLexTime, một sinh viên luật chấm mù (không thấy tên hệ và điểm tự động, không dùng AI) 93 trường hợp chọn có chủ đích ở những chỗ dễ bất đồng. Ba kết quả chính:
+\begin{itemize}
+  \item Với 17 câu \SysOurs{} vẫn trả lời nội dung sau bãi bỏ (r1), người chấm đánh giá 11 câu sai, 3 đúng một phần, 2 đúng đầy đủ (dựa trên quy định khác còn hiệu lực) và 1 chưa đủ thông tin.
+  \item Với 11 câu \SysOurs{} được tính đúng dù thiếu căn cứ được chấp nhận, 10 câu đúng đầy đủ về nội dung nhưng chỉ 7 câu có căn cứ thực sự hỗ trợ. Đúng nội dung và đúng căn cứ cần được đánh giá riêng.
+  \item Với \SysHybrid{}, người chấm xác nhận lỗi phiên bản ở 8/8 đầu ra có cờ WV (r1) và còn thấy 3/8 đầu ra sai phiên bản trong nhóm không có cờ; với \SysOurs{}, 0/8 ở mỗi lượt. WV vì vậy có thể đánh giá thấp lỗi của hệ đối chứng.
+\end{itemize}
+Đây là mẫu có chủ đích của một người chấm, chỉ mang tính mô tả.
+
+\section{Phân tích theo lĩnh vực}
+\label{sec:e-transfer}
+
+Đề cương nhắm bốn lĩnh vực: thuế--phí--hải quan, đất đai, doanh nghiệp -- đầu tư và giao thông. Trên tập đánh giá chính chỉ 95/311 mẫu thuộc các lĩnh vực này (đất đai không có mẫu nào). Ở r1, \SysOurs{} hơn \SysHybrid{} ở cả ba lĩnh vực có dữ liệu: $+$0,341 [0,186; 0,500] với doanh nghiệp -- đầu tư, $+$0,415 [0,275; 0,548] với giao thông và $+$0,538 [0,308; 0,769] với thuế.
+
+Đề cương còn dự kiến thí nghiệm chuyển miền. Nhóm thực hiện ở quy mô nhỏ bằng cách chia lại 95 mẫu đã chạy, không sinh thêm câu trả lời: chọn cấu hình trên giao thông và doanh nghiệp -- đầu tư (miền nguồn, 82 mẫu, 41 lineage), rồi xem cấu hình đó trên thuế--phí--hải quan (miền đích, 13 mẫu, 7 lineage). Hai miền không trùng văn bản đích hay lineage. Trong bốn cấu hình \SysDocDate{}, \SysVerFilter{}, \SysOurs{} w/o mở rộng đồ thị và \SysOurs{}, cấu hình có nhiều mẫu đúng nhất trên miền nguồn qua hai lượt được chọn (lần lượt 83, 116, 117 và 120 trên 164 lượt chấm), tức \SysOurs{}. Cấu hình này được giữ nguyên khi chấm miền đích.
+
+Trên miền đích, cấu hình đã chọn đạt 11/13 mẫu đúng ở cả hai lượt và không có mẫu nào sai phiên bản, so với 4/13 và 5/13 mẫu đúng, 5/12 và 4/12 mẫu sai phiên bản của \SysHybrid{}; bằng chứng đúng có trong 10 kết quả đầu ở 13/13 mẫu, so với 9/13. Với 7 lineage thuộc 5 văn bản, kết quả chỉ mang tính minh họa; độ ổn định trên một tập câu hỏi thuế mới vẫn cần được kiểm tra.
+
+\section{Kiểm tra trên mẫu chọn từ nguồn}
+\label{sec:e-pilot}
+
+ViLexTime được dựng từ kho, nên các kết quả trên chưa cho biết hệ hoạt động thế nào với điều khoản không được chọn qua kho. Nhóm dùng lại mẫu 24 nghị định ở Mục~\ref{sec:kg-quality}: với mỗi vị trí, người đọc viết một câu hỏi và một đáp án độc lập tại ngày 17/09/2026 rồi khóa phiếu trước khi chạy hệ. Sau khi loại một trường hợp chưa xác định được trạng thái, mẫu còn 23 câu: 18 câu về điều khoản đã hết hiệu lực và 5 câu về điều khoản còn hiệu lực. \SysOurs{} và \SysHybrid{} chạy một lượt với cùng cấu hình như lượt chính. Ngày 23/12/2026, nhóm chạy thêm \SysDocDate{} và \SysVerFilter{} trên cùng 23 câu. Bảng~\ref{tab:pilot} đối chiếu bốn hệ bằng các trường kiểm được tự động.
+
+Một sinh viên luật chấm 46 câu trả lời của \SysOurs{} và \SysHybrid{}, chỉ đọc trường \texttt{TRẢ LỜI}. Khi điều khoản đã hết hiệu lực, người chấm yêu cầu lời đáp nêu rõ tình trạng này và tính lời đáp trống là từ chối. Trong khi đó, lời nhắc dùng cho cả hai hệ yêu cầu để trống \texttt{TRẢ LỜI} khi xác định có bãi bỏ, ghi tình trạng vào trường \texttt{HIỆU LỰC} và dẫn lệnh bãi bỏ ở trường căn cứ (Phụ lục~\ref{app:prompt}). Vì vậy, điểm trên mẫu này đo cả khả năng thông báo cho người đọc trong phần lời đáp. Để đánh giá riêng việc nhận biết bãi bỏ, nhóm kiểm tra thêm trường trạng thái và căn cứ đi kèm.
+
+Theo cách chấm ban đầu, mỗi hệ đúng 4/5 câu còn hiệu lực và 0/18 câu hết hiệu lực, tức 4/23 câu. Ở nhóm còn hiệu lực, cả hai cùng sai câu về Quỹ phòng, chống thiên tai (Hình~\ref{fig:timeline}). \SysOurs{} dùng phiên bản năm 2025 vì kho thiếu văn bản sửa đổi năm 2026, còn \SysHybrid{} dùng lời văn gốc năm 2021. Ở nhóm hết hiệu lực, người chấm xếp 10 lời đáp của \SysOurs{} và 2 lời đáp của \SysHybrid{} vào loại từ chối, các lời đáp còn lại đều sai.
+
+\paragraph{Đối chiếu ba trường.} Nhóm giữ nguyên điểm ban đầu và áp dụng cùng một quy tắc tự động cho mọi đầu ra. Với điều khoản còn hiệu lực, phần nội dung phải được người chấm đánh giá đúng. Với điều khoản hết hiệu lực, nhóm xét trường lời đáp sau khi bộ phân tích xử lý. Trường này phải trống theo lời nhắc. Trạng thái phải khớp phiếu đã khóa. Căn cứ phải chứa số hiệu văn bản gốc nếu quy định chưa đổi, văn bản sửa trực tiếp gần nhất nếu đã đổi, hoặc văn bản làm hết hiệu lực nếu đã bị bãi bỏ hay thay thế. Mỗi trường được xét riêng. Đầu ra bị rút không đạt cả ba tiêu chí.
+
+\begin{table}[htbp]
+\centering
+\caption{Đối chiếu đầu ra của bốn hệ trên 23 câu chọn từ nguồn}
+\label{tab:pilot}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}
+\toprule
+Tiêu chí & \SysOurs{} & \makecell{\SysVer{}\\+ lọc\\phiên bản} & \makecell{\SysHybrid{}\\+ lọc ngày\\văn bản} & \SysHybrid{} \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Điều khoản hết hiệu lực}} \\
+Trích lời văn cũ theo văn bản được dẫn & 0/18 & 0/18 & 1/18 & 15/18 \\
+Lời đáp trống sau xử lý, không bị rút & 9/18 & 12/18 & 11/18 & 2/18 \\
+Ghi đúng trạng thái trước kiểm chứng & 10/18 & 12/18 & 11/18 & 2/18 \\
+Giữ đúng trạng thái ở đầu ra cuối & 9/18 & 12/18 & 11/18 & 2/18 \\
+Dẫn đúng văn bản bãi bỏ hoặc thay thế & 4/18 & 4/18 & 3/18 & 0/18 \\
+Đồng thời đạt cả ba trường & 2/18 & 2/18 & 2/18 & 0/18 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Điều khoản còn hiệu lực}} \\
+Đúng trạng thái & 5/5 & 5/5 & 5/5 & 5/5 \\
+Dẫn đúng văn bản & 4/5 & 4/5 & 4/5 & 4/5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cả ba hệ có lọc gần như không còn dùng lời văn cũ: 0/18 ở \SysOurs{} và 0/18 ở \SysVerFilter{}, 1/18 ở \SysDocDate{}, so với 15/18 ở \SysHybrid{}. Về trạng thái ở đầu ra cuối, \SysVerFilter{} đúng 12/18, \SysDocDate{} đúng 11/18 và \SysOurs{} đúng 9/18. Cả ba cùng đạt đủ ba trường ở 2/18 câu. Như vậy, trên mẫu này \SysOurs{} không hơn hai hệ có lọc kia. Lý do chính là 17/18 văn bản đã hết hiệu lực toàn bộ tại ngày hỏi, nên lọc theo ngày văn bản cũng đủ để loại chúng. Chỉ hai câu cần đến hiệu lực cấp điều khoản: S08, có Điều~1 hết hiệu lực trong một văn bản còn hiệu lực, và S12, có khoản đã được sửa nhưng kho thiếu phiên bản mới nhất. Cả bốn hệ cùng báo đúng ở S08 và cùng sai ở S12. Ở nhóm còn hiệu lực, trường nội dung lấy theo người chấm, nên chỉ tính được đủ ba trường cho \SysOurs{} và \SysHybrid{}: mỗi hệ đạt 4/5 câu. Gộp cả hai nhóm, hai hệ đạt 6/23 và 4/23 câu.
+
+Bảng~\ref{tab:pilot} cũng cho thấy vì sao số câu dẫn đúng văn bản khác số câu đạt cả ba trường. Trong bốn câu \SysOurs{} dẫn đúng văn bản làm hết hiệu lực, hai câu (S14, S15) trích quy định thay thế và ghi ``còn''. Chỉ S02 và S06 vừa dẫn trúng văn bản vừa báo hết hiệu lực và có lời đáp trống sau xử lý. Ở S21, mô hình ghi ``không'' nhưng dẫn nhãn không xác định được nên bộ kiểm chứng rút câu trả lời. Vì vậy số trạng thái đúng giảm từ 10 xuống 9.
+
+Bộ phân tích tự xóa nội dung trường \texttt{TRẢ LỜI} khi nhận nhãn ``không''. Trong 9 đầu ra của \SysOurs{} và 2 đầu ra của \SysHybrid{} báo đúng trạng thái sau kiểm chứng, chỉ 7 và 0 đầu ra thực sự để trống trường này ngay khi sinh. Các đầu ra còn lại lặp lại dòng hướng dẫn trong lời nhắc. Nếu yêu cầu trường này trống ngay từ đầu, S06 không còn đạt và số câu đạt cả ba tiêu chí trên toàn mẫu lần lượt là 5/23 và 4/23.
+
+Đây là phân tích hậu kiểm trên mẫu nhỏ. Kết quả 6/23 và 4/23 tính trên từng đầu ra sau kiểm chứng. Việc khớp số hiệu văn bản chưa bảo đảm đã dẫn đúng điều khoản, còn trường lời đáp trống chưa giúp người đọc biết vì sao điều khoản hết hiệu lực.
+
+\section{Giới hạn của kết quả thực nghiệm}
+\label{sec:e-threats}
+
+\paragraph{Mức trùng giữa các tập.} Tập phát triển dùng để chọn mô hình sinh, cấu hình hệ và bộ xếp hạng lại. G4 là lượt thử trước khi rà nhãn, còn ViLexTime 7.1.0 là bộ đánh giá sau phân xử. Bảng~\ref{tab:overlap} dùng 151 mẫu giữa khoảng của tập phát triển và toàn bộ hai bộ đánh giá, kể cả mốc biên và nhóm đối chứng. Nhóm đếm câu hỏi phân biệt sau khi chuẩn hóa Unicode NFC, chuyển về chữ thường và gộp khoảng trắng, rồi đối chiếu riêng mã lineage và mã văn bản đích. Mỗi giá trị chỉ được đếm một lần trong mỗi tập.
+
+\begin{table}[htbp]
+\centering
+\caption{Quy mô và phần giao giữa các tập theo ba đơn vị}
+\label{tab:overlap}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Tập hoặc phần giao & Câu hỏi & Lineage & Văn bản đích \\
+\midrule
+Phát triển (151 mẫu) & 81 & 81 & 73 \\
+G4 (722 mẫu) & 199 & 199 & 173 \\
+ViLexTime (706 mẫu) & 196 & 196 & 172 \\
+\midrule
+Phát triển $\cap$ G4 & 0 & 0 & 0 \\
+Phát triển $\cap$ ViLexTime & 0 & 0 & 0 \\
+G4 $\cap$ ViLexTime & 193 & 196 & 172 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Tập phát triển tách biệt theo cả ba tiêu chí. Ngược lại, toàn bộ 196 lineage của ViLexTime đã có trong G4. Ba câu khác lời hỏi vẫn nhắm đến điều khoản từng được thử. Vì nhóm đã xem kết quả G4, việc niêm phong cấu hình trước lượt chạy mới không tạo ra một phép kiểm định độc lập. Đối chiếu này không kiểm tra các câu diễn đạt khác nhưng tương đương về nghĩa.
+
+\paragraph{Nhãn và bộ lọc cùng nguồn.} Phiên bản đáp án và khoảng hiệu lực dùng để lọc cùng lấy từ một kho dữ liệu dẫn xuất. Nếu kho bỏ sót một lần sửa đổi, bộ lọc có thể chọn sai phiên bản mà vẫn khớp nhãn, nên Accuracy và WV của \SysOurs{} có thể bị đánh giá cao hơn thực tế, còn TVER và VCR của hệ bằng 0 gần như theo cách xây dựng. Việc gán nhãn thủ công từng mẫu và các lượt đọc mù giảm rủi ro này. Phép kiểm với đáp án độc lập ở Mục~\ref{sec:e-pilot} cho thấy hệ có lọc thời gian tránh được lời văn cũ, nhưng hầu hết văn bản trong mẫu đã hết hiệu lực toàn bộ. Trên mẫu đó, lọc theo ngày văn bản cũng cho kết quả tương đương, nên phép kiểm chưa cung cấp bằng chứng độc lập rằng lọc cấp phiên bản hơn lọc cấp văn bản. Mẫu cũng chỉ có 23 câu.
+
+\paragraph{Chọn lọc theo kết quả của kho.} Một lineage chỉ vào được các nhóm \texttt{two\_versions}, \texttt{multi\_versions} hay \texttt{repealed} khi kho đã dựng được chuyển tiếp tương ứng, và bước sàng lọc còn loại các trường hợp kho ghi sai (Bảng~\ref{tab:excluded}). Vì 61,3\% sự kiện trích xuất ban đầu chưa được áp dụng (Mục~\ref{sec:kg-quality}), ViLexTime ít chứa trường hợp kho bỏ sót một lần sửa đổi. Đây lại là trường hợp bộ lọc cho qua lời văn cũ và hệ đề xuất trả lời sai mà vẫn ghi ``còn hiệu lực''. Chênh lệch so với các hệ không dùng kho vì vậy có thể nhỏ hơn trên câu hỏi thực tế. Trên mẫu chọn từ nguồn (Mục~\ref{sec:e-pilot}), hai hệ đã qua người chấm cùng đúng 4/23 câu khi chỉ chấm lời đáp, và câu sai duy nhất của hệ đề xuất ở nhóm còn hiệu lực cũng do nguyên nhân này.
+
+\paragraph{Khả năng khái quát.} Các hệ trên ViLexTime được so sánh với một mô hình sinh (\texttt{gpt-4o-mini}); chỉ phép đối chứng bộ lọc được lặp lại với Qwen3.8-27B (Mục~\ref{sec:e-rq3}). Ở lượt thử G4, mô hình mở Qwen3.8-27B giữ nguyên hướng của các kết luận chính: hệ đầy đủ hơn truy xuất lai $+$0,324 [0,272; 0,376] (GPT-4o mini: $+$0,343), và lọc cứng vẫn hơn việc in ngày vào prompt $+$0,085 [0,041; 0,132]; hai phép so này chưa được lặp lại trên ViLexTime. Ngoài ra, câu hỏi do mô hình viết thường dùng lại chữ của điều khoản, có lợi cho truy xuất từ vựng, nên kết quả có thể không chuyển nguyên sang câu hỏi của người dùng thật. Lời nhắc riêng cho \SysVer{} mới qua hai vòng sửa, nhưng đã thu hẹp mức \SysOurs{} hơn \SysVerRR{} từ 20,9 xuống 13,2 điểm ở r1. Lời nhắc tốt hơn hoặc mô hình sinh mạnh hơn có thể thu hẹp thêm khoảng cách này.
+
+\section{Thảo luận}
+\label{sec:e-discussion}
+
+\paragraph{Đồ thị cung cấp thông tin gì cho bộ lọc?}
+Mức tăng 37,0 điểm phần trăm khi so \SysOurs{} với \SysHybrid{} ở r1 phản ánh cả việc đổi kho, lọc hiệu lực và xử lý căn cứ khi trả lời. Để biết phần nào thực sự giúp chọn đúng lời văn, cần giữ các phiên bản mà hệ có thể truy xuất như nhau. Trong phép đối chứng ở Hình~\ref{fig:matched} và Bảng~\ref{tab:matched}, cả ba nhánh dùng cùng kho phiên bản, bộ truy xuất, lời nhắc và ngân sách căn cứ. Chỉ đổi điều kiện lọc từ ngày văn bản sang khoảng hiệu lực cục bộ đã nâng số mẫu đúng từ 115 lên 203 ở r1 và từ 111 lên 205 ở r2, tương ứng 28,3 và 30,2 điểm phần trăm. Ở r1, số cặp đúng cả hai ngày cũng tăng từ 13 lên 80 trong 122 cặp. Kết quả này cho thấy ích lợi của việc xác định thời điểm thay đổi đến từng phiên bản.
+
+Khi dựng kho, hệ lần theo quan hệ sửa đổi và bãi bỏ để xác định phiên bản nào kết thúc và phiên bản nào bắt đầu. Cây điều khoản giúp nhận ra tác động gián tiếp. Chẳng hạn, ở Hình~\ref{fig:propagation}, ngày kết thúc của khoản 4 chỉ xác định được khi xét Điều 8 chứa khoản này. Hệ tính trước $\eff(v)$ và lưu các khoảng vào bảng quan hệ. Khi truy vấn, SQL chỉ cần kiểm tra ngày hỏi có thuộc một trong các khoảng đó hay không. Một hệ dùng cơ sở dữ liệu quan hệ cũng có thể lưu và tra cùng các khoảng. Thực nghiệm đánh giá thông tin hiệu lực mà các quan hệ này cung cấp, chưa so sánh các công nghệ lưu trữ.
+
+\paragraph{Giới hạn của phần đóng góp trực tuyến.}
+Khi đã lọc cục bộ, lan truyền hiệu lực từ cấp trên tăng thêm 1,0 điểm phần trăm ở r1 (KTC 95\% từ $-0{,}3$ đến $+2{,}5$ điểm) và 1,6 điểm ở r2 (từ $+0{,}3$ đến $+3{,}2$ điểm). Trong phép so S5 ở Hình~\ref{fig:tests}, hệ đầy đủ hơn \SysVerFilter{} 1,6 điểm ở r1 (KTC 95\% từ $-0{,}3$ đến $+3{,}5$ điểm) và khoảng này chứa 0. Riêng bước mở rộng khi trả lời cho chênh lệch $+0{,}6$ điểm ở r1 và $-0{,}6$ điểm ở r2 (C2). Bỏ kiểm chứng không làm đổi Accuracy ở cả hai lượt (C3). Các phép so dùng đối chứng khác nhau nên không thể cộng các chênh lệch để phân bổ mức tăng 37,0 điểm cho từng thành phần.
+
+\paragraph{Loại lời văn cũ và xác định bãi bỏ.}
+Trên tám mẫu sau bãi bỏ qua cấp trên ở Bảng~\ref{tab:propagation}, lan truyền giảm số câu dùng lời văn cũ từ 4 xuống 0 trong mỗi lượt. Tuy nhiên, chỉ một câu ở r1 và hai câu ở r2 báo đúng việc bãi bỏ. Khi loại bản cũ khỏi ngữ cảnh, mô hình vẫn có thể tìm thấy một quy định khác trả lời được câu hỏi về nội dung. Lời nhắc thậm chí cho phép dùng quy định thay thế (Phụ lục~\ref{app:prompt}). Cách trả lời đó có thể hữu ích cho người muốn biết quy định đang áp dụng, nhưng bỏ sót tình trạng của điều khoản gốc. Hai câu S14 và S15 ở mẫu chọn từ nguồn minh họa đúng sự khác biệt này. Với tám trường hợp bãi bỏ qua cấp trên, kết quả mới cho phép mô tả cơ chế lỗi.
+
+\paragraph{Điều kiện ứng dụng.}
+Để người đọc kiểm tra được kết luận, giao diện cần cho biết điều khoản gốc còn hiệu lực hay không, lệnh nào làm thay đổi trạng thái và quy định nào đang điều chỉnh nội dung được hỏi. Nếu kho cập nhật chậm, cả bộ lọc lẫn bộ kiểm chứng có thể cùng chấp nhận một khoảng đã lỗi thời. Tỷ lệ 61,3\% sự kiện trích xuất chưa áp dụng trong lần dựng đầu và tỷ lệ 62,2\% cặp tìm lại từ danh sách của cổng có mẫu số khác nhau. Không thể dùng hai tỷ lệ này để suy ra tỷ lệ điều khoản sai trong kho. Khi ngày hỏi vượt mốc cập nhật, thiếu lệnh tác động hoặc có điều kiện chuyển tiếp, người đọc cần đối chiếu văn bản nguồn trước khi sử dụng lời đáp.

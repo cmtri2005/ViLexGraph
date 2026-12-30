@@ -1,0 +1,30 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="Hinh6_4" name="Hình 6.4">
+    <mxGraphModel grid="1" gridSize="10" page="0" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n0" value="Mẫu" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="0" y="0" width="170" height="26" as="geometry" /></mxCell>
+        <mxCell id="n1" value="Lời nhắc" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="225" y="0" width="190" height="26" as="geometry" /></mxCell>
+        <mxCell id="n2" value="Câu trả lời" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="470" y="0" width="190" height="26" as="geometry" /></mxCell>
+        <mxCell id="n3" value="Căn cứ" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="715" y="0" width="170" height="26" as="geometry" /></mxCell>
+        <mxCell id="n4" value="Hỏi sau khi&lt;br&gt;bị bãi bỏ&lt;br&gt;&lt;b&gt;22 mẫu&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;strokeWidth=3;" vertex="1" parent="1"><mxGeometry x="0" y="181" width="170" height="78" as="geometry" /></mxCell>
+        <mxCell id="n5" value="Có đúng lệnh&lt;br&gt;bãi bỏ&lt;br&gt;&lt;b&gt;11/22&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;strokeWidth=3;" vertex="1" parent="1"><mxGeometry x="225" y="81" width="190" height="78" as="geometry" /></mxCell>
+        <mxCell id="n6" value="Không có đúng&lt;br&gt;lệnh bãi bỏ&lt;br&gt;&lt;b&gt;11/22&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="225" y="281" width="190" height="78" as="geometry" /></mxCell>
+        <mxCell id="n7" value="&lt;b&gt;Vẫn trả lời&lt;br&gt;nội dung&lt;br&gt;7/11&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;strokeWidth=3;" vertex="1" parent="1"><mxGeometry x="470" y="36" width="190" height="78" as="geometry" /></mxCell>
+        <mxCell id="n8" value="Kết luận đã&lt;br&gt;hết hiệu lực&lt;br&gt;&lt;b&gt;4/11&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="470" y="126" width="190" height="78" as="geometry" /></mxCell>
+        <mxCell id="n9" value="Vẫn trả lời&lt;br&gt;nội dung&lt;br&gt;&lt;b&gt;10/11&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="470" y="236" width="190" height="78" as="geometry" /></mxCell>
+        <mxCell id="n10" value="Kết luận đã&lt;br&gt;hết hiệu lực&lt;br&gt;&lt;b&gt;1/11&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="470" y="326" width="190" height="78" as="geometry" /></mxCell>
+        <mxCell id="n11" value="Dẫn đúng lệnh&lt;br&gt;bãi bỏ&lt;br&gt;&lt;b&gt;3/4&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="715" y="126" width="170" height="78" as="geometry" /></mxCell>
+        <mxCell id="n12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeWidth=3;" edge="1" parent="1" source="n4" target="n5"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="n13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n4" target="n6"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="n14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=1;exitY=0.5;entryX=0;entryY=0.5;strokeWidth=3;" edge="1" parent="1" source="n5" target="n7"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="n15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n5" target="n8"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="n16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n6" target="n9"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="n17" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n6" target="n10"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="n18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n8" target="n11"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="n19" value="Trên cả 22 mẫu: nhận đúng bãi bỏ 5/22 (4 + 1), dẫn đúng lệnh 3/22." style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="0" y="418" width="885" height="26" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,26 @@
+\chapter*{DANH MỤC TỪ VIẾT TẮT}
+\vspace*{1.5ex}
+
+\AtBeginEnvironment{acronym}{%
+  \renewcommand*{\aclabelfont}[1]{\textbf{\acsfont{\color{black}#1}}}}
+  
+\begin{acronym}[TV-Recall@$k$]
+    \newcommand{\blacro}[2]{\acro{#1}{\color{black}#2}}
+
+    \blacro{EM}{Exact Match -- Khớp chính xác}
+    \blacro{KG}{Knowledge Graph -- Đồ thị tri thức}
+    \blacro{KTC}{Khoảng tin cậy}
+    \blacro{LLM}{Large Language Model -- Mô hình ngôn ngữ lớn}
+    \blacro{MRR}{Mean Reciprocal Rank -- Trung bình nghịch đảo thứ hạng}
+    \blacro{NĐ}{Nghị định}
+    \blacro{PPR}{Personalized PageRank}
+    \blacro{RAG}{Retrieval-Augmented Generation -- Sinh văn bản có hỗ trợ truy xuất}
+    \blacro{RQ}{Research Question -- Câu hỏi nghiên cứu}
+    \blacro{RRF}{Reciprocal Rank Fusion}
+    \blacro{TCS}{Độ nhất quán trả lời trên các cặp câu hỏi tương phản theo thời gian}
+    \blacro{TT}{Thông tư}
+    \acro{TVRecall}[TV-Recall@$k$]{\color{black}Temporally-Valid Recall@$k$ -- Độ phủ bằng chứng có hiệu lực tại mốc hỏi}
+    \blacro{TVER}{Tỷ lệ câu trả lời có trích dẫn không còn hiệu lực tại mốc hỏi}
+    \blacro{VCR}{Tỷ lệ câu trả lời trích đúng điều khoản nhưng sai phiên bản}
+    \blacro{WV}{Wrong version -- Tỷ lệ sai phiên bản}
+\end{acronym}

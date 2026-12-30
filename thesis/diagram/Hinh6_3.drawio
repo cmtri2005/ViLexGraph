@@ -1,0 +1,54 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="Hinh6_3" name="Hình 6.3">
+    <mxGraphModel grid="1" gridSize="10" page="0" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n0" value="" style="html=1;fillColor=#333333;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="330" y="4" width="20" height="18" as="geometry" /></mxCell>
+        <mxCell id="n1" value="ViLexGraph" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="357" y="0" width="130" height="26" as="geometry" /></mxCell>
+        <mxCell id="n2" value="" style="html=1;fillColor=#D0D0D0;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="480" y="4" width="20" height="18" as="geometry" /></mxCell>
+        <mxCell id="n3" value="Versioned RAG" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="507" y="0" width="130" height="26" as="geometry" /></mxCell>
+        <mxCell id="n4" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="0" y="34" width="880" height="294" as="geometry" /></mxCell>
+        <mxCell id="n5" value="(a) 289 mẫu có đáp án" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;spacing=0;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="12" y="40" width="600" height="26" as="geometry" /></mxCell>
+        <mxCell id="n6" value="Đúng" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="12" y="72" width="310" height="42" as="geometry" /></mxCell>
+        <mxCell id="n7" value="" style="html=1;fillColor=#333333;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="330" y="74" width="349.481" height="16" as="geometry" /></mxCell>
+        <mxCell id="n8" value="202 (69,9%)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;spacing=0;" vertex="1" parent="1"><mxGeometry x="687.481" y="72" width="150" height="20" as="geometry" /></mxCell>
+        <mxCell id="n9" value="" style="html=1;fillColor=#D0D0D0;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="330" y="96" width="209.343" height="16" as="geometry" /></mxCell>
+        <mxCell id="n10" value="121 (41,9%)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;spacing=0;" vertex="1" parent="1"><mxGeometry x="547.343" y="94" width="150" height="20" as="geometry" /></mxCell>
+        <mxCell id="n11" value="Từ chối sai" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="12" y="122" width="310" height="42" as="geometry" /></mxCell>
+        <mxCell id="n12" value="" style="html=1;fillColor=#333333;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="330" y="124" width="8.65052" height="16" as="geometry" /></mxCell>
+        <mxCell id="n13" value="5 (1,7%)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;spacing=0;" vertex="1" parent="1"><mxGeometry x="346.651" y="122" width="150" height="20" as="geometry" /></mxCell>
+        <mxCell id="n14" value="" style="html=1;fillColor=#D0D0D0;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="330" y="146" width="150.519" height="16" as="geometry" /></mxCell>
+        <mxCell id="n15" value="87 (30,1%)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;spacing=0;" vertex="1" parent="1"><mxGeometry x="488.519" y="144" width="150" height="20" as="geometry" /></mxCell>
+        <mxCell id="n16" value="Không có bằng chứng trong prompt" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="12" y="172" width="310" height="42" as="geometry" /></mxCell>
+        <mxCell id="n17" value="" style="html=1;fillColor=#333333;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="330" y="174" width="65.7439" height="16" as="geometry" /></mxCell>
+        <mxCell id="n18" value="38 (13,1%)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;spacing=0;" vertex="1" parent="1"><mxGeometry x="403.744" y="172" width="150" height="20" as="geometry" /></mxCell>
+        <mxCell id="n19" value="" style="html=1;fillColor=#D0D0D0;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="330" y="196" width="88.2353" height="16" as="geometry" /></mxCell>
+        <mxCell id="n20" value="51 (17,6%)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;spacing=0;" vertex="1" parent="1"><mxGeometry x="426.235" y="194" width="150" height="20" as="geometry" /></mxCell>
+        <mxCell id="n21" value="Sai phiên bản" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="12" y="222" width="310" height="42" as="geometry" /></mxCell>
+        <mxCell id="n22" value="0 (0,0%)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;spacing=0;" vertex="1" parent="1"><mxGeometry x="338" y="222" width="150" height="20" as="geometry" /></mxCell>
+        <mxCell id="n23" value="" style="html=1;fillColor=#D0D0D0;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="330" y="246" width="13.8408" height="16" as="geometry" /></mxCell>
+        <mxCell id="n24" value="8 (2,8%)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;spacing=0;" vertex="1" parent="1"><mxGeometry x="351.841" y="244" width="150" height="20" as="geometry" /></mxCell>
+        <mxCell id="n25" value="Lỗi sinh" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="12" y="272" width="310" height="42" as="geometry" /></mxCell>
+        <mxCell id="n26" value="" style="html=1;fillColor=#333333;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="330" y="274" width="76.1246" height="16" as="geometry" /></mxCell>
+        <mxCell id="n27" value="44 (15,2%)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;spacing=0;" vertex="1" parent="1"><mxGeometry x="414.125" y="272" width="150" height="20" as="geometry" /></mxCell>
+        <mxCell id="n28" value="" style="html=1;fillColor=#D0D0D0;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="330" y="296" width="38.0623" height="16" as="geometry" /></mxCell>
+        <mxCell id="n29" value="22 (7,6%)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;spacing=0;" vertex="1" parent="1"><mxGeometry x="376.062" y="294" width="150" height="20" as="geometry" /></mxCell>
+        <mxCell id="n30" style="endArrow=none;html=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="330" y="72" as="sourcePoint" /><mxPoint x="330" y="314" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="n31" value="" style="html=1;fillColor=none;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="0" y="340" width="880" height="144" as="geometry" /></mxCell>
+        <mxCell id="n32" value="(b) 22 mẫu hỏi sau khi điều khoản bị bãi bỏ" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;spacing=0;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="12" y="346" width="600" height="26" as="geometry" /></mxCell>
+        <mxCell id="n33" value="Nhận đúng bãi bỏ" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="12" y="378" width="310" height="42" as="geometry" /></mxCell>
+        <mxCell id="n34" value="" style="html=1;fillColor=#333333;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="330" y="380" width="113.636" height="16" as="geometry" /></mxCell>
+        <mxCell id="n35" value="5 (22,7%)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;spacing=0;" vertex="1" parent="1"><mxGeometry x="451.636" y="378" width="150" height="20" as="geometry" /></mxCell>
+        <mxCell id="n36" value="" style="html=1;fillColor=#D0D0D0;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="330" y="402" width="272.727" height="16" as="geometry" /></mxCell>
+        <mxCell id="n37" value="12 (54,5%)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;spacing=0;" vertex="1" parent="1"><mxGeometry x="610.727" y="400" width="150" height="20" as="geometry" /></mxCell>
+        <mxCell id="n38" value="Vẫn trả lời nội dung" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="12" y="428" width="310" height="42" as="geometry" /></mxCell>
+        <mxCell id="n39" value="" style="html=1;fillColor=#333333;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="330" y="430" width="386.364" height="16" as="geometry" /></mxCell>
+        <mxCell id="n40" value="17 (77,3%)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;spacing=0;" vertex="1" parent="1"><mxGeometry x="724.364" y="428" width="150" height="20" as="geometry" /></mxCell>
+        <mxCell id="n41" value="" style="html=1;fillColor=#D0D0D0;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="330" y="452" width="227.273" height="16" as="geometry" /></mxCell>
+        <mxCell id="n42" value="10 (45,5%)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;spacing=0;" vertex="1" parent="1"><mxGeometry x="565.273" y="450" width="150" height="20" as="geometry" /></mxCell>
+        <mxCell id="n43" style="endArrow=none;html=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="330" y="378" as="sourcePoint" /><mxPoint x="330" y="470" as="targetPoint" /></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

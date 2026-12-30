@@ -1,0 +1,201 @@
+\chapter{Phương pháp đề xuất và các hệ so sánh}
+\label{chap:method}
+
+\section{Kiến trúc tổng thể}
+\label{sec:m-arch}
+
+Hình~\ref{fig:arch} mô tả hai tầng trực tuyến của ViLexGraph. Mũi tên nét đứt chỉ dữ liệu mà tầng L4 đọc từ kho đã dựng ở Chương~\ref{chap:kg}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{diagram/Hinh5_1.pdf}
+\caption{Truy xuất và kiểm chứng theo ngày áp dụng trong ViLexGraph (L4--L5)}
+\label{fig:arch}
+\end{figure}
+
+Đóng góp chính (nhánh 1) là lọc phiên bản theo hiệu lực trước khi xếp hạng, bằng bảng khoảng hiệu lực đã tính từ đồ thị. Nhánh 2 là thành phần thăm dò: hệ duyệt đồ thị từ kết quả BM25 chưa lọc để tìm lệnh sửa đổi, bãi bỏ ngay cả khi nhánh 1 đã loại lời văn của điều khoản. Mục~\ref{sec:e-rq3} đo riêng tác dụng của từng nhánh.
+
+\section{Truy xuất có ràng buộc thời gian}
+\label{sec:m-retrieval}
+
+\subsection{Bộ lọc hiệu lực}
+
+Dựa trên Mệnh đề~\ref{prop:eff}, hệ thống xác định tập phiên bản có hiệu lực tại mốc $t$ như sau.
+\begin{equation}
+\mathcal{V}_t = \{\, v \in \mathcal{V} \mid t \in W_{\mathrm{doc}(v)} \ \wedge\ \exists [s, e) \in \eff(v):\ s \le t < e \,\}.
+\label{eq:filter}
+\end{equation}
+Hệ thống áp dụng điều kiện~\eqref{eq:filter} bằng SQL trên bảng đơn vị và bảng khoảng hiệu lực trước khi lấy tối đa $k$ kết quả đứng đầu. Với lệnh tác động, điều kiện là lệnh đã bắt đầu có hiệu lực tại mốc hỏi ($\tau_\epsilon \le t$, Mục~\ref{sec:kg-pipeline}).
+
+\subsection{Truy xuất từ vựng}
+
+Truy xuất từ vựng dùng chỉ mục toàn văn FTS5 của SQLite với hàm xếp hạng BM25~\cite{robertson2009bm25}. Với câu hỏi $x$ gồm các từ $w_1, \ldots, w_m$ và đơn vị $u$ có độ dài $|u|$, điểm của $u$ là
+\begin{equation}
+\mathrm{BM25}(x, u) = \sum_{i=1}^{m} \mathrm{IDF}(w_i) \cdot \frac{f(w_i, u)\,(k_1 + 1)}{f(w_i, u) + k_1 \left(1 - b + b\,\dfrac{|u|}{\overline{|u|}}\right)},
+\label{eq:bm25}
+\end{equation}
+trong đó $f(w_i, u)$ là tần suất của $w_i$ trong $u$, $\overline{|u|}$ là độ dài trung bình và $k_1, b$ là tham số mặc định của FTS5 ($k_1 = 1{,}2$, $b = 0{,}75$). Các từ của câu hỏi được nối bằng phép OR. Văn bản được lập chỉ mục gồm lời văn của đơn vị cùng đường dẫn cấu trúc (tên văn bản, chương, điều); phần ngữ cảnh này là kỹ thuật gắn tiêu đề cho đoạn thông thường, không được tính là hiệu ứng của đồ thị.
+
+\subsection{Truy xuất dày}
+
+Hệ thống tách từ bằng PyVi rồi mã hóa câu hỏi và đơn vị văn bản bằng mô hình nhúng tiếng Việt (Mục~\ref{sec:e-config}). Điểm của $u$ là tích vô hướng giữa hai vectơ đã chuẩn hóa, $s_{\mathrm{dense}}(x, u) = \langle \mathbf{e}(x), \mathbf{e}(u) \rangle$. Vectơ của các đơn vị ở hai tầng được tính trước. Khi có truy vấn, hệ thống duyệt ma trận theo từng khối và lấy tối đa $k$ ứng viên thỏa bộ lọc~\eqref{eq:filter}.
+
+\subsection{Gộp thứ hạng}
+
+Hệ thống gộp hai danh sách bằng Reciprocal Rank Fusion (RRF)~\cite{cormack2009rrf}. Gọi $\mathrm{rank}_j(u)$ là thứ hạng của $u$ trong danh sách $j$ (bằng $\infty$ nếu $u$ vắng mặt). Điểm RRF được tính như sau.
+\begin{equation}
+s_{\mathrm{RRF}}(u) = \sum_{j \in \{\mathrm{lex},\,\mathrm{dense}\}} \frac{1}{60 + \mathrm{rank}_j(u)},
+\label{eq:rrf}
+\end{equation}
+Danh sách $R_{20}(x,t)$ giữ tối đa 20 đơn vị có điểm RRF cao nhất. Khi bằng điểm, hệ thống xếp theo định danh. RRF dùng thứ hạng nên không cần quy đổi điểm BM25 và điểm truy xuất dày về cùng một thang.
+
+\section{Mở rộng theo đồ thị}
+\label{sec:m-expand}
+
+Quan hệ \texttt{rel\_up} giúp tìm các lệnh tác động đến điều khoản hoặc đơn vị cấp trên của nó. Chẳng hạn, lệnh bãi bỏ một chương có thể là căn cứ để xác định hiệu lực của một khoản trong chương dù lệnh không nêu tên khoản đó. Bước mở rộng dùng các quan hệ đã xác định được đích ở cấp đơn vị pháp lý (Mục~\ref{sec:kg-l1}).
+
+Để tìm được lệnh bãi bỏ ngay cả khi lời văn của điều khoản đã bị lọc khỏi $R_{20}$, hệ thống lấy tối đa 5 kết quả BM25 trước khi lọc làm điểm xuất phát. Với từng đơn vị đích trên chuỗi cấp trên, kể cả điều khoản xuất phát, hệ thống lấy tối đa 3 lệnh đã bắt đầu có hiệu lực, theo thứ tự mã. Thuật toán~\ref{alg:online} nối các lệnh này vào cuối danh sách truy xuất và bỏ mục trùng. Trên tập đánh giá chính, bước này nâng tỷ lệ câu có căn cứ đúng trong lời nhắc từ 77,5\% lên 81,4\%, tức cao hơn 3,9 điểm phần trăm (KTC 95\% từ 1,9 đến 6,1). TV-Recall@10 không phản ánh mức tăng này vì các lệnh nằm ở cuối danh sách.
+
+\begin{algorithm}[htbp]
+\caption{Truy xuất có ràng buộc thời gian và mở rộng \texttt{rel\_up} (L4)}
+\label{alg:online}
+\begin{algorithmic}[1]
+\raggedright
+\Require Câu hỏi $x$, mốc $t$, tầng B và bảng $\eff$.\newline
+Số ứng viên $k = 20$, số hạt giống~$n_s = 5$ và giới hạn $n_f = 3$ lệnh mỗi đích.
+\Ensure Danh sách căn cứ $R$ kèm phần mở rộng $M$
+\State $\Phi_t \gets$ vị từ lọc theo~\eqref{eq:filter}
+\State $L_{\mathrm{lex}} \gets$ \Call{Bm25}{$x$, $k$, chỉ trên đơn vị thỏa $\Phi_t$}
+\State $L_{\mathrm{dense}} \gets$ \Call{Dense}{$x$, $k$, chỉ trên đơn vị thỏa $\Phi_t$}
+\State $R \gets$ \Call{Rrf}{$L_{\mathrm{lex}}, L_{\mathrm{dense}}$, $k$} \Comment{theo~\eqref{eq:rrf}}
+\State $H \gets$ \Call{Bm25}{$x$, $n_s$, không lọc thời gian} \Comment{hạt giống trước bộ lọc}
+\State $M \gets ()$
+\For{$h \in H$ có điều khoản tương ứng, theo thứ hạng}
+  \Statex \hspace{\algorithmicindent}$\triangleright$ $p(h)$ là điều khoản của~$h$.
+  \For{$w \in (p(h), \pi(p(h)), \pi^2(p(h)), \ldots)$}
+    \State $I \gets$ tối đa $n_f$ lệnh nhắm vào $w$ và thỏa $\tau_\epsilon \le t$, theo thứ tự mã
+    \State nối vào $M$ các lệnh trong $I$ chưa xuất hiện trong $R$ hay $M$
+  \EndFor
+\EndFor
+\State \Return $R \mathbin\Vert M$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Sinh câu trả lời}
+\label{sec:m-generate}
+
+\subsection{Ngân sách căn cứ và lời nhắc}
+
+Hệ thống đưa các căn cứ vào lời nhắc theo thứ tự trong danh sách truy xuất, với ngân sách tối đa 8.192 token tính bằng bộ tách token của mô hình nhúng. Mỗi căn cứ có nhãn $[n]$, vị trí trong văn bản và lời văn.
+
+Lời nhắc yêu cầu mô hình chỉ dùng căn cứ được cung cấp, trích nguyên văn phiên bản có hiệu lực tại ngày hỏi và trả kết quả theo ba trường sau.
+\begin{quote}\small
+\texttt{TRẢ LỜI: <lời văn quy định, hoặc để trống>}\\
+\texttt{HIỆU LỰC: còn | không | không rõ}\\
+\texttt{CĂN CỨ: [n], [m]}
+\end{quote}
+Toàn văn lời nhắc ở Phụ lục~\ref{app:prompt}.
+
+\subsection{Trạng thái hiệu lực trong câu trả lời}
+\label{sec:m-status}
+
+Nhãn ``không'' cần căn cứ cho thấy quy định đã hết hiệu lực hoặc chưa có hiệu lực tại mốc hỏi. Khi xác định điều khoản bị bãi bỏ, mô hình để trống phần trả lời và dẫn lệnh bãi bỏ. Nếu căn cứ chưa đủ để kết luận, mô hình ghi ``không rõ''.
+
+Khi chấm điểm, hệ thống chuyển nhãn ``không'' thành \texttt{answerable = false}. Với nhãn ``không rõ'', hệ thống giữ \texttt{answerable = true} và nội dung mô hình đã trả lời. Nhờ quy ước này, việc thiếu căn cứ không được tính là nhận đúng trường hợp bãi bỏ.
+
+\subsection{Mô hình sinh}
+
+Nhóm chọn mô hình sinh trên 151 mẫu của tập phát triển đã được cung cấp sẵn phiên bản có hiệu lực. Với cùng lời nhắc, \texttt{gpt-4o-mini-2024-07-18} đạt độ chính xác 0,927, so với 0,854 của Qwen3-4B. Sau khi cập nhật lời nhắc, mô hình được chọn đạt 0,967. Điều kiện này gần với đầu vào của \SysOurs{} hơn là của \SysVer{}, hệ phải tự chọn giữa nhiều phiên bản. Vì vậy, nhóm còn soạn lời nhắc riêng cho \SysVer{} trên cùng 151 mẫu và chạy lại hai hệ dùng cách cung cấp thông tin này (Phụ lục~\ref{app:addendum}). Để xem mức dao động của bước sinh, nhóm chạy hai lượt r1 và r2 trên cùng kết quả truy xuất (Mục~\ref{sec:e-config}).
+
+\section{Kiểm tra hiệu lực của căn cứ trích dẫn}
+\label{sec:m-verify}
+
+Bộ kiểm chứng xem trích dẫn có trỏ đến căn cứ trong lời nhắc và có hợp lệ tại mốc hỏi hay không. Ở chế độ từ chối, hệ thống rút câu trả lời khi trích dẫn sai nhãn hoặc không xác định được căn cứ. Nếu trích dẫn vi phạm điều kiện thời gian, hệ thống bỏ các căn cứ không hợp lệ và thử sinh lại một lần từ phần còn lại. Khi hết căn cứ hoặc lần sinh lại vẫn sai, hệ thống để trống câu trả lời và giữ \texttt{answerable = true}.
+
+Vì dùng cùng điều kiện thời gian với bước truy xuất, bộ kiểm chứng ít có cơ hội phát hiện thêm lỗi hiệu lực (Mục~\ref{sec:e-rq3}).
+
+\section{Các hệ so sánh}
+\label{sec:m-baselines}
+
+\subsection{Danh sách hệ}
+
+Bảng~\ref{tab:systems} tóm tắt cấu hình của bảy hệ trong lượt chạy chính và tám hệ chạy bổ sung.
+
+\begin{table}[htbp]
+\centering
+\caption{Các hệ thực nghiệm}
+\label{tab:systems}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.9cm} c c >{\raggedright\arraybackslash}X@{}}
+\toprule
+Hệ & Tầng & Lọc thời gian & Đặc điểm chính \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Lượt chạy chính}} \\
+\SysHybrid{} & A & Không & BM25 và truy xuất dày (RRF) \\
+\SysQE{} & A & Không & Mở rộng truy vấn \\
+\SysPPR{} & A & Không & Xếp hạng lại theo điểm PPR \\
+\SysVer{} & B & Không & Ghi hiệu lực trong lời nhắc \\
+\textbf{\SysOurs{} (đề xuất)} & B & Lan truyền & Duyệt \texttt{rel\_up}, kiểm chứng \\
+\SysOursNoExp{} & B & Lan truyền & Bỏ mở rộng đồ thị (A2) \\
+\SysOursNoVer{} & B & Lan truyền & Bỏ kiểm chứng (A3) \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Lượt chạy bổ sung}} \\
+\SysDocDate{} & A & Ngày văn bản & Lọc theo siêu dữ liệu văn bản \\
+\SysVerFilter{} & B & Phiên bản & Tắt mở rộng và kiểm chứng \\
+\SysVerRR{} & B & Không & Cross-encoder cho 100 ứng viên \\
+\SysBMctx{} & A & Không & BM25 với tiêu đề cấp trên \\
+\SysDense{} & A & Không & Truy xuất bằng vectơ nhúng \\
+\SysLLM{} & -- & Không & Sinh câu trả lời trực tiếp \\
+\SysTree{} & A & Không & Mở rộng cây một bước \\
+\SysOursNoFilter{} & B & Không & Mở rộng theo cạnh \texttt{rel} \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+\begin{minipage}{\textwidth}\footnotesize
+Tầng A là kho văn bản gốc và tầng B là kho phiên bản (Mục~\ref{sec:kg-pipeline}).
+\end{minipage}
+\end{table}
+
+\paragraph{\SysQE{}.} Hệ dùng câu hỏi gốc, ba cách diễn đạt lại và một đoạn trả lời giả định làm năm truy vấn. Mỗi truy vấn chạy cả BM25 và truy xuất dày. Mười danh sách được gộp bằng RRF theo~\eqref{eq:rrf}, với $j$ chạy qua cả mười danh sách. Hai lượt sinh dùng chung phần mở rộng truy vấn.
+
+\paragraph{\SysPPR{}.} Các đơn vị của $R_{20}$ làm hạt giống với trọng số nghịch đảo thứ hạng, $p_0(u) \propto \sum_{r:\,R_{20}[r] = u} 1/r$. Trên đồ thị con gồm cây điều khoản và cạnh lệnh--đích quanh hạt giống (2 bước), điểm PPR được tính bằng lặp lũy thừa
+\begin{equation}
+\mathbf{s}^{(i+1)} = (1 - \alpha)\,\mathbf{p}_0 + \alpha\, \mathbf{A}^{\top}\mathbf{D}^{-1}\mathbf{s}^{(i)},
+\label{eq:ppr}
+\end{equation}
+trong đó $\mathbf{A}$ là ma trận kề vô hướng và $\mathbf{D}$ là ma trận bậc. Hệ dùng $\alpha = 0{,}5$ theo cấu hình của HippoRAG và chạy 30 vòng lặp.
+
+\paragraph{\SysVer{}.} Hệ dùng kho phiên bản và giữ cả ứng viên ngoài khoảng hiệu lực. Lời nhắc ghi khoảng hiệu lực của mỗi căn cứ để mô hình tự chọn phiên bản tại mốc hỏi. Biến thể \SysVerRR{} giữ cách cung cấp thông tin này và thêm bộ xếp hạng lại. Cả hai hệ còn được chạy thêm với lời nhắc soạn riêng cho đầu vào nhiều phiên bản (Phụ lục~\ref{app:addendum}).
+
+\paragraph{Các hệ có thời gian không chạy lại.} VersionRAG và SAT-Graph RAG ở Mục~\ref{sec:bg-temporal} không có trong Bảng~\ref{tab:systems}. VersionRAG làm việc với định danh phiên bản rời rạc và chưa ánh xạ ngày sang phiên bản. Muốn chạy hệ này trên ViLexTime, nhóm phải tự thêm bước chọn phiên bản theo ngày, tức đúng phần khóa luận cần đánh giá. Bước lập chỉ mục của hệ còn cần gọi mô hình ngôn ngữ cho từng phiên bản và từng cặp phiên bản liên tiếp. SAT-Graph RAG mới trình bày kiến trúc và một nghiên cứu tình huống, không kèm mã nguồn. Nhóm vì vậy so với các hệ đại diện cho từng cách dùng thông tin thời gian: lọc theo ngày văn bản, ghi khoảng hiệu lực vào lời nhắc và lọc theo phiên bản.
+
+\subsection{Phép so sánh và câu hỏi nghiên cứu}
+
+Trong các phép so sánh dưới đây, \SysOurs{} là hệ dùng để đối chiếu. Lượt chạy chính gồm C1--C3 và S1--S3. Các phép S4--S6 dùng kết quả từ những lượt chạy bổ sung.
+\begin{itemize}
+  \item Họ C gồm C1 với \SysHybrid{}, C2 với biến thể bỏ mở rộng đồ thị và C3 với biến thể bỏ kiểm chứng.
+  \item Họ S gồm S1 với \SysQE{}, S2 với \SysPPR{} và S3 với \SysVer{}. S4, S5 và S6 lần lượt so với \SysDocDate{}, \SysVerFilter{} và \SysVerRR{}.
+\end{itemize}
+RQ1 dùng tỷ lệ sai phiên bản của \SysHybrid{}, \SysQE{} và \SysPPR{}, cùng hai nhánh oracle để đo ảnh hưởng của việc chọn phiên bản bằng chứng. RQ2 dùng C1 và S1--S6, tức so với mọi hệ đối chứng, gồm cả các hệ có lọc thời gian chạy bổ sung. RQ3 dùng C2, C3 và S3--S6, cùng phép đối chứng chỉ đổi bộ lọc trên cùng kho phiên bản (Mục~\ref{sec:e-rq3}). Mục~\ref{sec:e-stats} trình bày cách hiệu chỉnh các kiểm định theo từng họ.
+
+\subsection{Nguyên tắc so sánh công bằng}
+
+Hai tầng truy xuất dùng cùng tập văn bản nguồn. Các hệ có truy xuất dùng chung ngân sách căn cứ và lấy tối đa 20 kết quả xếp hạng trước khi mở rộng. Nhóm cố định cấu hình trước khi chạy và lưu dự đoán cùng căn cứ để tái chấm (Phụ lục~\ref{app:repro}). Các hệ không được tinh chỉnh trên ViLexTime.
+
+Mục~\ref{sec:e-config} trình bày cấu hình sinh, tham số truy xuất và lý do chỉ dùng bộ xếp hạng lại ở lượt bổ sung.
+
+\section{Giao diện minh họa}
+\label{sec:m-demo}
+
+Giao diện \SysOurs{} nhận một câu hỏi và tối đa hai ngày tra cứu. Mỗi cột hiển thị lời đáp, căn cứ, lịch sử phiên bản, các sự kiện tác động và kết quả kiểm chứng. Nếu bước sinh gặp lỗi, người dùng vẫn xem được căn cứ đã truy xuất.
+
+Hình~\ref{fig:demo} dùng lại hai mẫu ở Hình~\ref{fig:twodates}. Căn cứ [1] ở cả hai cột cùng trỏ đến khoản 1 Điều 13 Nghị định 62/2015/NĐ-CP. Hậu tố của mã đổi từ 1 sang 2 đúng ngày 01/05/2020. Lời đáp bên phải bổ sung trường hợp tài sản bảo đảm đã được bản án, quyết định tuyên xử lý để thi hành án. Kết quả \texttt{pass} cho biết trích dẫn vượt qua phép kiểm ở Mục~\ref{sec:m-verify}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.92\linewidth]{graphics/demo.png}
+\caption[Giao diện phát lại kết quả r1 ngày 30/04 và 01/05/2020]{Giao diện phát lại kết quả r1 ngày 30/04 và 01/05/2020. Ảnh rút gọn, tô vàng phần lời văn cần đối chiếu và đánh dấu căn cứ cùng kết quả kiểm chứng bằng vạch dọc.}
+\label{fig:demo}
+\end{figure}

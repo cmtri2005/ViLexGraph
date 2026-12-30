@@ -1,0 +1,51 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="Hinh6_2" name="Hình 6.2">
+    <mxGraphModel grid="1" gridSize="10" page="0" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n0" style="endArrow=none;html=1;strokeColor=#666666;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="58" y="308" as="sourcePoint" /><mxPoint x="856" y="308" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="n1" value="0%" style="text;html=1;align=right;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="0" y="295" width="50" height="26" as="geometry" /></mxCell>
+        <mxCell id="n2" style="endArrow=none;html=1;strokeColor=#CCCCCC;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="58" y="242" as="sourcePoint" /><mxPoint x="856" y="242" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="n3" value="20%" style="text;html=1;align=right;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="0" y="229" width="50" height="26" as="geometry" /></mxCell>
+        <mxCell id="n4" style="endArrow=none;html=1;strokeColor=#CCCCCC;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="58" y="176" as="sourcePoint" /><mxPoint x="856" y="176" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="n5" value="40%" style="text;html=1;align=right;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="0" y="163" width="50" height="26" as="geometry" /></mxCell>
+        <mxCell id="n6" style="endArrow=none;html=1;strokeColor=#CCCCCC;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="58" y="110" as="sourcePoint" /><mxPoint x="856" y="110" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="n7" value="60%" style="text;html=1;align=right;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="0" y="97" width="50" height="26" as="geometry" /></mxCell>
+        <mxCell id="n8" style="endArrow=none;html=1;strokeColor=#CCCCCC;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="58" y="44" as="sourcePoint" /><mxPoint x="856" y="44" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="n9" value="80%" style="text;html=1;align=right;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="0" y="31" width="50" height="26" as="geometry" /></mxCell>
+        <mxCell id="n10" value="" style="html=1;fillColor=#333333;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="62" y="6" width="20" height="20" as="geometry" /></mxCell>
+        <mxCell id="n11" value="GPT-4o mini, r1" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="89" y="3" width="170" height="26" as="geometry" /></mxCell>
+        <mxCell id="n12" value="" style="html=1;fillColor=#8C8C8C;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="261.5" y="6" width="20" height="20" as="geometry" /></mxCell>
+        <mxCell id="n13" value="GPT-4o mini, r2" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="288.5" y="3" width="170" height="26" as="geometry" /></mxCell>
+        <mxCell id="n14" value="" style="html=1;fillColor=#D0D0D0;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="461" y="6" width="20" height="20" as="geometry" /></mxCell>
+        <mxCell id="n15" value="Qwen3.8-27B, r1" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="488" y="3" width="170" height="26" as="geometry" /></mxCell>
+        <mxCell id="n16" value="" style="html=1;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="660.5" y="6" width="20" height="20" as="geometry" /></mxCell>
+        <mxCell id="n17" value="Qwen3.8-27B, r2" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="687.5" y="3" width="170" height="26" as="geometry" /></mxCell>
+        <mxCell id="n18" value="" style="html=1;fillColor=#333333;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="91.5" y="185.9" width="46" height="122.1" as="geometry" /></mxCell>
+        <mxCell id="n19" value="37,0" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;labelBackgroundColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="79.5" y="161.6" width="70" height="23.4" as="geometry" /></mxCell>
+        <mxCell id="n20" value="" style="html=1;fillColor=#8C8C8C;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="142.5" y="190.19" width="46" height="117.81" as="geometry" /></mxCell>
+        <mxCell id="n21" value="35,7" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;labelBackgroundColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="130.5" y="165.89" width="70" height="23.4" as="geometry" /></mxCell>
+        <mxCell id="n22" value="" style="html=1;fillColor=#D0D0D0;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="193.5" y="177.65" width="46" height="130.35" as="geometry" /></mxCell>
+        <mxCell id="n23" value="39,5" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;labelBackgroundColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="181.5" y="153.35" width="70" height="23.4" as="geometry" /></mxCell>
+        <mxCell id="n24" value="" style="html=1;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="244.5" y="177.65" width="46" height="130.35" as="geometry" /></mxCell>
+        <mxCell id="n25" value="39,5" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;labelBackgroundColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="232.5" y="153.35" width="70" height="23.4" as="geometry" /></mxCell>
+        <mxCell id="n26" value="Ngày hiệu lực&lt;br&gt;văn bản" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="58" y="314" width="266" height="46.8" as="geometry" /></mxCell>
+        <mxCell id="n27" value="" style="html=1;fillColor=#333333;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="357.5" y="92.51" width="46" height="215.49" as="geometry" /></mxCell>
+        <mxCell id="n28" value="65,3" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;labelBackgroundColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="345.5" y="68.21" width="70" height="23.4" as="geometry" /></mxCell>
+        <mxCell id="n29" value="" style="html=1;fillColor=#8C8C8C;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="408.5" y="90.53" width="46" height="217.47" as="geometry" /></mxCell>
+        <mxCell id="n30" value="65,9" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;labelBackgroundColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="396.5" y="66.23" width="70" height="23.4" as="geometry" /></mxCell>
+        <mxCell id="n31" value="" style="html=1;fillColor=#D0D0D0;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="459.5" y="80.96" width="46" height="227.04" as="geometry" /></mxCell>
+        <mxCell id="n32" value="68,8" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;labelBackgroundColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="447.5" y="56.66" width="70" height="23.4" as="geometry" /></mxCell>
+        <mxCell id="n33" value="" style="html=1;fillColor=#FFFFFF;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="510.5" y="81.95" width="46" height="226.05" as="geometry" /></mxCell>
+        <mxCell id="n34" value="68,5" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;labelBackgroundColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="498.5" y="57.65" width="70" height="23.4" as="geometry" /></mxCell>
+        <mxCell id="n35" value="Khoảng hiệu lực&lt;br&gt;phiên bản, cục bộ" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="324" y="314" width="266" height="46.8" as="geometry" /></mxCell>
+        <mxCell id="n36" value="" style="html=1;fillColor=#333333;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="674.5" y="89.54" width="46" height="218.46" as="geometry" /></mxCell>
+        <mxCell id="n37" value="66,2" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;labelBackgroundColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="662.5" y="65.24" width="70" height="23.4" as="geometry" /></mxCell>
+        <mxCell id="n38" value="" style="html=1;fillColor=#8C8C8C;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="725.5" y="85.25" width="46" height="222.75" as="geometry" /></mxCell>
+        <mxCell id="n39" value="67,5" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;labelBackgroundColor=#FFFFFF;" vertex="1" parent="1"><mxGeometry x="713.5" y="60.95" width="70" height="23.4" as="geometry" /></mxCell>
+        <mxCell id="n40" value="Khoảng hiệu lực&lt;br&gt;phiên bản, lan truyền" style="text;html=1;align=center;verticalAlign=middle;fontSize=18;spacing=0;" vertex="1" parent="1"><mxGeometry x="590" y="314" width="266" height="46.8" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

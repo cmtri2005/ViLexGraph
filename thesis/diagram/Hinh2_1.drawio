@@ -1,0 +1,20 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="Hinh2_1" name="Hình 2.1">
+    <mxGraphModel grid="1" gridSize="10" page="0" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="n0" value="Câu hỏi&lt;br&gt;pháp luật" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="0" y="40" width="190" height="90" as="geometry" /></mxCell>
+        <mxCell id="n1" value="Truy xuất&lt;br&gt;&lt;i&gt;k&lt;/i&gt; đoạn văn bản&lt;br&gt;liên quan nhất" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="230" y="40" width="190" height="90" as="geometry" /></mxCell>
+        <mxCell id="n2" value="Đưa câu hỏi và&lt;br&gt;&lt;i&gt;k&lt;/i&gt; đoạn căn cứ&lt;br&gt;vào mô hình" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="460" y="40" width="190" height="90" as="geometry" /></mxCell>
+        <mxCell id="n3" value="Sinh câu trả lời&lt;br&gt;kèm căn cứ" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="690" y="40" width="190" height="90" as="geometry" /></mxCell>
+        <mxCell id="n4" value="Kho văn bản&lt;br&gt;pháp luật" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="230" y="175" width="190" height="65" as="geometry" /></mxCell>
+        <mxCell id="n5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n0" target="n1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="n6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n1" target="n2"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="n7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="n2" target="n3"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="n8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0.5;exitY=0;entryX=0.5;entryY=1;dashed=1;" edge="1" parent="1" source="n4" target="n1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="n9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" edge="1" parent="1" source="n0" target="n2"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="95" y="12" /><mxPoint x="555" y="12" /></Array></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

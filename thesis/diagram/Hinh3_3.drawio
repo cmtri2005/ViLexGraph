@@ -1,0 +1,25 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="Hinh3_3" name="Hình 3.3">
+    <mxGraphModel grid="1" gridSize="10" page="0" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="src" value="Văn bản nguồn&lt;br&gt;và siêu dữ liệu" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="40" y="0" width="190" height="90" as="geometry" /></mxCell>
+        <mxCell id="l0" value="L0&lt;br&gt;Phân tích&lt;br&gt;cây cấu trúc" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="270" y="0" width="190" height="90" as="geometry" /></mxCell>
+        <mxCell id="l1" value="L1&lt;br&gt;Nối quan hệ&lt;br&gt;giữa văn bản" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="500" y="0" width="190" height="90" as="geometry" /></mxCell>
+        <mxCell id="l2" value="L2&lt;br&gt;Trích xuất sự kiện&lt;br&gt;cấp điều khoản" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="730" y="0" width="190" height="90" as="geometry" /></mxCell>
+        <mxCell id="out" value="Corpus tầng A, B&lt;br&gt;và bảng Eff" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="270" y="140" width="190" height="90" as="geometry" /></mxCell>
+        <mxCell id="l3" value="L3&lt;br&gt;Lan truyền&lt;br&gt;hiệu lực" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="500" y="140" width="190" height="90" as="geometry" /></mxCell>
+        <mxCell id="l2b" value="L2′&lt;br&gt;Áp sự kiện, dựng&lt;br&gt;chuỗi phiên bản" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="730" y="140" width="190" height="90" as="geometry" /></mxCell>
+        <mxCell id="rev" value="Hàng đợi xem lại&lt;br&gt;Chưa áp dụng được" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1"><mxGeometry x="730" y="280" width="190" height="75" as="geometry" /></mxCell>
+        <mxCell id="src-l0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="src" target="l0"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="l0-l1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="l0" target="l1"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="l1-l2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="l1" target="l2"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="l2-l2b" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="l2" target="l2b"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="l2b-l3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="l2b" target="l3"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="l3-out" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="l3" target="out"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+        <mxCell id="l2b-rev" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0.5;exitY=1;entryX=0.5;entryY=0;dashed=1;" edge="1" parent="1" source="l2b" target="rev"><mxGeometry relative="1" as="geometry"></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

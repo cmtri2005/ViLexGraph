@@ -1,0 +1,82 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="vilexgraph-l4-l5" name="Hình 5.1">
+    <mxGraphModel adaptiveColors="auto" grid="1" gridSize="10" page="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="L4" value="L4. Truy xuất căn cứ" style="text;html=1;align=left;verticalAlign=middle;fontStyle=1;fontSize=20;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="0" y="0" width="330" height="30" />
+        </mxCell>
+        <mxCell id="eff" value="Bảng hiệu lực Eff&lt;br&gt;sau lan truyền" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="0" y="40" width="220" height="70" />
+        </mxCell>
+        <mxCell id="q" value="Câu hỏi tiếng Việt &lt;i&gt;x&lt;/i&gt;&lt;br&gt;và ngày áp dụng &lt;i&gt;t&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="255" y="40" width="250" height="70" />
+        </mxCell>
+        <mxCell id="kg" value="Đồ thị điều khoản&lt;br&gt;và lệnh tác động" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="540" y="40" width="220" height="70" />
+        </mxCell>
+        <mxCell id="filter" value="&lt;b&gt;Nhánh 1 (đóng góp chính)&lt;/b&gt;&lt;br&gt;Lọc phiên bản có hiệu lực tại &lt;i&gt;t&lt;/i&gt;&lt;br&gt;trước khi xếp hạng" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="0" y="145" width="360" height="95" />
+        </mxCell>
+        <mxCell id="graph" value="&lt;b&gt;Nhánh 2 (thành phần thăm dò)&lt;/b&gt;&lt;br&gt;Duyệt rel_up từ kết quả BM25&lt;br&gt;trước khi lọc thời gian" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="400" y="145" width="360" height="95" />
+        </mxCell>
+        <mxCell id="rrf" value="Truy xuất lai BM25 và vectơ&lt;br&gt;Gộp thứ hạng bằng RRF" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="0" y="275" width="360" height="70" />
+        </mxCell>
+        <mxCell id="events" value="Tìm lệnh sửa đổi, bãi bỏ&lt;br&gt;ở điều khoản và cấp trên" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="400" y="275" width="360" height="70" />
+        </mxCell>
+        <mxCell id="merge" value="Hợp nhất căn cứ và loại mục trùng" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="140" y="380" width="480" height="55" />
+        </mxCell>
+        <mxCell id="L5" value="L5. Sinh câu trả lời và kiểm chứng" style="text;html=1;align=left;verticalAlign=middle;fontStyle=1;fontSize=20;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="0" y="447" width="360" height="30" />
+        </mxCell>
+        <mxCell id="gen" value="Sinh câu trả lời có trích dẫn" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="175" y="490" width="410" height="55" />
+        </mxCell>
+        <mxCell id="verify" value="Kiểm tra nhãn trích dẫn và hiệu lực tại &lt;i&gt;t&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="175" y="580" width="410" height="55" />
+        </mxCell>
+        <mxCell id="out" value="Câu trả lời, trạng thái hiệu lực và căn cứ" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="175" y="670" width="410" height="55" />
+        </mxCell>
+        <mxCell id="eff-filter" edge="1" parent="1" source="eff" target="filter" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0.5;exitY=1;entryX=0.305556;entryY=0;dashed=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="kg-graph" edge="1" parent="1" source="kg" target="graph" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0.5;exitY=1;entryX=0.694444;entryY=0;dashed=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="q-filter" edge="1" parent="1" source="q" target="filter" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0.18;exitY=1;entryX=0.833333;entryY=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="q-graph" edge="1" parent="1" source="q" target="graph" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0.82;exitY=1;entryX=0.166667;entryY=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="filter-rrf" edge="1" parent="1" source="filter" target="rrf" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="graph-events" edge="1" parent="1" source="graph" target="events" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="rrf-merge" edge="1" parent="1" source="rrf" target="merge" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0.5;exitY=1;entryX=0.083333;entryY=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="events-merge" edge="1" parent="1" source="events" target="merge" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0.5;exitY=1;entryX=0.916667;entryY=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="merge-gen" edge="1" parent="1" source="merge" target="gen" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="gen-verify" edge="1" parent="1" source="gen" target="verify" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="verify-out" edge="1" parent="1" source="verify" target="out" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

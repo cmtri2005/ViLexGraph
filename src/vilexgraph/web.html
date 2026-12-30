@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>ViLexGraph</title>
+<style>
+body{font:16px/1.5 system-ui;max-width:1200px;margin:32px auto;padding:0 16px;color:#222}
+textarea{box-sizing:border-box;width:100%;height:72px;font:inherit}
+input,button{font:inherit;padding:6px 10px}
+#results{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:24px}
+article{border-top:1px solid #ccc;padding:8px 0}.cited{background:#f3f3f3;padding:8px}
+.text{white-space:pre-wrap}small{color:#555}
+</style>
+<h1>ViLexGraph</h1>
+<p>Nhập câu hỏi và ngày xảy ra sự việc. Thêm ngày thứ hai để so quy định trước và sau khi sửa đổi.</p>
+<form id="form">
+  <label>Câu hỏi <textarea id="question" required></textarea></label>
+  <label>Ngày <input id="first" type="date" required></label>
+  <label>Ngày thứ hai <input id="second" type="date"></label>
+  <button>Tra cứu</button>
+</form>
+<p id="status" role="status"></p>
+<div id="results"></div>
+<script>
+const el = id => document.getElementById(id);
+const add = (parent, tag, text, cls) => {
+  const node = document.createElement(tag); node.textContent = text; if (cls) node.className = cls;
+  parent.append(node); return node;
+};
+function render(r) {
+  const box = add(el('results'), 'section', '');
+  add(box, 'h2', 'Ngày ' + r.as_of);
+  if ('raw' in r) add(box, 'p', r.abstention_reason ? 'Chưa đủ căn cứ để trả lời.'
+    : r.answerable ? r.answer : 'Quy định đã hết hiệu lực hoặc chưa có hiệu lực vào ngày này.', 'text');
+  add(box, 'h3', 'Căn cứ');
+  for (const e of r.evidence) {
+    const item = add(box, 'article', '', r.citations.includes(e.unit_id) ? 'cited' : '');
+    add(item, 'strong', `[${e.label}] ${e.source}`);
+    add(item, 'div', '').append(add(item, 'small',
+      'Hiệu lực: ' + (e.valid.map(([a, b]) => `${a} → ${b ?? 'nay'}`).join('; ') || 'không có')));
+    add(item, 'div', e.text, 'text');
+  }
+}
+el('form').onsubmit = async event => {
+  event.preventDefault(); el('results').textContent = ''; el('status').textContent = 'Đang tra cứu…';
+  try {
+    for (const as_of of [el('first').value, el('second').value].filter(Boolean)) {
+      const response = await fetch('/ask', {method: 'POST', body: JSON.stringify({question: el('question').value, as_of})});
+      const result = await response.json();
+      if (!response.ok) throw Error(result.error);
+      render(result);
+    }
+    el('status').textContent = '';
+  } catch (error) { el('status').textContent = error.message; }
+};
+</script>
+</html>

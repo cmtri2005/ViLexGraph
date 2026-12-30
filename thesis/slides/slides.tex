@@ -1,0 +1,1384 @@
+% Biên dịch: cd slides && latexmk -pdf slides.tex
+\ifdefined\pdfminorversion\pdfminorversion=7\relax\fi
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{lmodern,booktabs,amsmath,tikz,array,makecell}
+\usepackage{appendixnumberbeamer}
+\usepackage[backend=biber,style=ieee,sorting=none,maxbibnames=3,minbibnames=1,doi=false,isbn=false,url=false]{biblatex}
+\DefineBibliographyStrings{english}{andothers={và các cộng sự},and={và},pages={trang},in={trong}}
+\DeclareFieldFormat{titlecase}{#1}
+\DeclareFieldFormat{sentencecase}{#1}
+\AtEveryBibitem{\clearname{editor}\clearlist{publisher}\clearlist{location}\clearfield{series}\clearfield{eprintclass}}
+\addbibresource{../references.bib}
+
+\usetheme{Madrid}
+\usecolortheme{dolphin}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{bibliography item}{\insertbiblabel}
+\setbeamertemplate{frametitle continuation}{(\insertcontinuationcount)}
+\setbeamercolor{bibliography item}{fg=black}
+\setbeamercolor{bibliography entry author}{fg=black}
+\setbeamercolor{bibliography entry title}{fg=black}
+\setbeamercolor{bibliography entry location}{fg=black}
+\setbeamercolor{bibliography entry note}{fg=black}
+\renewcommand*{\bibfont}{\footnotesize}
+
+\definecolor{ink}{RGB}{30,65,122}
+\definecolor{good}{RGB}{0,102,95}
+\definecolor{bad}{RGB}{158,49,34}
+\tikzset{
+  box/.style={draw=black,fill=white,text=black,line width=.45pt,rounded corners=3pt,align=center,inner sep=5pt,font=\small},
+  flow/.style={->,>=stealth,semithick,black},
+  head/.style={text=ink,font=\small\bfseries,align=center},
+  pipeline/.style={
+    stage/.style={font=\small\bfseries,anchor=base west,inner sep=0pt},
+    stepbox/.style={draw,rounded corners=3pt,align=center,font=\small,
+                    minimum width=3.35cm,minimum height=1.48cm,inner sep=2pt},
+    next/.style={->,>=stealth,semithick},
+    lookup/.style={next,densely dotted}}}
+% Chân trang: ba dải như theme Madrid nhưng nền tím nhạt, chữ xanh đậm 7pt; phụ lục đổi \footleft thành liên kết về mục lục
+\newcommand{\footmid}{\insertsectionhead}
+\newcommand{\footleft}{\insertshortauthor\ (\insertshortinstitute)}
+\setbeamerfont{footline}{size*={7}{8}}
+\setbeamercolor{foot left}{fg=structure.fg!60!black,bg=structure.fg!20}
+\setbeamercolor{foot mid}{fg=structure.fg!60!black,bg=structure.fg!14}
+\setbeamercolor{foot right}{fg=structure.fg!60!black,bg=structure.fg!8}
+\newcommand{\footcell}[3]{\begin{beamercolorbox}[wd=#1\paperwidth,ht=6.8pt,dp=2.7pt,center]{#2}#3\end{beamercolorbox}}
+\setbeamertemplate{footline}{\usebeamerfont{footline}\hbox{%
+  \footcell{.333}{foot left}{\footleft}%
+  \footcell{.334}{foot mid}{\footmid}%
+  \footcell{.213}{foot right}{\insertshortdate}%
+  \footcell{.12}{foot right}{\textbf{\insertframenumber}\,/\,\inserttotalframenumber}}}
+\newcommand{\yes}{\textcolor{good}{\checkmark}}
+\newcommand{\key}[1]{\textcolor{ink}{\textbf{#1}}}
+\newcommand{\nb}[1]{\tikz[baseline=(c.base)]\node[circle,fill=black,text=white,font=\scriptsize\bfseries,inner sep=0pt,minimum size=3.6mm](c){#1};}
+
+\setbeamercolor{structure}{fg=ink}
+\setbeamercolor{normal text}{fg=black!87,bg=white}
+\setbeamercolor{frametitle}{fg=ink,bg=white}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\small,series=\mdseries}
+\setbeamercolor{framesubtitle}{fg=black!80}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamercolor{block title}{fg=white,bg=ink}
+\setbeamercolor{block body}{fg=black!87,bg=ink!5}
+\setbeamercolor{button}{bg=ink,fg=white}
+\setbeamercolor{foot left}{fg=ink,bg=ink!7}
+\setbeamercolor{foot mid}{fg=ink,bg=ink!7}
+\setbeamercolor{foot right}{fg=ink,bg=ink!7}
+\newcommand{\emphgood}[1]{\textcolor{good}{\textbf{#1}}}
+\newcommand{\topic}[2]{%
+  \par\noindent\begin{minipage}[t]{.157\linewidth}\emphgood{#1}\end{minipage}%
+  \begin{minipage}[t]{.84\linewidth}\raggedright #2\end{minipage}\par\medskip}
+\newcommand{\partrow}[3]{%
+  \par\medskip\noindent\begin{minipage}[t]{.09\linewidth}\Large\emphgood{#1}\end{minipage}%
+  \begin{minipage}[t]{.90\linewidth}\raggedright{\large\key{#2}}\par\smallskip #3\end{minipage}\par\medskip}
+\tikzset{
+  flowstage/.style={box,minimum width=4.1cm,minimum height=1.41cm},
+  wide/.style={box,minimum width=6.65cm,minimum height=1.2cm}}
+
+\title[ViLexGraph]{Truy xuất tăng cường dựa trên đồ thị tri thức có nhận biết thời gian cho hỏi~đáp pháp luật Việt Nam theo mốc hiệu lực}
+\subtitle{Khóa luận tốt nghiệp -- Cử nhân ngành Hệ thống thông tin}
+\author[C.\,M. Trí, N.\,M. Trí]{Cao Minh Trí \and Nguyễn Minh Trí\texorpdfstring{\\[3pt]}{, }
+  {\small GVHD: ThS. Đỗ Thị Minh Phụng}}
+\institute[UIT]{Khoa Hệ thống Thông tin, Trường ĐH Công nghệ Thông tin -- ĐHQG-HCM}
+\date[Tháng 01/2027]{TP. Hồ Chí Minh, tháng 01 năm 2027}
+\titlegraphic{\includegraphics[height=.95cm]{../misc/uit_logo.pdf}}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \centering
+  \vspace*{4pt}
+  \begin{tabular}{@{}c@{\hspace{.9em}}l@{}}
+    \raisebox{-.5\height}{\inserttitlegraphic} &
+    \scriptsize\renewcommand{\arraystretch}{1.25}\begin{tabular}{@{}l@{}}
+      ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\
+      \textbf{TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN}\\
+      \textbf{KHOA HỆ THỐNG THÔNG TIN}
+    \end{tabular}
+  \end{tabular}
+  \par\vfill
+  {\small\insertsubtitle\par}
+  \vspace{10pt}
+  {\usebeamercolor[fg]{structure}\Large\bfseries % ngắt dòng tay, giữ khớp với \title
+    Truy xuất tăng cường dựa trên đồ thị tri thức\\[2pt]
+    có nhận biết thời gian cho hỏi đáp\\[2pt]
+    pháp luật Việt Nam theo mốc hiệu lực\par}
+  \par\vfill
+  {\small\begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+    Giảng viên hướng dẫn: & ThS. Đỗ Thị Minh Phụng\\[4pt]
+    Sinh viên thực hiện:  & Cao Minh Trí\\[1pt]
+                          & Nguyễn Minh Trí
+  \end{tabular}\par}
+  \vfill
+  {\footnotesize\insertdate\par}
+  \vspace*{4pt}
+\end{frame}
+
+%---------------------------------------------------------------
+\section{Bài toán}
+
+\begin{frame}{Động lực nghiên cứu}
+  \centering
+  {\large\bfseries Khung giờ khai thác cát, sỏi lòng sông được quy định như thế nào?\par}
+  \vspace{8pt}
+  Khoản 1 Điều 9 Nghị định 23/2020/NĐ-CP
+  \par\bigskip
+  \begin{tikzpicture}
+    \draw[very thick,ink] (-3,-.34)--(10.05,-.34);
+    \foreach \x/\day/\hour/\col in {0/{28/02/2025}/{07:00\,--\,17:00}/ink,7.05/{01/03/2025}/{05:00\,--\,19:00}/good}{
+      \node[font=\bfseries,text=\col] at (\x,1.25) {\day};
+      \node[font=\LARGE\bfseries,text=\col] at (\x,.38) {\hour};
+      \fill[\col] (\x,-.34) circle (3pt);
+    }
+    \draw[->,>=stealth,line width=1.5pt,ink] (2.58,.38)
+      -- node[midway,above=3pt,font=\footnotesize\bfseries] {NĐ 10/2025 sửa đổi} (4.47,.38);
+    \node[font=\small] at (0,-.84) {Ngày cuối áp dụng quy định cũ};
+    \node[font=\small] at (7.05,-.84) {Ngày đầu áp dụng quy định mới};
+  \end{tikzpicture}
+  \par\bigskip
+  Nghị định có hiệu lực ở cả hai ngày. Nếu chỉ lọc theo hiệu lực văn bản,\\
+  hệ thống RAG~\cite{lewis2020rag} vẫn có thể \key{chọn nhầm phiên bản điều khoản}.
+  \par\bigskip
+  {\footnotesize\hyperlink{appU}{\key{Nguồn}}\quad Điểm a khoản 1 Điều 4 Nghị định 10/2025/NĐ-CP sửa đổi khoản 1 Điều 9 nêu trên.\par}
+\end{frame}
+
+\begin{frame}{Động lực nghiên cứu}
+  \centering
+  \begin{minipage}{.94\linewidth}
+    \raggedright
+    \key{Hybrid RAG} kết hợp tìm kiếm theo từ khóa và ngữ nghĩa. Trong thí nghiệm này, hệ thống không lọc điều khoản theo ngày áp dụng.
+  \end{minipage}
+  \par\bigskip
+  \begin{tikzpicture}
+    \node[head,anchor=west] at (0,2.65) {Ngày áp dụng};
+    \node[head] at (7.15,2.65) {28/02/2025};
+    \node[head] at (11.65,2.65) {01/03/2025};
+    \draw[ink!40] (0,2.17)--(13.9,2.17);
+    \node[anchor=west] at (0,1.56) {Theo quy định};
+    \node[anchor=west] at (0,.29) {Hybrid RAG trả lời};
+    \node[font=\large\bfseries,text=ink] at (7.15,1.56) {07:00 -- 17:00};
+    \node[font=\large\bfseries,text=good] at (11.65,1.56) {05:00 -- 19:00};
+    \draw[ink!15] (0,.93)--(13.9,.93);
+    \fill[bad!9] (4.9,-.33) rectangle (9.4,.91);
+    \foreach \x in {7.15,11.65}
+      \node[font=\large] at (\x,.29) {05:00 -- 19:00};
+    \draw[ink!40] (0,-.35)--(13.9,-.35);
+  \end{tikzpicture}
+  \par\bigskip
+  \begin{minipage}{.94\linewidth}
+    \raggedright
+    Ngày 28/02, Hybrid RAG trả lời theo quy định bắt đầu có hiệu lực từ ngày 01/03.
+  \end{minipage}
+\end{frame}
+
+\begin{frame}{Khoảng trống và câu hỏi nghiên cứu}
+  \raggedright
+  LawInForce-eCFR~\cite{yao2026lawinforce} và NitiBench+~\cite{akarajaradwong2026nitibenchplus} gắn ngày áp dụng với phiên bản điều khoản. Hai bộ dữ liệu tiếng Việt VLQA~\cite{nguyen2025vlqa} và ViHERMES~\cite{nguyen2026vihermes} chưa có thông tin này.
+  \par\medskip
+  Các \hyperlink{appT}{\key{công trình đã khảo sát}} chưa so sánh trực tiếp bộ lọc theo hiệu lực văn bản với bộ lọc theo phiên bản điều khoản.
+  \par\bigskip
+  \topic{RQ1}{Các hệ RAG không xét hiệu lực trích nhầm phiên bản với tỷ lệ bao nhiêu?}
+  \topic{RQ2}{Phương pháp đề xuất có cải thiện độ chính xác của câu trả lời và trích dẫn so với các hệ đối chứng không?}
+  \topic{RQ3}{Độ chính xác thay đổi thế nào khi thay bộ lọc hoặc lần lượt tắt từng thành phần của hệ thống?}
+\end{frame}
+
+\renewcommand{\footmid}{\insertshorttitle}
+\begin{frame}{Đóng góp của khóa luận}
+  \raggedright
+  \partrow{01}{Đồ thị tri thức pháp luật theo thời gian}
+    {Từ 17.333 văn bản, nhóm xác định khoảng hiệu lực của \key{1.477.107 phiên bản điều khoản}, kể cả khi văn bản chỉ hết hiệu lực một phần.}
+  \partrow{02}{Phương pháp truy xuất ViLexGraph}
+    {ViLexGraph \key{lọc phiên bản trước khi xếp hạng}. Nếu bộ lọc loại một khoản đã hết hiệu lực, hệ vẫn có thể tìm quy định bãi bỏ khoản đó trên đồ thị.}
+  \partrow{03}{Bộ dữ liệu đánh giá ViLexTime}
+    {Từ \key{196 câu hỏi}, nhóm tạo \key{706 mẫu} để kiểm tra xem hệ thống có đổi câu trả lời đúng lúc quy định thay đổi hay không.}
+\end{frame}
+
+\section{Phương pháp}
+\begin{frame}{Mô hình hóa bài toán}
+  \framesubtitle{Hỏi đáp theo ngày áp dụng đối với văn bản quy phạm pháp luật Việt Nam ở cấp trung ương}
+  \centering
+  {\large $\displaystyle q=(x,t)\longmapsto(\hat{y},\mathcal{B}),\qquad
+     \mathcal{B}\subseteq\mathcal{V}_t\cup\mathcal{A}_t$\par}
+  \par\medskip
+  \begin{tikzpicture}[font=\small]
+    \node[box,text width=4.45cm,minimum height=1.95cm,align=left] (question) at (2.4,1)
+      {\textbf{Đầu vào}\\[5pt]$x$ \quad Câu hỏi bằng tiếng Việt\\[3pt]$t$ \quad Ngày áp dụng quy định};
+    \node[box,minimum width=3.2cm,minimum height=1.95cm] (system) at (7.2,1)
+      {\textbf{ViLexGraph}\\[5pt]Truy xuất căn cứ\\và sinh câu trả lời};
+    \node[box,text width=4.45cm,minimum height=1.95cm,align=left] (answer) at (12,1)
+      {\textbf{Đầu ra}\\[5pt]$\hat{y}$ \quad Câu trả lời tại ngày $t$\\[3pt]$\mathcal{B}$ \quad Các căn cứ được dẫn};
+    \draw[flow] (question)--(system);
+    \draw[flow] (system)--(answer);
+  \end{tikzpicture}
+  \par\medskip\raggedright
+  \key{Căn cứ hợp lệ tại ngày $t$}
+  \par\medskip
+  \begin{tabular}{@{}l@{\hspace{.9em}}l@{}}
+    $\mathcal{V}_t$ & Các phiên bản điều khoản còn hiệu lực tại ngày $t$.\\[4pt]
+    $\mathcal{A}_t$ & Các lệnh đã có hiệu lực tính đến $t$, chẳng hạn lệnh sửa đổi hoặc bãi bỏ.
+  \end{tabular}
+  \par\medskip
+  Nếu điều khoản đã bị bãi bỏ, hệ thống cần \key{báo hết hiệu lực và dẫn quy định bãi bỏ}.
+\end{frame}
+
+\begin{frame}{Kiến trúc tổng thể của ViLexGraph}
+  \centering
+  \begin{tikzpicture}
+    \node[head,anchor=west] at (0,5.86) {1. Offline Pipeline};
+    \node[flowstage] (src) at (2.1,4.72) {Văn bản gốc và các\\văn bản sửa đổi};
+    \node[flowstage] (graph) at (7,4.72) {\textbf{Đồ thị điều khoản}\\Lịch sử thay đổi};
+    \node[flowstage] (eff) at (11.9,4.72) {\textbf{Bảng hiệu lực}\\của từng phiên bản};
+    \draw[flow] (src)--(graph);
+    \draw[flow] (graph)--(eff);
+    \node[head,anchor=west] at (0,2.68) {2. Online Pipeline};
+    \node[flowstage] (input) at (2.1,1.45) {Câu hỏi $x$ và\\ngày áp dụng $t$};
+    \node[flowstage] (find) at (7,1.45) {\textbf{Truy xuất căn cứ}\\theo ngày áp dụng};
+    \node[flowstage] (generate) at (11.9,1.45) {Sinh câu trả lời và\\kiểm tra trích dẫn};
+    \draw[flow] (input)--(find);
+    \draw[flow] (find)--(generate);
+    \draw[flow] (graph.south)--node[midway,left,font=\footnotesize,align=right]{Tìm quy định\\sửa đổi, bãi bỏ}(find.north);
+    \draw[flow] (eff.south)--++(0,-.72)-|node[pos=.25,above,font=\footnotesize]{Lọc phiên bản}(8.26,2.16);
+  \end{tikzpicture}
+  \par\smallskip\raggedright
+  Khi nhận câu hỏi, ViLexGraph tra bảng để chọn phiên bản còn hiệu lực. Đồ thị cho biết văn bản nào đã sửa đổi hoặc bãi bỏ điều khoản đó.
+\end{frame}
+
+\begin{frame}{Khoảng hiệu lực của từng phiên bản điều khoản}
+  \centering
+  \begin{tikzpicture}[edge/.style={font=\footnotesize,fill=white,inner sep=1.5pt}]
+    \node[box,text width=2.9cm,minimum height=1.2cm] (a) at (1.6,4.1) {Nghị định\\23/2020/NĐ-CP};
+    \node[box,text width=2.9cm,minimum height=1.2cm] (k) at (1.6,1.5) {\textbf{Khoản 1 Điều 9}};
+    \node[box,text width=4.5cm,minimum height=1.4cm] (v1) at (7.24,4) {\textbf{Bản cũ $v_1$: 07:00 -- 17:00}\\[4pt]$[10/04/2020,\ 01/03/2025)$};
+    \node[box,text width=4.5cm,minimum height=1.4cm] (v2) at (7.24,1.6) {\textbf{Bản mới $v_2$: 05:00 -- 19:00}\\[4pt]Áp dụng từ ngày 01/03/2025};
+    \node[box,text width=2.9cm,minimum height=1.2cm] (b) at (12.88,4.1) {Nghị định\\10/2025/NĐ-CP};
+    \node[box,text width=2.9cm,minimum height=1.2cm] (e) at (12.88,1.5) {\textbf{Lệnh sửa đổi}\\$\tau=01/03/2025$};
+    \draw[flow] (a)--node[edge]{chứa} (k);
+    \draw[flow] (b)--node[edge]{chứa} (e);
+    \draw[flow] (k.north east)--(v1.south west);
+    \draw[flow] (k.east)--(k.east-|v2.west);
+    \draw[flow] (e.north west)--node[edge]{đóng} (v1.south east);
+    \draw[flow] (e.west)--node[edge]{tạo} (e.west-|v2.east);
+  \end{tikzpicture}
+  \par\bigskip\raggedright
+  \key{Sửa đổi tại ngày $\tau$}\quad $W_{v_1}=[s_1,\tau),\qquad W_{v_2}=[\tau,\infty)$\par\medskip
+  \key{Lọc tại ngày $t$}\quad Chọn phiên bản $v$ có $t\in W_v$.\par\medskip
+  Bản cũ áp dụng đến hết 28/02/2025. Ngày 01/03/2025, hệ thống chọn \emphgood{bản sửa đổi}.
+\end{frame}
+
+\begin{frame}{Lan truyền hiệu lực theo cấu trúc văn bản}
+  \raggedright
+  Thông tư 14/2016/TT-NHNN bãi bỏ Điều 8 của Thông tư 30/2014/TT-NHNN mà không nhắc riêng đến khoản 4.
+  \par\medskip
+  \centering
+  \begin{tikzpicture}[font=\small]
+    \node[head] at (6.57,3.95) {30/06/2016};
+    \node[head] at (11.37,3.95) {01/07/2016};
+    \foreach \y/\name/\before/\after in {
+       3.08/{Thông tư 30/2014}/{Còn hiệu lực}/{Còn hiệu lực},
+       2.17/{Điều 8}/{Còn hiệu lực}/{Bị bãi bỏ},
+       1.09/{Chỉ xét riêng khoản 4}/{Giữ khoản 4}/{Vẫn giữ khoản 4},
+        .18/{Xét cả Điều 8}/{Giữ khoản 4}/{Loại khoản 4}}{
+       \node[anchor=west] at (0,\y) {\name};
+       \draw[black,fill=white] (4.26,\y-.39) rectangle (8.88,\y+.39);
+       \draw[black,fill=white] (9.06,\y-.39) rectangle (13.68,\y+.39);
+       \node at (6.57,\y) {\before};
+       \node at (11.37,\y) {\after};
+    }
+  \end{tikzpicture}
+  \par\medskip\raggedright
+  ViLexGraph \key{lan truyền hiệu lực} từ Điều 8 xuống khoản 4. Khoảng hiệu lực của khoản 4 được giao với khoảng hiệu lực của Điều 8:
+  \par\smallskip\centering $[01/01/2015,\ \infty)\ \cap\ [01/01/2015,\ 01/07/2016)\ =\ [01/01/2015,\ 01/07/2016)$\par
+\end{frame}
+
+\begin{frame}{Truy xuất và kiểm chứng trích dẫn}
+  \centering
+  \begin{tikzpicture}[font=\small,
+    branch/.style={box,minimum width=6.98cm,minimum height=1.66cm,inner sep=3pt}]
+    \node[font=\small\bfseries] at (3.52,6.89) {Hybrid RAG};
+    \node[font=\small\bfseries] at (10.96,6.89) {ViLexGraph (nhánh chính)};
+    \node at (3.52,6.32) {\large $\operatorname{TopK}_{d\in\mathcal D_{\mathrm A}}\, S(x,d)$};
+    \node at (10.96,6.32) {\large $\operatorname{TopK}_{d\in\mathcal D_{\mathrm B}(t)}\, S(x,d)$};
+    \node at (3.52,5.76) {Kho văn bản gốc};
+    \node at (10.96,5.76) {Kho phiên bản đã lọc theo ngày $t$};
+    \draw[black!25] (7.24,7.06)--(7.24,5.57);
+    \node[font=\footnotesize] at (7.24,5.15)
+      {$S(x,d)$ là điểm xếp hạng của đoạn $d$ với câu hỏi $x$, $K=20$.};
+    \draw[ink!40] (0,4.75)--(14.48,4.75);
+    \node[head,anchor=west,inner sep=0pt] at (0,4.33) {Quy trình truy xuất của ViLexGraph};
+    \node[box,inner ysep=3pt,minimum width=4.65cm] (query) at (7.24,3.67)
+      {Câu hỏi $x$, ngày áp dụng $t$};
+    \node[branch] (main) at (3.52,2.04)
+      {\textbf{Truy xuất lai}\\[3pt]Lọc phiên bản theo ngày $t$.\\Kết hợp BM25~\cite{robertson2009bm25} và vectơ bằng RRF~\cite{cormack2009rrf}.};
+    \node[branch] (extra) at (10.96,2.04)
+      {\textbf{Mở rộng trên đồ thị}\\[3pt]Từ tối đa 5 kết quả BM25 chưa lọc,\\tìm lệnh sửa đổi, bãi bỏ đã có hiệu lực.};
+    \draw[semithick,black] (query.south)--(7.24,3.13);
+    \draw[flow] (7.24,3.13)-|(main.north);
+    \draw[flow] (7.24,3.13)-|(extra.north);
+    \node[box,minimum width=13.1cm,minimum height=.72cm] (merge) at (7.24,.19)
+      {Hợp nhất căn cứ\qquad $\longrightarrow$\qquad Sinh câu trả lời\qquad $\longrightarrow$\qquad Kiểm chứng trích dẫn};
+    \draw[semithick,black] (main.south)--(3.52,.90)--(10.96,.90)--(extra.south);
+    \draw[flow] (7.24,.90)--(merge.north);
+  \end{tikzpicture}
+\end{frame}
+
+\section{Bộ dữ liệu ViLexTime}
+\begin{frame}{Quy trình xây dựng bộ dữ liệu ViLexTime}
+  \centering
+  \begin{tikzpicture}[
+    phase/.style={box,minimum width=4.04cm,minimum height=1.20cm,font=\small\bfseries},
+    method/.style={anchor=west,align=left,inner sep=0pt,font=\small}]
+    \node[phase] (question) at (2.02,5.75) {Xây dựng câu hỏi};
+    \node[phase] (sample) at (2.02,3.93) {Tạo mẫu đánh giá};
+    \node[phase] (label) at (2.02,2.11) {Gán nhãn hiệu lực};
+    \draw[flow] (question)--(sample);
+    \draw[flow] (sample)--(label);
+    \node[method] at (4.56,5.75)
+      {Mô hình ngôn ngữ soạn câu hỏi từ nội dung điều khoản.\\[3pt]
+       Khi có sửa đổi, câu hỏi tập trung vào phần thay đổi.};
+    \node[method] at (4.56,3.93)
+      {Nhóm giữ nguyên câu hỏi $x$ và thay đổi ngày áp dụng $t$.\\[3pt]
+       Mỗi cặp $(x,t)$ là một mẫu đánh giá.};
+    \node[method] at (4.56,2.11)
+      {Hai sinh viên gán nhãn độc lập cho từng mẫu.\\[3pt]
+       Luật sư và nhóm rà soát các trường hợp cần phân xử.};
+    \draw[ink!40] (0,1.00)--(14.40,1.00);
+    \node at (2.02,.29) {\large\emphgood{172} văn bản};
+    \node at (7.20,.29) {\large\emphgood{196} câu hỏi};
+    \node at (12.20,.29) {\large\emphgood{706} mẫu đánh giá};
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Cấu trúc bộ dữ liệu ViLexTime}
+  \small
+  \centering
+  \begin{tabular*}{\linewidth}{@{}p{2.5cm}@{\extracolsep{\fill}}l>{\ttfamily\footnotesize}l@{}}
+    \key{Vai trò} & \key{Nội dung} & \multicolumn{1}{l@{}}{\key{Tên trường}}\\
+    \midrule
+    Đầu vào & Câu hỏi và ngày áp dụng & question, as\_of\\
+    \cmidrule{1-3}
+    Tham chiếu & Điều khoản, phiên bản và hiệu lực & lineage\_id, version\_id, answerable\\[3pt]
+    & Nội dung quy định và đáp án & context, answer\\[3pt]
+    & Trích dẫn và căn cứ được chấp nhận & citation, accepted\_evidence\\
+    \bottomrule
+  \end{tabular*}
+  \par\bigskip
+  \renewcommand{\arraystretch}{1.23}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrl@{}}
+    \key{Phân bố 706 mẫu} & \key{Số mẫu} & \key{Tiêu chí chọn mẫu}\\
+    \midrule
+    \textbf{Tập đánh giá chính} & \textbf{311} & Ngày hỏi xa mốc sửa đổi hoặc bãi bỏ (155 điều khoản)\\
+    Sát ngày thay đổi & 313 & Ngày liền trước và đúng ngày chuyển tiếp\\
+    Đối chứng & 82 & Điều khoản chỉ có một phiên bản\\
+    \bottomrule
+  \end{tabular*}
+  \par\medskip\raggedright
+  Tập chính có \key{122 cặp mẫu} cùng câu hỏi nhưng khác ngày áp dụng và phiên bản điều khoản.
+\end{frame}
+
+\section{Thực nghiệm}
+\begin{frame}{Thực nghiệm và đánh giá}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.34\linewidth}
+      \strut\key{Cấu hình thực nghiệm}\par\medskip
+      \small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.70}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+        \toprule
+        \textbf{Tham số} & \textbf{Giá trị}\\
+        \midrule
+        Mô hình sinh & GPT-4o mini\\
+        Temperature & 0\\
+        Top-K & 20\\
+        Số lượt sinh & 2\\
+        Tập đánh giá & 311 mẫu\\
+        \bottomrule
+      \end{tabular*}
+    \end{column}
+    \begin{column}{.615\linewidth}
+      \strut\key{Baselines}\par\medskip
+      \small\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.70}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+        \toprule
+        \textbf{Phương pháp} & \textbf{Cơ chế lọc hiệu lực}\\
+        \midrule
+        \noalign{\vskip.2125\normalbaselineskip}
+        Hybrid RAG & Không lọc\\
+        \addlinespace[.425\normalbaselineskip]
+        Hybrid RAG + lọc văn bản & Cấp văn bản\\
+        \addlinespace[.425\normalbaselineskip]
+        Versioned RAG & Mô hình tự chọn\\
+        \addlinespace[.425\normalbaselineskip]
+        Versioned RAG + lọc phiên bản & Cấp phiên bản\\
+        \noalign{\vskip.2125\normalbaselineskip}
+        \bottomrule
+      \end{tabular*}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Độ đo đánh giá}
+  \small
+  \centering
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcl@{}}
+    \key{Độ đo} & \key{Công thức} & \key{Diễn giải}\\
+    \midrule
+    TV-Recall@$K$ $\uparrow$ &
+    $\displaystyle\frac{1}{|D|}\sum_{i\in D}\mathbf{1}\{R_i^K\cap E_i\ne\varnothing\}$ &
+    \makecell[l]{$R_i^K$ gồm $K$ kết quả đầu ($K=10$).\\
+                 $E_i$ là tập căn cứ đúng của mẫu $i$.}\\
+    \midrule
+    Accuracy $\uparrow$ &
+    $\displaystyle\frac{1}{|D|}\sum_{i\in D}a_i$ &
+    \makecell[l]{$a_i=1$ nếu trả lời đúng theo quy định\\tại ngày áp dụng.}\\
+    \addlinespace[6pt]
+    Joint Accuracy $\uparrow$ &
+    $\displaystyle\frac{1}{|D|}\sum_{i\in D}a_i c_i$ &
+    \makecell[l]{$c_i=1$ nếu hệ dẫn ít nhất một\\căn cứ thuộc $E_i$.}\\
+    \addlinespace[6pt]
+    WV $\downarrow$ &
+    $\displaystyle\frac{1}{|C|}\sum_{i\in C}w_i$ &
+    \makecell[l]{$w_i=1$ nếu câu trả lời chứa đoạn trích\\chỉ có ở phiên bản khác.}\\
+    \addlinespace[6pt]
+    TCS $\uparrow$ &
+    $\displaystyle\frac{1}{|P|}\sum_{(i,j)\in P}a_i a_j$ &
+    \makecell[l]{Hệ phải trả lời đúng cả hai ngày\\trong cặp $(i,j)$.}\\
+    \bottomrule
+  \end{tabular*}
+  \par\medskip
+  $D$ gồm 311 mẫu, $C$ gồm 257 mẫu có đoạn trích phân biệt phiên bản và $P$ gồm 122 cặp mẫu.
+\end{frame}
+
+\begin{frame}{RQ1. Tỷ lệ trích nhầm phiên bản khi không xét hiệu lực}
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+    \toprule
+    \key{Phương pháp} & \key{TV-Recall@10 $\uparrow$} & \key{Accuracy $\uparrow$} & \key{WV $\downarrow$}\\
+    \midrule
+    BM25 (kèm tiêu đề) & 49,8\% & 29,9\% & \textbf{26,1\%}\\
+    Truy xuất vectơ & 41,5\% & 25,1\% & 27,2\%\\
+    Hybrid RAG & 53,1\% & 29,6\% & 28,4\%\\
+    RAG-Fusion~\cite{rackauckas2024ragfusion} + HyDE~\cite{gao2023hyde} & \textbf{57,6\%} & 29,6\% & 30,7\%\\
+    GraphRAG (PPR)~\cite{gutierrez2024hipporag} & 46,9\% & 29,9\% & 27,6\%\\
+    GraphRAG (cây điều khoản) & 53,1\% & \textbf{32,2\%} & 28,8\%\\
+    \bottomrule
+  \end{tabular*}
+  \par\smallskip
+  {\footnotesize WV tính trên 257 mẫu có đoạn trích đối chiếu. TV-Recall@10 và Accuracy tính trên 311 mẫu.\par}
+  \par\bigskip
+  \key{Thực nghiệm Oracle -- Accuracy theo phiên bản điều khoản}\par\smallskip
+  \centering
+  \begin{tikzpicture}[font=\small]
+    \foreach \y/\name/\pct/\label in {
+      1.16/{Không cung cấp căn cứ}/0.6/{0,6},
+      .58/{Phiên bản mới nhất trong kho}/45.3/{45,3},
+      0/{Phiên bản đúng ngày áp dụng}/96.1/{96,1}}{
+      \node[anchor=west,inner sep=0pt] at (0,\y) {\name};
+      \fill[black!6] (5.6,\y-.125) rectangle ++(7.80,.25);
+      \fill[ink] (5.6,\y-.125) rectangle ++(.078*\pct,.25);
+      \node[anchor=east,inner sep=0pt] at (15.1,\y) {\label\%};
+    }
+  \end{tikzpicture}
+  \par\smallskip\footnotesize\raggedright
+  Với cùng điều khoản, Accuracy chênh lệch \textbf{50,8 điểm phần trăm} giữa hai cách chọn phiên bản.
+\end{frame}
+
+\begin{frame}{RQ2. Độ chính xác của câu trả lời và trích dẫn}
+  \small
+  \setlength{\tabcolsep}{2pt}
+  \renewcommand{\arraystretch}{1.64}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+    \toprule
+    \hyperlink{appH}{\key{Phương pháp}} & \makecell[r]{\key{TV-Recall}\\\key{@10 $\uparrow$}} &
+    \key{Accuracy $\uparrow$} & \makecell[r]{\key{Joint}\\\key{Accuracy $\uparrow$}} &
+    \key{WV $\downarrow$} & \key{TCS $\uparrow$}\\
+    \midrule
+    Hybrid RAG & 53,1\% & 29,6\% & 27,0\% & 28,4\% & 4,9\%\\
+    Hybrid RAG + lọc văn bản & 65,6\% & 49,2\% & 46,6\% & 18,3\% & 30,3\%\\
+    Versioned RAG & 56,9\% & 42,8\% & 36,3\% & 5,4\% & 22,1\%\\
+    Versioned RAG + lọc phiên bản & \textbf{71,1\%} & 65,0\% & 60,1\% & 0,4\% & 64,8\%\\
+    \midrule
+    \textbf{ViLexGraph} & \textbf{71,1\%} & \textbf{66,6\%} & \textbf{62,4\%} & \textbf{0,0\%} & \textbf{65,6\%}\\
+    \bottomrule
+  \end{tabular*}
+\end{frame}
+
+\begin{frame}{RQ3. Đóng góp của các thành phần trong ViLexGraph}
+  \small
+  \setlength{\tabcolsep}{2pt}
+  \renewcommand{\arraystretch}{1.56}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccr@{}}
+    \toprule
+    \hyperlink{appR2}{\key{Cấu hình}} & \makecell{\key{Kho}\\\key{phiên bản}} &
+    \makecell{\key{Lọc theo}\\\key{phiên bản}} & \makecell{\key{Lan truyền}\\\key{hiệu lực}} &
+    \makecell{\key{Mở rộng}\\\key{đồ thị}} & \makecell{\key{Kiểm chứng}\\\key{trích dẫn}} & \key{Accuracy $\uparrow$}\\
+    \midrule
+    Hybrid RAG (baseline) & -- & -- & -- & -- & -- & 29,6\%\\
+    Versioned RAG & $\checkmark$ & -- & -- & -- & -- & 42,8\%\\
+    \quad + lọc phiên bản & $\checkmark$ & $\checkmark$ & -- & -- & -- & 65,0\%\\
+    \midrule
+    \textbf{ViLexGraph} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{66,6\%}\\
+    \quad Bỏ mở rộng đồ thị & $\checkmark$ & $\checkmark$ & $\checkmark$ & -- & $\checkmark$ & 65,9\%\\
+    \quad Bỏ kiểm chứng & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & -- & \textbf{66,6\%}\\
+    \bottomrule
+  \end{tabular*}
+\end{frame}
+
+\begin{frame}{Chênh lệch độ chính xác và khoảng tin cậy}
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{1.32}
+  \hyperlink{appQ}{\key{RQ2. So sánh ViLexGraph với các hệ đối chứng}}\par\smallskip
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{7.45cm}rr@{}}
+    \toprule
+    Hệ đối chứng & $\Delta$ Accuracy (điểm \%) & KTC 95\%\\
+    \midrule
+    Hybrid RAG & $\mathbf{+37{,}0}$ & $[31{,}1\,;\,42{,}9]$\\
+    Versioned RAG + lọc phiên bản & $+1{,}6$ & $[-0{,}3\,;\,3{,}5]$\\
+    \bottomrule
+  \end{tabular*}
+  \par\bigskip
+  \hyperlink{appA}{\key{RQ3. So sánh các bộ lọc trên cùng kho phiên bản}}\par\smallskip
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{7.45cm}rr@{}}
+    \toprule
+    Thay đổi cấu hình & $\Delta$ Accuracy (điểm \%) & \hyperlink{appR}{KTC 95\%}\\
+    \midrule
+    Lọc theo phiên bản thay cho lọc theo văn bản & $\mathbf{+28{,}3}$ & $[23{,}5\,;\,33{,}1]$\\
+    Bổ sung lan truyền hiệu lực & $+1{,}0$ & $[-0{,}3\,;\,2{,}5]$\\
+    \bottomrule
+  \end{tabular*}
+  \par\bigskip\footnotesize
+  Khoảng tin cậy 95\% được ước lượng bằng 10.000 lần lấy mẫu bootstrap theo điều khoản.
+\end{frame}
+
+\begin{frame}{Phân tích lỗi của ViLexGraph theo trạng thái hiệu lực}
+  \small
+  \renewcommand{\arraystretch}{1.45}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+    \toprule
+    \key{Trạng thái điều khoản} & \key{Số mẫu} & \key{Đúng} & \key{Sai} & \key{Tỷ lệ sai}\\
+    \midrule
+    Còn hiệu lực & 289 & 202 & 87 & 30,1\%\\
+    Đã bị bãi bỏ & 22 & 5 & 17 & 77,3\%\\
+    \midrule
+    \textbf{Tập đánh giá chính} & \textbf{311} & \textbf{207} & \textbf{104} & \textbf{33,4\%}\\
+    \bottomrule
+  \end{tabular*}
+  \par\bigskip
+  \hyperlink{appC}{\key{Phân loại 104 câu trả lời sai}}\par\medskip
+  \centering
+  \begin{tikzpicture}[font=\small]
+    \foreach \y/\name/\count in {
+      1.89/{Trích thiếu nội dung dù có căn cứ đúng}/44,
+      1.26/{Thiếu căn cứ đúng trong ngữ cảnh}/38,
+      .63/{Không nhận ra điều khoản đã bị bãi bỏ}/17,
+      0/{Báo nhầm điều khoản đã hết hiệu lực}/5}{
+      \node[anchor=west,inner sep=0pt] at (0,\y) {\name};
+      \fill[ink] (7.4,\y-.135) rectangle ++(.15*\count,.27);
+      \node[anchor=west,inner sep=0pt] at ({7.55+.15*\count},\y) {\count};
+    }
+  \end{tikzpicture}
+  \par\medskip\raggedright
+  \hyperlink{appZ}{Mô hình vẫn trả lời sai ở 7 trong 11 mẫu đã có quy định bãi bỏ trong ngữ cảnh.}
+\end{frame}
+
+\section{Kết luận}
+\begin{frame}{Hạn chế của kết quả thực nghiệm}
+  \raggedright
+  \partrow{01}{Độ đầy đủ của lịch sử sửa đổi}
+    {Trong lần dựng kho đầu tiên, 34.732 trong số 56.624 lệnh (61,3\%) chưa được áp dụng. Nếu thiếu một lần sửa đổi, hệ thống có thể chọn nhầm phiên bản cũ.}
+  \partrow{02}{Đáp án và bộ lọc dùng chung kho phiên bản}
+    {Nhóm chọn các điều khoản dựa trên lịch sử sửa đổi đã có trong kho. Vì vậy, tập đánh giá ít phản ánh các trường hợp kho thiếu phiên bản.}
+  \partrow{03}{Tính độc lập của tập đánh giá}
+    {Nhóm đã xem kết quả chạy thử trên cả 196 điều khoản trước khi đánh giá chính thức. Chưa có đánh giá độc lập trên câu hỏi thực tế của người dùng.}
+\end{frame}
+
+\begin{frame}{Kết luận và hướng phát triển}
+  \raggedright
+  \key{Kết quả trên 311 mẫu}\par\smallskip
+  ViLexGraph đạt Accuracy \emphgood{66,6\%}, so với \emphgood{29,6\%} của Hybrid RAG.
+  Trên cùng kho phiên bản, Accuracy tăng \textbf{28,3~điểm~phần~trăm} khi đổi từ lọc theo văn bản sang lọc theo phiên bản điều khoản.
+  \par\bigskip
+  \key{Vai trò của đồ thị}\par\smallskip
+  Đồ thị giúp xác định khoảng hiệu lực của từng phiên bản. Khi mở rộng truy xuất, tỷ lệ mẫu có căn cứ đúng trong ngữ cảnh tăng từ 77,5\% lên 81,4\%. Mức tăng Accuracy chưa có ý nghĩa thống kê.
+  \par\bigskip
+  \key{Hướng phát triển}\par\smallskip
+  Kiểm tra trạng thái bãi bỏ trước khi sinh câu trả lời. Đánh giá trên câu hỏi thực tế với đáp án được xây dựng độc lập với kho truy xuất.
+\end{frame}
+
+\begin{frame}[plain,noframenumbering]
+  \centering\Huge\bfseries Xin cảm ơn quý thầy cô!\\[16pt]
+  \normalsize\mdseries
+  \hyperlink{index}{\beamergotobutton{Phụ lục}}\qquad
+  \hyperlink{refs}{\beamergotobutton{Tài liệu tham khảo}}
+\end{frame}
+
+\pdfstringdefDisableCommands{\def\translate#1{Phụ lục}}
+\appendix
+\setbeamerfont{frametitle}{size=\large,series=\mdseries}
+\setbeamerfont{framesubtitle}{size=\footnotesize,series=\mdseries}
+\newcommand{\entrylink}[2]{\par\smallskip\hyperlink{app#1}{\key{#1}\quad #2}}
+\begin{frame}[label=index]{Phụ lục}
+  \small
+  \begin{columns}[T,onlytextwidth]
+    \column{.325\linewidth}
+    \key{Phương pháp}
+    \entrylink{T}{Công trình liên quan}
+    \entrylink{O}{Vai trò của đồ thị}
+    \entrylink{U}{Khung giờ khai thác}
+    \entrylink{V}{Dựng bảng hiệu lực}
+    \entrylink{V2}{Thuật toán dựng đồ thị}
+    \entrylink{W}{Khi Điều 8 bị bãi bỏ}
+    \entrylink{G}{Chất lượng kho}
+    \par\medskip\key{Phân tích lỗi}
+    \entrylink{Z}{22 mẫu sau bãi bỏ}
+    \entrylink{S}{Lỗi theo nhóm}
+    \entrylink{C}{So với Versioned RAG}
+    \entrylink{I}{Phát hiện bãi bỏ}
+    \column{.325\linewidth}
+    \key{ViLexTime}
+    \entrylink{K}{Thống kê ViLexTime}
+    \entrylink{X}{Cấu trúc một mẫu}
+    \entrylink{Y}{Một câu hỏi, hai ngày}
+    \entrylink{E}{Sàng lọc và phân bổ}
+    \entrylink{D}{Đồng thuận gán nhãn}
+    \entrylink{F}{Dùng chung kho}
+    \entrylink{J}{Phần trùng giữa các tập}
+    \par\medskip\key{Tài liệu}
+    \par\smallskip\hyperlink{refs}{Tài liệu tham khảo}
+    \column{.325\linewidth}
+    \key{Thực nghiệm}
+    \entrylink{P}{Công thức các độ đo}
+    \entrylink{H}{Kết quả trên tập chính}
+    \entrylink{Q}{So với ViLexGraph}
+    \entrylink{L}{Kết quả theo lĩnh vực}
+    \entrylink{M}{Các mẫu ngoài tập chính}
+    \entrylink{N}{Lời nhắc và số token}
+    \par\medskip\key{Từng thành phần}
+    \entrylink{A}{So sánh ba bộ lọc}
+    \entrylink{B}{16 mẫu về bãi bỏ}
+    \par\smallskip\hyperlink{appR}{\key{R1}\quad Khoảng tin cậy}
+    \par\smallskip\hyperlink{appR2}{\key{R2}\quad Cấu hình đối chứng}
+  \end{columns}
+\end{frame}
+\renewcommand{\footleft}{\hyperlink{index}{$\leftarrow$ Mục lục phụ lục}}
+\begin{frame}[label=appA]{Phụ lục A. So sánh ba bộ lọc trên cùng kho}
+  \small Cả ba cấu hình dùng chung kho phiên bản, cách truy xuất, lời nhắc và giới hạn độ dài. Nhóm tắt mở rộng đồ thị, kiểm chứng và xếp hạng lại.
+  \begin{center}\small
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+    \toprule
+    & \multicolumn{2}{c}{Accuracy} & \multicolumn{2}{c}{Đúng cả hai ngày (/122)}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Bộ lọc (GPT-4o mini) & r1 & r2 & r1 & r2\\
+    \midrule
+    Ngày hiệu lực văn bản & 0,370 & 0,357 & 13 & 11\\
+    Khoảng hiệu lực phiên bản, chưa lan truyền & 0,653 & 0,659 & 80 & 81\\
+    Khoảng hiệu lực phiên bản, có lan truyền & 0,662 & 0,675 & 80 & 81\\
+    \midrule
+    \multicolumn{5}{l}{\emph{Qwen3.8-27B:} ngày văn bản 0,395 / 0,395; phiên bản, chưa lan truyền 0,688 / 0,685}\\
+    \bottomrule
+  \end{tabular*}
+  \end{center}
+  \begin{itemize}\footnotesize
+    \item Khi chuyển từ lọc theo văn bản sang lọc theo phiên bản, Accuracy tăng 0,283 [0,235; 0,331] ở r1 và 0,302 ở r2. Với Qwen, mức tăng ở r1 là 0,293.
+    \item Với bộ lọc phiên bản chưa lan truyền, hệ trả lời đúng 202/311 mẫu ở RQ2. Khi nhóm sinh lại câu trả lời cho phép so sánh ở RQ3, hệ trả lời đúng 203/311 mẫu.
+    \item Lan truyền giúp tăng 0,010 [$-0,003$; 0,025] ở r1 và 0,016 [0,003; 0,032] ở r2. Hai lượt sinh dùng chung kết quả truy xuất.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[label=appB]{Phụ lục B. Lan truyền hiệu lực trên 16 mẫu trước và sau khi bãi bỏ}
+  \small Có 8 điều khoản hết hiệu lực vì điều hoặc chương chứa chúng bị bãi bỏ. Với mỗi điều khoản, nhóm đặt cùng câu hỏi ở hai thời điểm trước và sau khi bãi bỏ.
+  \begin{center}\small
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
+    \toprule
+    & \multicolumn{2}{c}{Accuracy (16)} & \multicolumn{2}{c}{Đúng trước (/8)} & \multicolumn{2}{c}{Đúng sau (/8)} & \multicolumn{2}{c}{\makecell{Dùng lời văn\\hết hiệu lực (/8)}}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+    Bộ lọc & r1 & r2 & r1 & r2 & r1 & r2 & r1 & r2\\
+    \midrule
+    Ngày hiệu lực văn bản & 0,250 & 0,250 & 4 & 4 & 0 & 0 & 5 & 5\\
+    Phiên bản, chưa lan truyền & 0,188 & 0,250 & 3 & 4 & 0 & 0 & 4 & 4\\
+    Phiên bản, có lan truyền & 0,250 & \textbf{0,375} & 3 & 4 & \textbf{1} & \textbf{2} & \textbf{0} & \textbf{0}\\
+    \bottomrule
+  \end{tabular*}
+  \end{center}
+  \begin{itemize}\footnotesize
+    \item Sau ngày bãi bỏ, bản ghi của khoản vẫn chưa có ngày kết thúc, nên chỉ lan truyền mới loại được lời văn đã hết hiệu lực. Nhờ đó, không câu trả lời nào còn dùng lời văn này (0/8, ViLexGraph đầy đủ cũng 0/8).
+    \item Các câu còn lại sai ở bước sinh câu trả lời: mô hình nêu một quy định khác thay vì báo hết hiệu lực.
+    \item Trên 16 mẫu này, ViLexGraph đầy đủ đúng 5 mẫu, Versioned RAG với lời nhắc chung đúng 7 mẫu (r1).
+    \item Nhóm này không có phiên bản khác để tính WV. Cột cuối đếm số câu dùng lời văn cũ.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[label=appC]{Phụ lục C. Phân loại lỗi so với Versioned RAG (r1)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}\small\setlength{\tabcolsep}{4pt}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+        \toprule
+        Kết quả & ViLexGraph & Versioned\\
+        \midrule
+        \multicolumn{3}{l}{\emph{289 mẫu còn hiệu lực}}\\
+        Đúng & 202 & 121\\
+        \makecell[l]{Báo nhầm đã\\hết hiệu lực} & 5 & 87\\
+        \makecell[l]{Ngữ cảnh thiếu\\căn cứ đúng} & 38 & 51\\
+        Sai phiên bản & 0 & 8\\
+        \makecell[l]{Lỗi khi sinh\\câu trả lời} & 44 & 22\\
+        \midrule
+        \multicolumn{3}{l}{\emph{22 mẫu hỏi sau bãi bỏ}}\\
+        Báo đúng đã bãi bỏ & 5 & 12\\
+        Không báo, vẫn trả lời & 17 & 10\\
+        \bottomrule
+      \end{tabular*}
+    \end{column}
+    \begin{column}{0.48\textwidth}\small
+      \begin{itemize}
+        \item Versioned RAG báo hết hiệu lực 99 lần. Trong đó, chỉ 12 lần đúng và \textbf{87 lần báo nhầm}. Vì vậy, cần đọc kết quả 12/22 cùng với số lần báo nhầm ở nhóm còn hiệu lực.
+        \item ViLexGraph thiếu căn cứ đúng ở 38 mẫu. Ở 44 mẫu khác, mô hình có căn cứ đúng nhưng trích thiếu nội dung.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[label=appD]{Phụ lục D. Độ đồng thuận giữa hai người gán nhãn}
+  \begin{center}\small
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc@{}}
+    \toprule
+    Phạm vi & Đồng ý & $\kappa$ Cohen & AC1 Gwet~\cite{gwet2008ac1}\\
+    \midrule
+    Cả hai xác định được trạng thái & 591/593 & 0,970 & 0,996\\
+    Tính cả nhãn ``không rõ'' & 591/706 & 0,356 & 0,815\\
+    \bottomrule
+  \end{tabular*}
+  \end{center}
+  \begin{itemize}\small
+    \item Người thứ nhất ghi ``không rõ'' ở 113 mẫu, còn người thứ hai không dùng nhãn này. Phân bố nhãn của hai người vì thế lệch nhau, làm $\kappa$ giảm mạnh. AC1 ít bị ảnh hưởng hơn.
+    \item Khi cả hai đều đưa ra kết luận, hai người gần như luôn thống nhất (591/593 mẫu).
+    \item Nhóm rà soát 147 mẫu, gồm cả trường hợp bất đồng, chưa rõ trạng thái, khác dữ liệu trong kho hoặc câu hỏi mơ hồ. Luật sư xử lý 106 mẫu, nhóm xử lý 41 mẫu.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[label=appE]{Phụ lục E. Số mẫu qua từng bước và cách phân bổ}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}\small\setlength{\tabcolsep}{3pt}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+        \toprule
+        Bước & Mẫu & \makecell[r]{Điều\\khoản}\\
+        \midrule
+        Gán nhãn độc lập & 722 & 199\\
+        Loại sau phân xử & $-$14 & $-$2\\
+        Loại câu cần nhiều điều khoản & $-$2 & $-$1\\
+        \midrule
+        Tập thực nghiệm & 706 & 196\\
+        \bottomrule
+      \end{tabular*}
+
+      \vspace{4pt}\scriptsize 14 mẫu bị loại sau phân xử gồm 7 mẫu có câu hỏi mơ hồ, 4 mẫu thiếu tình tiết và 3 mẫu có vấn đề ở đáp án chuẩn hoặc quy định thay thế.
+    \end{column}
+    \begin{column}{0.5\textwidth}\small
+      \setlength{\tabcolsep}{2.5pt}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+        \toprule
+        & Xa mốc & Sát mốc & Tổng\\
+        \midrule
+        Đối chứng & 41 & 41 & 82\\
+        Có thay đổi & \textbf{311} & 313 & 624\\
+        \midrule
+        Tổng & 352 & 354 & 706\\
+        \bottomrule
+      \end{tabular*}
+
+      \vspace{4pt}\scriptsize Mốc là ngày thay đổi có hiệu lực. Ở nhóm đối chứng, cả hai ngày đều thuộc cùng một phiên bản.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[label=appF]{Phụ lục F. Đáp án và bộ lọc dùng chung một kho}
+  \begin{block}{Vấn đề}
+    Nhóm dùng cùng một kho để chọn phiên bản làm đáp án và xác định khoảng hiệu lực khi truy xuất. Nếu kho bỏ sót một lần sửa đổi, cả đáp án và bộ lọc sẽ cùng thiếu lần sửa đổi đó.
+  \end{block}
+  \begin{block}{Cách nhóm kiểm soát}
+    \begin{itemize}\small
+      \item Hai sinh viên gán nhãn từng mẫu độc lập với nhau, dựa trên văn bản nguồn. Luật sư và nhóm kiểm tra lại 147 mẫu cần phân xử.
+      \item Ở các lượt đọc mù, người đọc chỉ có câu hỏi và nguồn tra cứu; 135/139 lượt đọc khớp với kho. Hai người đọc khác kiểm thêm các lần chuyển phiên bản: ngày chuyển và văn bản sửa đổi khớp với kho ở 35/35 lần.
+      \item Nhóm thử thêm 23 câu chọn trực tiếp từ nguồn, đáp án không lấy từ kho. Trên các câu về quy định đã hết hiệu lực, ViLexGraph không trích lời văn cũ ở câu nào (0/18), còn Hybrid RAG trích ở 15/18 câu. Mẫu này chưa cho biết lọc theo phiên bản có hơn lọc theo văn bản hay không.
+    \end{itemize}
+  \end{block}
+  \small Với câu hỏi thực tế, mức cải thiện có thể nhỏ hơn mức đo trên ViLexTime.
+\end{frame}
+
+\begin{frame}[label=appG]{Phụ lục G. Kiểm tra chất lượng kho}
+  \begin{center}\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{6.1cm}@{}}
+    \toprule
+    Phép kiểm & Mẫu & Kết quả\\
+    \midrule
+    Kiểm tra thủ công & 60 lệnh & 58 đúng (96,7\%; KTC 88,6--99,1\%)\\
+    Phiếu đối chiếu, đã xác nhận & 31 lệnh, 29 truy vấn & 27 đúng, 4 lỗi; truy vấn đúng 29/29\\
+    Phiếu đối chiếu, gồm cả sơ bộ & 68 lệnh & 63 đúng, 4 lỗi, 1 chưa đủ căn cứ\\
+    Mẫu ngẫu nhiên từ nguồn & 23/24 xác định được & Trạng thái đúng 22/23; đủ lịch sử 19/23\\
+    Độ phủ so với vbpl.vn & 8.046 cặp hết hiệu lực & Tìm lại được 5.007 (62,2\%)\\
+    So với văn bản hợp nhất & 51 văn bản, 7.201 cặp & Khớp 5.762 (80,0\%)\\
+    \bottomrule
+  \end{tabular*}
+  \end{center}
+  \scriptsize
+  Ba hàng đầu chỉ tính lệnh đã áp dụng vào kho.\\ \textbf{Bốn điều khoản chưa đủ lịch sử trong mẫu ngẫu nhiên:} hai điều khoản đúng trạng thái nhưng sai ngày kết thúc; một điều khoản thiếu phiên bản vì kho chưa thu thập văn bản sửa đổi năm 2026, nên sai lời văn tại ngày hỏi; một điều khoản không có trong kho vì cây cấu trúc của nguồn thiếu số điều.\\
+  Các điều khoản được sửa sau đợt rà soát đều không nằm trong đáp án hay căn cứ được chấp nhận của ViLexTime.
+\end{frame}
+
+\begin{frame}[label=appH]{Phụ lục H. Kết quả trên tập đánh giá chính}
+  \framesubtitle{311 mẫu thuộc 155 điều khoản, lượt chạy thứ nhất}
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+    \toprule
+    Hệ & TV-Recall@10 $\uparrow$ & Accuracy $\uparrow$ & WV $\downarrow$ & TCS $\uparrow$ & Joint Accuracy $\uparrow$\\
+    \midrule
+    Hybrid RAG & 0,531 & 0,296 & 0,284 & 0,049 & 0,270\\
+    RAG-Fusion + HyDE & 0,576 & 0,296 & 0,307 & 0,033 & 0,264\\
+    GraphRAG (PPR) & 0,469 & 0,299 & 0,276 & 0,041 & 0,260\\
+    Versioned RAG & 0,569 & 0,428 & 0,054 & 0,221 & 0,363\\
+    \midrule
+    Hybrid RAG + lọc ngày văn bản & 0,656 & 0,492 & 0,183 & 0,303 & 0,466\\
+    Versioned RAG + lọc phiên bản & 0,711 & 0,650 & 0,004 & 0,648 & 0,601\\
+    Versioned RAG + Reranker & \textbf{0,723} & 0,457 & 0,070 & 0,213 & 0,392\\
+    Versioned RAG, lời nhắc riêng & 0,569 & 0,463 & 0,167 & 0,311 & 0,434\\
+    Versioned RAG + Reranker, lời nhắc riêng & \textbf{0,723} & 0,534 & 0,167 & 0,344 & 0,489\\
+    \midrule
+    \textbf{ViLexGraph} (đề xuất) & 0,711 & \textbf{0,666} & \textbf{0,000} & \textbf{0,656} & \textbf{0,624}\\
+    ViLexGraph, tắt mở rộng đồ thị & 0,711 & 0,659 & 0,004 & \textbf{0,656} & 0,608\\
+    \bottomrule
+  \end{tabular*}
+  \par\smallskip
+  \scriptsize\raggedright
+  WV: tỷ lệ câu trả lời có đoạn chữ chỉ xuất hiện ở phiên bản khác (257 mẫu).\\
+  Accuracy: độ chính xác (311 mẫu). \quad TCS: tỷ lệ cặp được trả lời đúng ở cả hai ngày (122 cặp).\\
+  Hàng cuối chỉ tắt bước mở rộng theo đồ thị, các bước khác giữ nguyên.
+\end{frame}
+
+\begin{frame}[label=appI]{Phụ lục I. Phát hiện điều khoản đã bị bãi bỏ trên 311 mẫu}
+  \small Lớp dương gồm 22 mẫu hỏi sau ngày bãi bỏ. Nhóm chấm kết luận của hệ thống sau bước kiểm chứng.
+  \begin{center}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+      \toprule
+      Hệ & Lượt & TP & FP & FN & Precision & Recall & F1 \\
+      \midrule
+      Versioned RAG & r1 & 12 & 87 & 10 & 12,1\% & 54,5\% & 19,8\% \\
+      ViLexGraph & r1 & 5 & 5 & 17 & 50,0\% & 22,7\% & 31,3\% \\
+      \midrule
+      Versioned RAG & r2 & 12 & 91 & 10 & 11,7\% & 54,5\% & 19,2\% \\
+      ViLexGraph & r2 & 6 & 5 & 16 & 54,5\% & 27,3\% & 36,4\% \\
+      \bottomrule
+    \end{tabular*}
+  \end{center}
+  Trong 22 mẫu sau ngày bãi bỏ, 11 mẫu có quy định bãi bỏ trong ngữ cảnh. ViLexGraph kết luận đúng ở 5 mẫu trong lượt 1 và 6 mẫu trong lượt 2. Mỗi lượt có 3 câu dẫn đúng quy định bãi bỏ.
+\end{frame}
+
+\begin{frame}[label=appJ]{Phụ lục J. Phần trùng nhau giữa các tập dữ liệu}
+  \small
+  \begin{center}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+      \toprule
+      Tập hoặc phần chung & Câu hỏi & Điều khoản & Văn bản được hỏi \\
+      \midrule
+      Phát triển (151 mẫu) & 81 & 81 & 73 \\
+      Bản chạy thử G4 (722 mẫu) & 199 & 199 & 173 \\
+      ViLexTime (706 mẫu) & 196 & 196 & 172 \\
+      \midrule
+      Phát triển $\cap$ G4 & 0 & 0 & 0 \\
+      Phát triển $\cap$ ViLexTime & 0 & 0 & 0 \\
+      G4 $\cap$ ViLexTime & 193 & 196 & 172 \\
+      \bottomrule
+    \end{tabular*}
+  \end{center}
+  Tập phát triển và ViLexTime không trùng văn bản. Trước lượt đánh giá chính, nhóm đã xem kết quả chạy thử G4 trên cả 196 điều khoản của ViLexTime. Do đó, lần đánh giá cuối chưa phải là phép thử trên các điều khoản hoàn toàn mới.
+\end{frame}
+
+\begin{frame}[label=appK]{Phụ lục K. Thống kê ViLexTime}
+  \small Đề cương dự kiến 1.100--1.300 câu hỏi. Nhóm duyệt 374 ứng viên và giữ \textbf{196 câu hỏi} sau sàng lọc, gán nhãn và phân xử. Ghép mỗi câu với các ngày áp dụng tạo ra \textbf{706 mẫu}, gồm 662 mẫu có đáp án và 44 mẫu sau bãi bỏ.
+  \begin{table}\small
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrr@{}}
+    \toprule
+    Nhóm & Đặc điểm & Điều khoản & Mẫu\\
+    \midrule
+    Đối chứng & Một phiên bản, đáp án không đổi & 41 & 82\\
+    Hai phiên bản & Một lần thay đổi nội dung & 127 & 500\\
+    Nhiều phiên bản & Ba hoặc bốn phiên bản & 6 & 36\\
+    Bị bãi bỏ & Trực tiếp hoặc qua cấp trên & 22 & 88\\
+    \midrule
+    Tổng & & 196 & 706\\
+    \bottomrule
+  \end{tabular*}
+  \end{table}
+  \footnotesize
+  \textbf{Hai kiểu ngày hỏi.} Với điều khoản có thay đổi, nhóm chọn ngày giữa khoảng hoặc hai ngày liên tiếp ngay trước và đúng ngày thay đổi.\\
+  \textbf{Tập đánh giá chính:} 311 mẫu hỏi giữa khoảng hiệu lực, không tính nhóm đối chứng. Trong đó có 122 cặp, mỗi cặp là một câu hỏi được hỏi ở hai ngày thuộc hai phiên bản.\\
+  \textbf{Phạm vi.} Các câu hỏi thuộc 172 văn bản trung ương. Nhóm chưa đánh giá trường hợp hiệu lực trở về trước có lợi.
+\end{frame}
+
+\begin{frame}[label=appL]{Phụ lục L. Phân tích theo lĩnh vực}
+  \begin{itemize}
+    \item Trong 311 mẫu chính, có 95 mẫu thuộc bốn lĩnh vực nêu trong đề cương. Riêng đất đai không có mẫu nào.
+    \item Nhóm chọn cấu hình trên 82 mẫu về giao thông và doanh nghiệp -- đầu tư; cấu hình được chọn là ViLexGraph. Sau đó, nhóm xem kết quả trên các mẫu về thuế, phí, hải quan. Hai phần không trùng điều khoản hay văn bản.
+    \item Trên các mẫu về thuế, phí, hải quan, ViLexGraph đúng 11/13 ở cả hai lượt. Hybrid RAG đúng 4/13 ở r1 và 5/13 ở r2.
+  \end{itemize}
+  \small Phần thuế, phí, hải quan chỉ có 7 điều khoản thuộc 5 văn bản, nên kết quả chỉ mang tính minh họa.
+\end{frame}
+
+\begin{frame}[label=appM]{Phụ lục M. Kết quả ngoài tập đánh giá chính}
+  \small Có 313 mẫu hỏi sát ngày thay đổi (124 cặp) và 82 mẫu đối chứng thuộc các điều khoản chỉ có một phiên bản.
+  \begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+    \toprule
+    & \multicolumn{4}{c}{Sát ngày thay đổi} & \multicolumn{2}{c}{Số mẫu đúng trên 41 (r1/r2)}\\
+    \cmidrule(lr){2-5}\cmidrule(l){6-7}
+    Hệ & Accuracy r1 & Accuracy r2 & WV r1 & TCS r1 & Sát mốc & Xa mốc\\
+    \midrule
+Hybrid RAG & 0,278 & 0,284 & 0,309 & 0,016 & 13/13 & 12/12 \\
+Versioned RAG & 0,351 & 0,358 & 0,093 & 0,056 & 12/12 & 9/9 \\
+Hybrid RAG + lọc ngày văn bản & 0,495 & 0,492 & 0,185 & 0,315 & 22/22 & 19/19 \\
+Versioned RAG + lọc phiên bản & 0,645 & 0,645 & \textbf{0,004} & 0,645 & 23/23 & 20/20 \\
+ViLexGraph & \textbf{0,674} & \textbf{0,668} & \textbf{0,004} & \textbf{0,677} & 23/22 & 20/19 \\
+    \bottomrule
+  \end{tabular*}
+  \end{center}
+  \small Trên 313 mẫu sát ngày thay đổi, Accuracy của ViLexGraph cao hơn hệ lọc theo văn bản 17,9 điểm phần trăm ở lượt 1 (KTC 95\% [13,7; 22,1]). Trên 82 mẫu đối chứng, hai hệ lần lượt trả lời đúng 43 và 41 câu.
+\end{frame}
+
+\begin{frame}[label=appN]{Phụ lục N. Lời nhắc riêng, độ nhạy và số token}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.5\textwidth}\footnotesize\setlength{\tabcolsep}{3pt}
+      \textbf{Lời nhắc riêng cho Versioned RAG} (Accuracy, r1 / r2)\par\smallskip
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+        \toprule
+        & Lời nhắc chung & Lời nhắc riêng\\
+        \midrule
+        Versioned RAG & 0,428 / 0,424 & 0,463 / 0,460\\
+        \quad + Reranker & 0,457 / 0,479 & 0,534 / 0,553\\
+        ViLexGraph & 0,666 / 0,662 & --\\
+        \bottomrule
+      \end{tabular*}
+      \par\medskip Lời nhắc riêng được chọn trên 151 mẫu phát triển rồi mới chạy trên tập chính. Với Versioned RAG ở r1, số lần báo hết hiệu lực sai giảm từ 87 xuống 1 trên 289 mẫu, nhưng tỷ lệ nhầm phiên bản tăng từ 5,4\% lên 16,7\%. Trong 913 đoạn mô hình giữ lại, 219 đoạn không có hiệu lực vào ngày hỏi.
+    \end{column}
+    \begin{column}{0.46\textwidth}\footnotesize\setlength{\tabcolsep}{3pt}
+      \textbf{Độ nhạy} (Accuracy, r1)\par\smallskip
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+        \toprule
+        Số kết quả truy xuất $k$ & 10 & 20 & 40\\
+        \midrule
+        ViLexGraph & 0,630 & 0,666 & 0,675\\
+        Hybrid RAG + lọc ngày VB & 0,476 & 0,492 & 0,514\\
+        \midrule
+        Số điểm xuất phát $n_s$ & 3 & 5 & 10\\
+        \midrule
+        ViLexGraph & 0,666 & 0,666 & 0,672\\
+        \bottomrule
+      \end{tabular*}
+    \end{column}
+  \end{columns}
+  \vspace{8pt}\small Số token đầu vào mỗi câu (trung vị, r1): ViLexGraph 4.694, Hybrid RAG 4.657, Hybrid RAG + lọc ngày văn bản 4.546.
+\end{frame}
+
+\begin{frame}[label=appO]{Phụ lục O. Các quan hệ dùng để xác định khoảng hiệu lực}
+\centering
+\begin{tikzpicture}[pipeline,
+  record/.style={stepbox,font=\footnotesize,minimum width=2.08cm,minimum height=.91cm},
+  provision/.style={record,minimum width=1.7cm,minimum height=.64cm},
+  relation/.style={font=\scriptsize,align=center,inner sep=2pt},
+  number/.style={circle,fill=black,text=white,font=\scriptsize\bfseries,
+                 inner sep=0pt,minimum size=3.6mm}]
+  % Các nút đã xuất hiện giữ nguyên vị trí ở các bước tiếp theo.
+  \node[number] at (.18,5.45) {1};
+  \node[stage] at (.49,5.36) {Hiệu lực văn bản};
+  \node[record,minimum width=2.55cm] (old) at (1.275,4.25) {NĐ 41/2025\\03/2025--07/2026};
+  \node[record,minimum width=2.55cm] (new) at (1.275,2.39) {NĐ 297/2026\\từ 07/2026};
+  \node[record,minimum width=1.73cm] (oldtext) at (3.85,4.25) {Điều 1\\“lời văn X”};
+  \node[record,minimum width=1.73cm] (newtext) at (3.85,2.39) {Điều 1\\“lời văn X”};
+  \draw[next] (old)--(oldtext);
+  \draw[next] (new)--(newtext);
+  \draw[next] (new)--node[relation,right]{thay thế}(old);
+  \node[align=center,font=\footnotesize] at (2.35,1.16)
+    {Hai điều trùng nội dung.\\Ngày hiệu lực của văn bản\\giúp phân biệt chúng.};
+
+  \visible<2->{
+    \node[number] at (5.45,.18) {2};
+    \node[stage] at (5.76,.09) {Phiên bản điều khoản};
+    \node[record] (a) at (10.68,5.22) {NĐ A\\từ 01/2022};
+    \node[record] (b) at (6.15,2.39) {NĐ B\\từ 01/2024};
+    \node[provision] (art5) at (9.35,3.78) {Điều 5};
+    \node[provision] (par2) at (9.35,2.39) {Khoản 2};
+    \draw[next] (a.south)--++(0,-.33) coordinate (articles) -| (art5.north);
+    \draw[next] (art5)--(par2);
+    \draw[next] (b)--node[relation,above]{sửa đổi}(par2);
+    \node[record,minimum width=2.91cm] (v1) at (6.72,1.05)
+      {$v_1$: lời văn cũ\\{[01/2022, 01/2024)}};
+    \node[record,minimum width=2.91cm] (v2) at (9.87,1.05)
+      {$v_2$: lời văn mới\\{[01/2024, $\infty$)}};
+    \draw[densely dotted,semithick] (par2.south)--++(0,-.28) coordinate (versions);
+    \foreach \v in {v1,v2} \draw[lookup] (versions) -| (\v.north);
+  }
+  \visible<3->{
+    \node[number] at (11.61,.18) {3};
+    \node[stage] at (11.92,.09) {Quan hệ cha--con};
+    \node[record] (d) at (13.93,5.22) {NĐ D\\từ 01/2025};
+    \node[provision] (art7) at (12.64,3.78) {Điều 7};
+    \node[provision] (par1) at (12.64,2.39) {Khoản 1};
+    \draw[next] (articles) -| (art7.north);
+    \draw[next] (d.south) |- (art7.east);
+    \node[relation,right] at (13.93,4.25) {bãi bỏ};
+    \draw[next] (art7)--(par1);
+    \draw[lookup] ([yshift=-.18cm]art7.east)--++(.95,0) |- (par1.east);
+    \node[relation,right] at (12.83,3.08) {lan truyền\\xuống con};
+    \node[record,minimum width=3.46cm] (end) at (13.29,1.05)
+      {$v_1$: [01/2022, $\infty$)\\$\Rightarrow$ \textbf{[01/2022, 01/2025)}};
+    \draw[lookup] (par1.south)--++(0,-.28) -| (end.north);
+  }
+  \visible<4>{
+    \node[number] at (5.29,5.45) {4};
+    \node[stage] at (5.60,5.36) {Quan hệ giữa văn bản};
+    \node[record] (c) at (6.15,4.25) {NĐ C\\đính chính B};
+    \draw[next] (c)--node[relation,right]{dời ngày}(b);
+  }
+\end{tikzpicture}
+
+\vspace{3pt}
+\begin{minipage}[t][26pt]{0.94\textwidth}\small\raggedright
+\only<1>{\nb{1} \textbf{Hiệu lực văn bản.} Trong kho có 8.210 nhóm điều khoản trùng lời văn. Vào cùng một ngày, có điều khoản trong nhóm còn hiệu lực, có điều khoản thì không.}%
+\only<2>{\nb{2} \textbf{Phiên bản điều khoản.} 351.813 điều khoản (27,8\%) nằm trong văn bản hết hiệu lực một phần. Ngày hiệu lực của văn bản không cho biết điều khoản nào trong đó đã hết hiệu lực.}%
+\only<3>{\nb{3} \textbf{Quan hệ cha--con.} 14.157 điều khoản hết hiệu lực do điều hoặc chương chứa chúng bị bãi bỏ.}%
+\only<4>{\nb{4} \textbf{Quan hệ giữa văn bản.} Văn bản sửa đổi cũng có thể bị văn bản khác sửa hoặc bãi bỏ. Hệ dùng quan hệ này khi tính khoảng hiệu lực.}
+\end{minipage}
+\end{frame}
+
+\begin{frame}[label=appP]{Phụ lục P. Công thức các độ đo trên tập chính}
+  \small
+  Với mẫu $i$, $a_i=1$ nếu hệ trả lời đúng, $c_i=1$ nếu hệ dẫn ít nhất một căn cứ thuộc $E_i$ và $w_i=1$ nếu hệ trích đoạn chỉ có ở phiên bản khác. Mỗi biến bằng 0 nếu điều kiện tương ứng không thỏa.
+  \[
+    \mathrm{Accuracy}=\frac{1}{311}\sum_{i=1}^{311} a_i
+    \qquad
+    \mathrm{WV}=\frac{1}{257}\sum_{i\in C}w_i
+    \qquad
+    \mathrm{TCS}=\frac{1}{122}\sum_{(i,j)\in P}a_i a_j
+  \]
+  \begin{itemize}
+    \item Với 289 mẫu còn hiệu lực, $a_i=1$ khi trích đủ các đoạn đáp án sau chuẩn hóa và $w_i=0$. Với 22 mẫu sau bãi bỏ, hệ phải kết luận điều khoản hết hiệu lực.
+    \item $C$ gồm các mẫu có đoạn trích đối chiếu. $P$ gồm 122 cặp thuộc nhóm có hai phiên bản, mỗi cặp đủ hai ngày hỏi trong tập chính.
+  \end{itemize}
+  \[
+    \text{Joint Accuracy}=\frac{1}{311}\sum_{i=1}^{311}a_i c_i
+    \qquad
+    \mathrm{TV\text{-}Recall@10}=\frac{1}{311}\sum_{i=1}^{311}
+      \mathbf{1}\{R_i^{10}\cap E_i\ne\varnothing\}
+  \]
+  $R_i^{10}$ gồm 10 kết quả đầu. $E_i$ gồm mã phiên bản đúng và các mã căn cứ được chấp nhận. Sau bãi bỏ, chỉ lệnh bãi bỏ được tính.
+\end{frame}
+
+\begin{frame}[label=appQ]{Phụ lục Q. Chênh lệch độ chính xác giữa ViLexGraph và các hệ đối chứng}
+  \framesubtitle{311 mẫu thuộc 155 điều khoản, lượt chạy thứ nhất}
+  \centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.2}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+    \toprule
+    & & & \multicolumn{2}{c@{}}{Chênh lệch độ chính xác} \\[-3pt]
+    \cmidrule(l){4-5}
+    Hệ & Độ chính xác (\%) & Nhầm phiên bản (\%) & $\Delta$ (điểm \%) & KTC 95\% \\
+    \midrule
+    Hybrid RAG & 29,6 & 28,4 & $+$37,0 & [31,1; 42,9] \\
+    Versioned RAG & 42,8 & \phantom{0}5,4 & $+$23,8 & [17,5; 30,1] \\
+    Hybrid RAG + lọc ngày văn bản & 49,2 & 18,3 & $+$17,4 & [13,1; 21,7] \\
+    \begin{tabular}[c]{@{}l@{}}Versioned RAG + Reranker,\\[-6pt]{\scriptsize lời nhắc soạn riêng}\end{tabular} & 53,4 & 16,7 & $+$13,2 & [7,2; 19,2] \\
+    Versioned RAG + lọc phiên bản & 65,0 & \phantom{0}0,4 & \phantom{0}$+$1,6\rlap{\,*} & [$-$0,3; 3,5] \\
+    \midrule
+    \textbf{ViLexGraph} & \textbf{66,6} & \textbf{\phantom{0}0,0} & -- & -- \\
+    \bottomrule
+  \end{tabular*}
+  \par\vspace{7pt}
+  \footnotesize\raggedright $\Delta$ là độ chính xác của ViLexGraph trừ độ chính xác của hệ so sánh. Nhầm phiên bản (WV) bằng 0 nghĩa là bộ chấm không tìm thấy đoạn chữ nào chỉ có ở phiên bản khác.
+
+  * Chưa có ý nghĩa thống kê: khoảng tin cậy chứa 0, $p$ sau hiệu chỉnh Holm là $0{,}118$. Xem thêm Phụ lục H.
+\end{frame}
+
+\begin{frame}[label=appR]{Phụ lục R1. Chênh lệch Accuracy theo thành phần}
+  \framesubtitle{Chênh lệch Accuracy trên 311 mẫu, tính theo điểm phần trăm}
+  \centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.2}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+    \toprule
+    & \multicolumn{2}{c}{Lượt 1} & \multicolumn{2}{c@{}}{Lượt 2} \\[-3pt]
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+    Thành phần & $\Delta$ (điểm \%) & KTC 95\% & $\Delta$ (điểm \%) & KTC 95\% \\
+    \midrule
+    \textbf{Lọc theo phiên bản} & \textbf{+28,3} & [23,5; 33,1] & \textbf{+30,2} & [25,3; 35,1] \\
+    Lan truyền hiệu lực từ cấp trên & \phantom{0}$+$1,0 & [$-$0,3; 2,5] & \phantom{0}$+$1,6 & [0,3; 3,2] \\
+    Mở rộng theo đồ thị & \phantom{0}$+$0,6 & [$-$1,3; 2,6] & \phantom{0}$-$0,6 & [$-$2,6; 1,3] \\
+    Kiểm chứng trích dẫn & \phantom{0$+$}0,0 & [0,0; 0,0] & \phantom{0$+$}0,0 & [0,0; 0,0] \\
+    \bottomrule
+  \end{tabular*}
+  \par\vspace{6pt}\raggedright
+
+  \small Hai hàng đầu lần lượt so lọc theo phiên bản với lọc theo ngày văn bản, rồi so có và không lan truyền trên cùng kho (Phụ lục A).\\[5pt]
+  Hai hàng cuối lấy Accuracy của ViLexGraph trừ Accuracy khi tắt riêng từng bước. Khi bật mở rộng, tỷ lệ lời nhắc có căn cứ đúng tăng từ 77,5\% lên 81,4\%, nhưng cả hai KTC của chênh lệch Accuracy đều chứa 0.
+\end{frame}
+
+\begin{frame}[label=appR2]{Phụ lục R2. Các cấu hình kiểm tra từng thành phần}
+  \framesubtitle{Accuracy trên 311 mẫu. Chỉ Versioned RAG không lọc ghi khoảng hiệu lực vào lời nhắc.}
+  \centering\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.22}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccrr@{}}
+    \toprule
+    Cấu hình & \makecell{Kho\\phiên bản} & \makecell{Lọc theo\\phiên bản} & \makecell{Lan\\truyền} & \makecell{Mở rộng\\đồ thị} & \makecell{Kiểm\\chứng} & Lượt 1 & Lượt 2\\
+    \midrule
+    Hybrid RAG (baseline) & -- & -- & -- & -- & -- & 29,6\% & 28,9\%\\
+    Versioned RAG & \yes & -- & -- & -- & -- & 42,8\% & 42,4\%\\
+    \quad Biến thể lọc phiên bản & \yes & \yes & -- & -- & -- & 65,0\% & 65,6\%\\
+    \midrule
+    \key{ViLexGraph} & \yes & \yes & \yes & \yes & \yes & \key{66,6\%} & \key{66,2\%}\\
+    \quad Bỏ lọc thời gian$^{*}$ & \yes & -- & -- & \yes & \yes & 31,5\% & 32,2\%\\
+    \quad Bỏ mở rộng & \yes & \yes & \yes & -- & \yes & 65,9\% & 66,9\%\\
+    \quad Bỏ kiểm chứng & \yes & \yes & \yes & \yes & -- & 66,6\% & 66,2\%\\
+    \bottomrule
+  \end{tabular*}
+  \par\medskip\raggedright
+  Khi bật mở rộng đồ thị, số mẫu đúng tăng 2 ở lượt 1 và giảm 2 ở lượt 2. Tắt kiểm chứng không làm thay đổi Accuracy.
+  \par\smallskip\footnotesize
+  $^{*}$ Khi bỏ lọc thời gian, hệ chỉ mở rộng từ điều khoản tìm được, không duyệt lên cấp trên. Phép so sánh này thay đổi cả cách duyệt đồ thị.
+\end{frame}
+
+\begin{frame}[label=appS]{Phụ lục S. Độ chính xác theo nhóm câu hỏi và phân loại lỗi}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \textbf{\small Accuracy theo nhóm câu hỏi (r1)}\par\smallskip
+      \small\setlength{\tabcolsep}{2pt}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrccc@{}}
+        \toprule
+        Nhóm câu hỏi & Mẫu & \makecell{Hybrid\\RAG} & \makecell{Versioned\\RAG} & \makecell{ViLex-\\Graph}\\
+        \midrule
+        2 phiên bản, khác rõ & 173 & 0,289 & 0,428 & \textbf{0,717}\\
+        2 phiên bản, gần giống & 76 & 0,355 & 0,382 & \textbf{0,750}\\
+        Ba phiên bản trở lên & 18 & 0,278 & 0,500 & 0,611\\
+        Bãi bỏ trực tiếp & 14 & 0,429 & 0,429 & 0,429\\
+        Bãi bỏ qua cấp trên & 8 & 0,375 & 0,375 & 0,500\\
+        Hỏi sau bãi bỏ & 22 & 0,045 & \textbf{0,545} & 0,227\\
+        \bottomrule
+      \end{tabular*}
+
+      \vspace{3pt}\scriptsize ``Gần giống'' là hai phiên bản trùng lời văn từ 90\% trở lên. Hai nhóm ``bãi bỏ trực tiếp'' và ``bãi bỏ qua cấp trên'' gồm các câu hỏi \emph{trước} ngày bãi bỏ. Các nhóm dưới 20 mẫu chỉ để tham khảo.
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \textbf{\small Phân loại 289 mẫu còn hiệu lực (r1)}\par\smallskip
+      \small\setlength{\tabcolsep}{2pt}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+        \toprule
+        Kết quả & ViLexGraph & \makecell{Versioned\\RAG}\\
+        \midrule
+        Đúng & \textbf{202} & 121\\
+        \makecell[l]{Báo nhầm đã\\hết hiệu lực} & 5 & 87\\
+        \makecell[l]{Ngữ cảnh thiếu\\căn cứ đúng} & 38 & 51\\
+        Sai phiên bản & \textbf{0} & 8\\
+        \makecell[l]{Lỗi khi sinh\\câu trả lời} & 44 & 22\\
+        \bottomrule
+      \end{tabular*}
+    \end{column}
+  \end{columns}
+  \vspace{10pt}
+  \small Versioned RAG thường kết luận ``đã hết hiệu lực'', kể cả khi điều khoản vẫn còn hiệu lực (87/289 mẫu).
+\end{frame}
+
+\begin{frame}[label=appT]{Phụ lục T. Đối chiếu các công trình đã khảo sát}
+  \centering\small\setlength{\tabcolsep}{3pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+    \toprule
+    Công trình & \makecell{Luật\\Việt Nam} & \makecell{Câu hỏi\\kèm mốc\\thời gian} & \makecell{Lưu\\phiên bản\\điều khoản} & \makecell{Phiên bản\\dựng từ\\VB sửa đổi} & \makecell{So sánh lọc\\văn bản và\\điều khoản} & \makecell{Lan truyền\\hiệu lực\\từ cấp trên}\\
+    \midrule
+    LawInForce-eCFR~\cite{yao2026lawinforce} & -- & \checkmark & \checkmark & -- & -- & --\\
+    NitiBench+~\cite{akarajaradwong2026nitibenchplus} & -- & \checkmark & \checkmark & -- & -- & $\circ$\\
+    Prior và cs.~\cite{prior2026oldfriend} & -- & \checkmark & \checkmark & -- & -- & --\\
+    FiscalQA Pro~\cite{cymbler2026fiscalqa} & -- & \checkmark & \checkmark & -- & -- & --\\
+    Chen và Hua~\cite{chen2026versionkg} & -- & \checkmark & -- & -- & -- & --\\
+    SAT-Graph RAG~\cite{demartim2025satgraph} & -- & \checkmark & \checkmark & $\circ$ & -- & $\circ$\\
+    VersionRAG~\cite{huwiler2025versionrag} & -- & -- & -- & -- & -- & --\\
+    VLQA~\cite{nguyen2025vlqa} & \checkmark & -- & -- & -- & -- & --\\
+    ViHERMES~\cite{nguyen2026vihermes} & \checkmark & -- & -- & -- & -- & --\\
+    \bottomrule
+  \end{tabular*}
+
+  \par\smallskip\raggedright\footnotesize
+  \checkmark\ có \quad $\circ$ có một phần \quad -- công trình không mô tả\par\smallskip
+  \small Trong các công trình đã khảo sát, nhóm chưa tìm thấy bộ dữ liệu pháp luật Việt Nam gắn ngày áp dụng với phiên bản điều khoản. Các công trình này cũng chưa tách riêng ảnh hưởng của hai cách lọc theo văn bản và theo phiên bản điều khoản.
+\end{frame}
+
+\begin{frame}[label=appU]{Phụ lục U. Mốc chuyển phiên bản của khoản 1 Điều 9}
+  \framesubtitle{Khung giờ khai thác cát, sỏi lòng sông tại hai ngày trong ví dụ mở đầu}
+  \begin{block}{Ngày 28/02/2025 \quad $\cdot$ \quad Phiên bản $v_1$}
+    Khoản 1 Điều 9 Nghị định 23/2020/NĐ-CP quy định khung giờ \textbf{07:00 -- 17:00}. Phiên bản này áp dụng từ 10/04/2020 đến hết 28/02/2025.
+  \end{block}
+  \begin{block}{Ngày 01/03/2025 \quad $\cdot$ \quad Phiên bản $v_2$}
+    Điểm a khoản 1 Điều 4 Nghị định 10/2025/NĐ-CP sửa đổi khoản trên. Khung giờ mới tại ngày hỏi là \textbf{05:00 -- 19:00}.
+  \end{block}
+  \small Theo khoản 4 Điều 9 được bổ sung cùng ngày, UBND cấp tỉnh quyết định thời gian cụ thể cho từng giấy phép trong giới hạn của khoản 1.
+  \par\medskip
+  \href{https://vanban.chinhphu.vn/?docid=199234&pageid=27160}{\beamergotobutton{Nghị định 23/2020/NĐ-CP}}\quad
+  \href{https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-10-2025-nd-cp-43911.htm}{\beamergotobutton{Nghị định 10/2025/NĐ-CP}}\quad
+  \href{https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/5/04-vbhn-btnmt.pdf}{\beamergotobutton{Văn bản hợp nhất, trang 5}}
+\end{frame}
+
+\begin{frame}[label=appV]{Phụ lục V. Quy trình lập bảng hiệu lực}
+  \centering
+  \begin{tikzpicture}
+    \node[box,text width=3.8cm,minimum height=1.8cm] (a) at (0,4)
+      {\textbf{L0--L1. Cấu trúc}\\[3pt]Tách điều, khoản, điểm.\\Nối các văn bản liên quan.};
+    \node[box,text width=3.8cm,minimum height=1.8cm] (b) at (4.9,4)
+      {\textbf{L2. Trích 56.624 lệnh}\\[3pt]Lệnh sửa khoản nào?\\Có hiệu lực từ ngày nào?};
+    \node[box,text width=3.8cm,minimum height=1.8cm] (c) at (9.8,4)
+      {\textbf{L2$'$. Áp dụng 21.892 lệnh}\\[3pt]Cập nhật các phiên bản theo thứ tự thời gian.};
+    \draw[flow] (a)--(b); \draw[flow] (b)--(c);
+    \node[box,text width=3.8cm,minimum height=1.65cm] (d) at (9.8,1.45)
+      {\textbf{L3. Lan truyền hiệu lực}\\[3pt]Xét cả hiệu lực của điều, chương và văn bản.};
+    \node[box,text width=3.8cm,minimum height=1.65cm] (e) at (4.9,1.45)
+      {\textbf{Bảng hiệu lực}\\[3pt]Mã phiên bản, ngày bắt đầu và ngày kết thúc.};
+    \node[box,text width=3.8cm,minimum height=1.65cm] (f) at (0,1.45)
+      {34.732 lệnh chưa áp dụng\\[3pt]Ví dụ, lệnh không nêu rõ vị trí cần sửa.};
+    \draw[flow] (c)--(d); \draw[flow] (d)--(e);
+    \draw[flow,dashed] (b.south) -- ++(0,-.29) -| (f.north);
+  \end{tikzpicture}
+  \par\medskip
+  \small Từ \key{17.333 văn bản}, nhóm tính khoảng hiệu lực cho \key{1.477.107 phiên bản} điều khoản.
+\end{frame}
+
+\begin{frame}[label=appV2]{Phụ lục V2. Biểu diễn và xây dựng đồ thị điều khoản}
+  \small\raggedright
+  \key{Định nghĩa.} Đồ thị $\mathcal{G}=(\mathcal{N},\mathcal{E})$ có tập nút $\mathcal{N}=\mathcal{D}\cup\mathcal{U}\cup\mathcal{V}\cup\mathcal{A}$, gồm văn bản, đơn vị (điều, khoản, điểm), phiên bản và lệnh tác động. Mỗi phiên bản $v\in\mathcal{V}$ mang khoảng hiệu lực $W_v=[s_v,e_v)$. Tập cạnh $\mathcal{E}$ nối các văn bản có liên quan, nối cấp trên với cấp dưới, đơn vị với phiên bản, và lệnh với phiên bản mà lệnh đóng hoặc tạo ra.
+  \par\medskip
+  \renewcommand{\arraystretch}{1.13}
+  \begin{tabular}{@{}r@{\hspace{.8em}}p{.955\linewidth}@{}}
+    \toprule
+    \multicolumn{2}{@{}l@{}}{\key{Thuật toán.} Dựng phiên bản và tính khoảng hiệu lực}\\
+    \midrule
+    \multicolumn{2}{@{}l@{}}{\textbf{Đầu vào:} cây đơn vị của các văn bản và các lệnh $\epsilon=(\mathit{op},u,\tau)$ đủ điều kiện áp dụng}\\
+    \multicolumn{2}{@{}l@{}}{\textbf{Đầu ra:} khoảng hiệu lực thực tế $\mathrm{eff}(v)$ của mỗi phiên bản $v$}\\[2pt]
+    1 & \textbf{với mỗi} đơn vị $u$ có lời văn: $V_u\gets(v_1)$, \ $W_{v_1}\gets[s_1,\infty)$\\
+    2 & \textbf{với mỗi} lệnh $\epsilon=(\mathit{op},u,\tau)$ theo thứ tự $\tau$ tăng dần:\\
+    3 & \quad \textbf{nếu} $\mathit{op}$ là bổ sung: tạo đơn vị $u$ có phiên bản đầu với khoảng $[\tau,\infty)$\\
+    4 & \quad \textbf{nếu} $\mathit{op}$ là sửa đổi hoặc bãi bỏ: đóng phiên bản hiện hành $v$, \ $W_v\gets[s_v,\tau)$\\
+    5 & \quad \textbf{nếu} $\mathit{op}$ là sửa đổi: thêm phiên bản $v'$ vào $V_u$, \ $W_{v'}\gets[\tau,\infty)$\\
+    6 & \textbf{với mỗi} đơn vị $u$ từ trên xuống, \textbf{mỗi} $v\in V_u$: \ $\mathrm{eff}(v)\gets\{W_v\}\sqcap\mathrm{cov}(\pi(u))$\\
+    \bottomrule
+  \end{tabular}
+  \par\smallskip\footnotesize
+  $\pi(u)$ là đơn vị cấp trên của $u$, $\mathrm{cov}(\pi(u))$ là các khoảng cấp trên còn hiệu lực, $\sqcap$ là phép giao khoảng.
+\end{frame}
+
+\begin{frame}[label=appW]{Phụ lục W. Lan truyền hiệu lực khi một điều bị bãi bỏ}
+  \small Thông tư 14/2016/TT-NHNN bãi bỏ \textbf{Điều 8} của Thông tư 30/2014/TT-NHNN nhưng không nhắc tới khoản 4 của điều này.
+  \vspace{4pt}
+
+  \centering
+  \begin{tikzpicture}[pipeline,font=\small,
+    labelrow/.style={anchor=east,inner sep=0pt}]
+    \node at (4.2,4.29) {\textbf{01/07/2016:} Thông tư 14/2016 bãi bỏ Điều 8};
+    \draw[densely dotted,semithick] (4.2,4.02)--(4.2,-1.03);
+    \node[labelrow] at (-.25,3.51) {Thông tư 30/2014};
+    \node[labelrow] at (-.25,2.61) {Điều 8};
+    \node[labelrow] at (-.25,1.71) {Khoản 4, xét riêng};
+    \node[labelrow] at (-.25,.81) {\textbf{Khoản 4, sau lan truyền}};
+    \foreach \y in {3.51,1.71}{
+      \draw[fill=white] (0,\y-.34) rectangle (8.8,\y+.34);
+      \draw[next] (8.8,\y)--(9.16,\y);
+    }
+    \node at (4.4,3.51) {văn bản vẫn còn hiệu lực};
+    \node at (4.4,1.71) {bộ lọc vẫn giữ khoản 4 sau ngày bãi bỏ};
+    \foreach \y in {2.61,.81}{
+      \draw (0,\y-.34) rectangle (4.2,\y+.34);
+      \node at (2.1,\y) {còn hiệu lực};
+      \draw[densely dashed] (4.2,\y-.34)--(8.8,\y-.34)--(8.8,\y+.34)--(4.2,\y+.34);
+    }
+    \node at (6.5,2.61) {đã bị bãi bỏ};
+    \node at (6.5,.81) {hết hiệu lực theo Điều 8};
+    \draw[next] (-.1,.13)--(9.28,.13) node[right,font=\footnotesize]{Năm};
+    \foreach \x/\yearlabel in {.15/2015,2.85/2016,5.55/2017,8.25/2018}
+      \draw (\x,.21)--(\x,.05) node[below,font=\footnotesize]{\yearlabel};
+    \node[anchor=east,font=\footnotesize] at (4.12,-.73) {Hỏi 30/06/2016: \textbf{giữ} khoản 4};
+    \node[anchor=west,font=\footnotesize] at (4.28,-.73) {Hỏi 01/07/2016: \textbf{loại} khoản 4};
+  \end{tikzpicture}
+
+  \raggedright\footnotesize Từ 01/07/2016, bộ lọc chỉ xét riêng khoản 4 vẫn giữ khoản này. Bộ lọc xét thêm hiệu lực của Điều 8 sẽ loại khoản 4.
+\end{frame}
+
+\begin{frame}[label=appX]{Phụ lục X. Cấu trúc một mẫu ViLexTime}
+  \framesubtitle{Mỗi dòng là một cặp (câu hỏi, ngày áp dụng). Hai tệp JSON Lines liên kết qua mã mẫu \texttt{id}.}
+  \centering
+  \begin{tikzpicture}
+    \node[box,text width=8.32cm,minimum height=1cm] (x) at (0,4.95)
+      {\textbf{Đầu vào}\quad \texttt{question} (câu hỏi), \texttt{as\_of} (ngày áp dụng)};
+    \node[box,text width=8.32cm,minimum height=1.16cm] (y) at (0,3.43)
+      {\textbf{Điều khoản và phiên bản}\\[2pt]\texttt{lineage\_id}, \texttt{version\_id}, \texttt{answerable} (còn hiệu lực?)};
+    \node[box,text width=8.32cm,minimum height=1.56cm] (z) at (0,1.62)
+      {\textbf{Đáp án và căn cứ để chấm}\\[2pt]\texttt{context} (lời văn), \texttt{answer} (đoạn cần trích)\\\texttt{citation} (vị trí), \texttt{accepted\_evidence} (mã căn cứ)};
+    \node[box,text width=4.1cm,minimum height=1.64cm] (m) at (7.2,3.43)
+      {\textbf{Siêu dữ liệu}\\[3pt]\texttt{target} (điều khoản)\\\texttt{valid\_from}, \texttt{valid\_to}};
+    \node[head] at (0,5.98) {\texttt{vilextime.jsonl}};
+    \node[head] at (7.2,4.77) {\texttt{vilextime\_meta.jsonl}};
+    \draw[black,semithick] (y)--node[above,font=\footnotesize]{\texttt{id}}(m);
+    \draw[flow] (x)--(y); \draw[flow] (y)--(z);
+  \end{tikzpicture}
+  \par\smallskip\small\raggedright
+  Các mẫu cùng điều khoản có chung \texttt{lineage\_id}. Sau khi bãi bỏ, \texttt{version\_id} để trống và căn cứ cần tìm là lệnh bãi bỏ.
+\end{frame}
+
+\begin{frame}[label=appY]{Phụ lục Y. Cùng một câu hỏi, hai đáp án theo ngày áp dụng}
+  \framesubtitle{Một cặp mẫu trong tập đánh giá chính, điểm c khoản 2 Điều 31 Nghị định 120/2021/NĐ-CP}
+  \centering
+  % ViLexTime 7.1.0, provision:893ab108-e181-11f0-9c94-73075fabab2e.
+  % Hai mẫu mid_interval, đối chiếu answer và dự đoán b4, proposed2 ở r1.
+  \begin{tikzpicture}
+    \node[box,text width=13.45cm] (q) at (0,4.6)
+      {\textbf{Cùng một câu hỏi} \textit{(rút gọn)}\\[3pt]Tài liệu giáo dục được cung cấp tại những đơn vị hành chính nào?};
+    \node[box,text width=5.95cm,minimum height=1.58cm] (one) at (-3.57,2.5)
+      {\textbf{28/11/2024}\\[3pt]Cung cấp tài liệu giáo dục tại xã, phường, \textbf{thị trấn}};
+    \node[box,text width=5.95cm,minimum height=1.58cm] (two) at (3.57,2.5)
+      {\textbf{01/03/2026}\\[3pt]Cung cấp tài liệu giáo dục tại xã, phường, \textbf{đặc khu}};
+    \draw[flow] (one.north |- q.south)--(one.north);
+    \draw[flow] (two.north |- q.south)--(two.north);
+    \draw[flow] (one)--(two);
+  \end{tikzpicture}
+  \par\smallskip\small
+  \begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+    \toprule
+    Cụm từ được trích (lượt 1) & 28/11/2024 & 01/03/2026 & Đúng cả hai ngày\\
+    \midrule
+    Hybrid RAG & thị trấn & \textcolor{bad}{thị trấn} & Không\\
+    ViLexGraph & thị trấn & \textcolor{good}{đặc khu} & \textbf{Có}\\
+    \bottomrule
+  \end{tabular*}
+  \par\medskip
+  Hybrid RAG tìm đúng điều khoản ở cả hai ngày nhưng trích nội dung cũ ở ngày thứ hai.
+\end{frame}
+
+\begin{frame}[label=appZ]{Phụ lục Z. Phát hiện điều khoản bị bãi bỏ}
+  \framesubtitle{22 mẫu sau ngày bãi bỏ trong tập đánh giá chính, lượt 1}
+  \small
+  \renewcommand{\arraystretch}{1.48}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+    \toprule
+    \key{Ngữ cảnh của mô hình} & \key{Số mẫu} & \key{Báo hết hiệu lực} & \key{Vẫn trả lời nội dung}\\
+    \midrule
+    Có quy định bãi bỏ & 11 & 4 & 7\\
+    Thiếu quy định bãi bỏ & 11 & 1 & 10\\
+    \midrule
+    \textbf{Tổng} & \textbf{22} & \textbf{5} & \textbf{17}\\
+    \bottomrule
+  \end{tabular*}
+  \par\bigskip
+  \key{Truy xuất căn cứ}\par\smallskip
+  Khi tắt mở rộng trên đồ thị, cả 22 mẫu đều thiếu quy định bãi bỏ trong ngữ cảnh. Khi bật lại, hệ thống tìm được quy định này ở 11 mẫu.
+  \par\bigskip
+  \key{Kết luận và trích dẫn}\par\smallskip
+  Hệ thống xác định đúng trạng thái hết hiệu lực ở 5 trong 22 mẫu. Có 3 câu trả lời dẫn đúng quy định bãi bỏ.
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Tài liệu tham khảo}
+  \hypertarget{refs}{}
+  \printbibliography[heading=none]
+\end{frame}
+
+\end{document}

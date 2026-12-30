@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Nếu dùng mã nguồn hoặc bộ dữ liệu ViLexTime, xin trích dẫn khóa luận dưới đây."
+title: "ViLexGraph: Temporal-aware knowledge graph RAG for point-in-time Vietnamese legal question answering"
+type: software
+version: 1.0.0
+license: MIT
+authors:
+  - family-names: "Cao"
+    given-names: "Minh Trí"
+    affiliation: "University of Information Technology, VNU-HCM"
+  - family-names: "Nguyễn"
+    given-names: "Minh Trí"
+    affiliation: "University of Information Technology, VNU-HCM"
+preferred-citation:
+  type: thesis
+  thesis-type: "Khóa luận tốt nghiệp"
+  title: "Truy xuất tăng cường dựa trên đồ thị tri thức có nhận biết thời gian cho hỏi đáp pháp luật Việt Nam theo mốc hiệu lực"
+  year: 2026
+  institution:
+    name: "Trường Đại học Công nghệ Thông tin, ĐHQG-HCM"
+  authors:
+    - family-names: "Cao"
+      given-names: "Minh Trí"
+    - family-names: "Nguyễn"
+      given-names: "Minh Trí"

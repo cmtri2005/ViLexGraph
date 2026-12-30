@@ -1,0 +1,26 @@
+\chapter*{TÓM TẮT KHÓA LUẬN}
+\markboth{TÓM TẮT KHÓA LUẬN}{TÓM TẮT KHÓA LUẬN}
+\vspace*{1.5ex}
+
+Hệ thống hỏi đáp pháp luật có thể dẫn đúng điều khoản nhưng trích lời văn đã hết hiệu lực vào ngày xảy ra sự việc, vì một văn bản còn hiệu lực vẫn có thể chứa khoản đã bị sửa hoặc bãi bỏ. Khóa luận đề xuất \SysOurs{}, phương pháp truy xuất tăng cường dựa trên đồ thị tri thức có nhận biết thời gian. Từ 17.333 văn bản trung ương, hệ dựng đồ thị gồm văn bản, điều khoản, phiên bản và lệnh sửa đổi, bãi bỏ để tính trước khoảng hiệu lực của từng phiên bản điều khoản, rồi dùng các khoảng này lọc căn cứ trước khi xếp hạng.
+
+Để đánh giá, nhóm xây dựng ViLexTime gồm 196 câu hỏi, mỗi câu được hỏi ở nhiều ngày (706 mẫu). Câu hỏi và đoạn đáp án do mô hình ngôn ngữ soạn, nhóm duyệt; trạng thái hiệu lực do hai sinh viên luật gán nhãn độc lập. Trên 311 mẫu chính với GPT-4o mini, \SysOurs{} đạt độ chính xác 66,6\%, so với 29,6\% của truy xuất lai, 49,2\% khi thêm bộ lọc theo ngày văn bản và 53,4\% của hệ cao nhất trong nhóm để mô hình tự chọn phiên bản. Hệ trả lời đúng ở cả hai phía của lần sửa đổi trong 80/122 cặp, so với 6/122 của truy xuất lai. Phần lớn mức tăng đến từ việc lọc theo phiên bản điều khoản; duyệt đồ thị lúc trả lời chưa làm tăng độ chính xác.
+
+Đây là kết quả hậu kiểm, đáp án và bộ lọc dùng chung một kho, và hệ mới nhận đúng 5 đến 6 trong 22 trường hợp điều khoản đã bị bãi bỏ. Kết quả cho thấy hệ hỏi đáp pháp luật cần quản lý hiệu lực đến từng điều khoản và hiển thị khoảng hiệu lực cạnh căn cứ để người dùng kiểm tra.
+
+\vspace{0.5em}
+\noindent\textbf{Từ khóa:} hỏi đáp pháp luật, sinh văn bản có hỗ trợ truy xuất, đồ thị tri thức có nhận biết thời gian, phiên bản văn bản, hiệu lực pháp luật, tiếng Việt.
+
+\clearpage
+\chapter*{ABSTRACT}
+\markboth{ABSTRACT}{ABSTRACT}
+\vspace*{1.5ex}
+
+A legal question-answering system can cite the right provision and still quote wording that was no longer in force on the date of the event, because a document that remains in force may contain clauses that have been amended or repealed. This thesis proposes \SysOurs{}, a retrieval-augmented generation method based on a time-aware knowledge graph. From 17,333 documents issued by central authorities, the system builds a graph of documents, provisions, provision versions, and amending or repealing instructions. It uses the graph to precompute the validity interval of every provision version, then filters evidence by these intervals before ranking.
+
+For evaluation, we built ViLexTime, a dataset of 196 questions, each asked at several dates (706 samples). A language model drafted the questions and answer spans, and we reviewed all of them; two law students independently labeled the validity status. On the 311 main samples with GPT-4o mini, \SysOurs{} reaches an accuracy of 66.6\%, compared with 29.6\% for hybrid retrieval, 49.2\% when a document-date filter is added, and 53.4\% for the highest-scoring system that leaves the choice of version to the model. It answers correctly on both sides of an amendment in 80 of 122 pairs, compared with 6 of 122 for hybrid retrieval. Most of the gain comes from filtering by provision version; traversing the graph at answering time has not improved accuracy.
+
+These results are post hoc, the reference answers and the filter share one knowledge base, and the system recognizes only 5 to 6 of the 22 cases in which the provision had been repealed. The findings suggest that legal question-answering systems should track validity down to individual provisions and show the validity interval next to each piece of evidence so that users can check it.
+
+\vspace{0.5em}
+\noindent\textbf{Keywords:} legal question answering, retrieval-augmented generation, temporal knowledge graph, legal versioning, legal validity, Vietnamese.
