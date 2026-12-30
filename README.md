@@ -178,6 +178,7 @@ Tên của các hệ thống nằm trong [`systems.py`](src/vilexgraph/framework
 | [`dataset/`](dataset) | ViLexTime, kho mẫu và hướng dẫn dữ liệu |
 | [`results/predictions/`](results/predictions) | Dự đoán của các hệ thống ở hai lượt chạy |
 | [`thesis/`](thesis) | Khóa luận, slide và mã nguồn LaTeX |
+| [`demo/`](demo) | Bản trình diễn ngoại tuyến, mở [`ViLexGraph.html`](demo/ViLexGraph.html) bằng trình duyệt |
 | [`tests/`](tests) | Kiểm thử, gồm phép đối chiếu với số liệu trong khóa luận |
 
 <details>
