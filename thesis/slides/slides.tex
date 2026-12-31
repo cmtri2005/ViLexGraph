@@ -29,6 +29,8 @@
 \definecolor{ink}{RGB}{30,65,122}
 \definecolor{good}{RGB}{0,102,95}
 \definecolor{bad}{RGB}{158,49,34}
+\definecolor{phienban}{RGB}{106,61,154}
+\definecolor{lenh}{RGB}{176,80,0}
 \tikzset{
   box/.style={draw=black,fill=white,text=black,line width=.45pt,rounded corners=3pt,align=center,inner sep=5pt,font=\small},
   flow/.style={->,>=stealth,semithick,black},
@@ -227,21 +229,26 @@
 
 \begin{frame}{Kiến trúc tổng thể của ViLexGraph}
   \centering
-  \begin{tikzpicture}
-    \node[head,anchor=west] at (0,5.86) {1. Offline Pipeline};
-    \node[flowstage] (src) at (2.1,4.72) {Văn bản gốc và các\\văn bản sửa đổi};
-    \node[flowstage] (graph) at (7,4.72) {\textbf{Đồ thị điều khoản}\\Lịch sử thay đổi};
-    \node[flowstage] (eff) at (11.9,4.72) {\textbf{Bảng hiệu lực}\\của từng phiên bản};
+  \begin{tikzpicture}[
+      ex/.style={flowstage,minimum width=4.35cm,minimum height=1.55cm,inner xsep=1pt,inner ysep=2pt}]
+    % nền: hai giai đoạn
+    \fill[ink!6,rounded corners=5pt] (-.35,3.9) rectangle (14.35,6.2);
+    \fill[black!5,rounded corners=5pt] (-.35,.42) rectangle (14.35,2.72);
+    \node[head,anchor=west] at (-.3,5.92) {1. Offline Pipeline};
+    \node[head,anchor=west] at (-.3,2.44) {2. Online Pipeline};
+    % xanh: văn bản, điều khoản; tím: phiên bản, hiệu lực; cam: lệnh sửa đổi, bãi bỏ
+    \node[ex,draw=ink] (src) at (2,4.84) {Văn bản gốc và\\văn bản sửa đổi\\{\footnotesize \textcolor{ink}{NĐ 23/2020}, \textcolor{lenh}{NĐ 10/2025}}};
+    \node[ex,draw=ink] (graph) at (7,4.84) {\textbf{Đồ thị điều khoản}\\{\footnotesize \textcolor{ink}{Khoản 1 Điều 9}}\\{\footnotesize \textcolor{phienban}{$v_1$} \textcolor{lenh}{-- sửa đổi $\rightarrow$} \textcolor{phienban}{$v_2$}}};
+    \node[ex,draw=phienban] (eff) at (12,4.84) {\textbf{Bảng hiệu lực}\\{\footnotesize \textcolor{phienban}{$v_1$ [10/04/2020, 01/03/2025)}}\\{\footnotesize \textcolor{phienban}{$v_2$ [01/03/2025, $\infty$)}}};
+    \node[ex] (input) at (2,1.36) {Câu hỏi $x$ và\\ngày áp dụng $t$\\{\footnotesize $t=01/03/2025$}};
+    \node[ex] (find) at (7,1.36) {\textbf{Truy xuất căn cứ}\\theo ngày áp dụng\\{\footnotesize \textcolor{phienban}{Giữ $v_2$, loại $v_1$}}};
+    \node[ex] (generate) at (12,1.36) {Sinh câu trả lời và\\kiểm tra trích dẫn\\{\footnotesize 05:00 -- 19:00}};
     \draw[flow] (src)--(graph);
     \draw[flow] (graph)--(eff);
-    \node[head,anchor=west] at (0,2.68) {2. Online Pipeline};
-    \node[flowstage] (input) at (2.1,1.45) {Câu hỏi $x$ và\\ngày áp dụng $t$};
-    \node[flowstage] (find) at (7,1.45) {\textbf{Truy xuất căn cứ}\\theo ngày áp dụng};
-    \node[flowstage] (generate) at (11.9,1.45) {Sinh câu trả lời và\\kiểm tra trích dẫn};
     \draw[flow] (input)--(find);
     \draw[flow] (find)--(generate);
-    \draw[flow] (graph.south)--node[midway,left,font=\footnotesize,align=right]{Tìm quy định\\sửa đổi, bãi bỏ}(find.north);
-    \draw[flow] (eff.south)--++(0,-.72)-|node[pos=.25,above,font=\footnotesize]{Lọc phiên bản}(8.26,2.16);
+    \draw[flow,draw=lenh] (graph.south)--node[pos=.4,left,font=\footnotesize,align=right,text=lenh]{Tìm quy định\\sửa đổi, bãi bỏ}(find.north);
+    \draw[flow,draw=phienban,line width=1.8pt] (eff.south)--++(0,-.95)-|node[pos=.25,above,font=\small\bfseries,text=phienban]{Lọc phiên bản}(8.26,2.135);
   \end{tikzpicture}
   \par\smallskip\raggedright
   Khi nhận câu hỏi, ViLexGraph tra bảng để chọn phiên bản còn hiệu lực. Đồ thị cho biết văn bản nào đã sửa đổi hoặc bãi bỏ điều khoản đó.

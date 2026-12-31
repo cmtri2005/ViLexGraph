@@ -1,0 +1,1054 @@
+% Tài liệu ôn bảo vệ. Biên dịch: latexmk -xelatex on-tap.tex
+\documentclass[11pt,a4paper]{report}
+\usepackage[margin=2.3cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{fontspec}
+\setmainfont{Noto Serif}[Scale=0.94]
+\setsansfont{Noto Sans}[Scale=0.94]
+\setmonofont{DejaVu Sans Mono}[Scale=0.78]
+\usepackage{graphicx,booktabs,tabularx,longtable,array,makecell,enumitem,xcolor,titlesec,fancyhdr,needspace}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\definecolor{ac}{HTML}{1F4E79}
+\definecolor{wr}{HTML}{9A3412}
+\definecolor{nn}{HTML}{F3F6F9}
+\linespread{1.12}\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.5em}
+\renewcommand{\contentsname}{Mục lục}\renewcommand{\chaptername}{Phần}
+\titleformat{\chapter}[display]{\sffamily\bfseries\color{ac}}{\large Phần \thechapter}{4pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{0pt}{14pt}
+\titleformat{\section}{\sffamily\bfseries\large\color{ac}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize}{\thesubsection}{.6em}{}
+\setcounter{tocdepth}{1}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\sffamily\small\thepage}
+\fancyhead[L]{\sffamily\footnotesize ViLexGraph: tài liệu ôn bảo vệ}\fancyhead[R]{\sffamily\footnotesize\nouppercase{\leftmark}}
+\setlength{\headheight}{15pt}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\newtcolorbox{hieu}[1][Hiểu nhanh]{breakable,enhanced,colback=nn,colframe=ac,boxrule=0pt,leftrule=3pt,arc=0pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before upper={\textbf{\sffamily\color{ac}#1.}\ },parbox=false}
+\newtcolorbox{bay}[1][Dễ nhầm]{breakable,enhanced,colback=white,colframe=wr,boxrule=0pt,leftrule=3pt,arc=0pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before upper={\textbf{\sffamily\color{wr}#1.}\ },parbox=false}
+\newtcolorbox{noi}{breakable,enhanced,colback=white,colframe=ac,boxrule=.5pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before upper={\textbf{\sffamily\color{ac}Lời nói gợi ý.}\ },parbox=false}
+\newcounter{q}
+\newcommand{\hoi}[1]{\par\needspace{4\baselineskip}\refstepcounter{q}\medskip{\sffamily\bfseries\color{ac}Câu \theq.\ }{\bfseries #1}\par}
+\newcommand{\them}[1]{\par{\small\textit{Nếu bị hỏi tiếp:} #1\par}}
+\newcommand{\mo}[1]{{\small\sffamily\color{ac}[Mở: #1]}}
+\newcommand{\slide}[2]{\par\needspace{6\baselineskip}\medskip{\sffamily\bfseries\color{ac}Slide #1. #2}\par}
+\newcommand{\Eff}{\mathrm{Eff}}\newcommand{\Cov}{\mathrm{Cov}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\graphicspath{{../diagram/}{../graphics/}}
+\sloppy\emergencystretch=2em
+\begin{document}
+\begin{titlepage}\sffamily\vspace*{4cm}
+{\color{ac}\Huge\bfseries Hiểu ViLexGraph từ A đến Z\par}\vspace{8pt}
+{\Large Tài liệu ôn để trình bày và phản biện khóa luận\par}\vspace{1.4cm}
+\normalfont\sffamily
+Khóa luận: \textit{Truy xuất tăng cường dựa trên đồ thị tri thức có nhận biết thời gian cho hỏi đáp pháp luật Việt Nam theo mốc hiệu lực}\par\vspace{8pt}
+Bám theo \texttt{thesis/thesis.pdf} (125 trang) và \texttt{thesis/slides/slides.pdf} (57 trang).\par
+\vfill
+\begin{tabular}{@{}ll@{}}
+Phần 1 & Toàn bộ khóa luận trong ba trang\\
+Phần 2 & Kiến thức nền, giải thích từ con số 0\\
+Phần 3--6 & Kho và đồ thị, bộ dữ liệu, phương pháp, thực nghiệm\\
+Phần 7 & Hạn chế và cách nói về hạn chế\\
+Phần 8 & Đi từng slide: ý chính, lời nói, câu hỏi dễ gặp\\
+Phần 9 & Ngân hàng câu hỏi phản biện có trả lời\\
+Phần 10 & Bảng tra nhanh trước giờ bảo vệ
+\end{tabular}
+\vspace{1cm}\par{\small Tài liệu nội bộ của nhóm, không nộp cùng khóa luận.}
+\end{titlepage}
+\tableofcontents
+
+\chapter{Toàn bộ khóa luận trong ba trang}
+\section{Câu chuyện bằng lời thường}
+Hỏi: \textit{khung giờ khai thác cát, sỏi lòng sông là mấy giờ?} Câu này không có một đáp án duy nhất. Theo khoản 1 Điều 9 Nghị định 23/2020/NĐ-CP, ngày 28/02/2025 đáp án là 7 giờ sáng đến 5 giờ chiều. Sang ngày 01/03/2025, Nghị định 10/2025/NĐ-CP sửa khoản này và đáp án thành 5 giờ đến 19 giờ. Muốn trả lời đúng phải biết người hỏi đang nói tới \textbf{ngày nào}.
+
+Các hệ hỏi đáp dùng truy xuất (RAG) tìm đoạn văn \textit{giống câu hỏi nhất}. Hai phiên bản của cùng một khoản thường chỉ khác vài chữ, nên điểm giống nhau gần như bằng nhau. Hệ không có cơ sở để chọn bản đúng ngày, và mô hình ngôn ngữ trích nhầm bản cũ hoặc bản chưa có hiệu lực.
+
+Cách sửa dễ nghĩ tới là lọc theo ngày hiệu lực của \textit{văn bản}. Cách này chưa đủ: Nghị định 23/2020 vẫn còn hiệu lực ở cả hai ngày, chỉ riêng khoản 1 Điều 9 đã đổi lời văn. Phải biết hiệu lực của \textbf{từng phiên bản của từng điều khoản}.
+
+Khóa luận làm ba việc:
+\begin{enumerate}
+\item \textbf{Dựng kho và đồ thị.} Đọc các lệnh ``sửa đổi khoản 1 Điều 9'', ``bãi bỏ Điều 8''\ldots{} trong 17.333 văn bản. Từ đó tính khoảng hiệu lực của 1.477.107 phiên bản điều khoản.
+\item \textbf{Truy xuất đúng ngày.} Khi có câu hỏi và ngày $t$, loại mọi phiên bản không có hiệu lực tại $t$ \textit{trước}, rồi mới xếp hạng và đưa cho mô hình trả lời.
+\item \textbf{Xây bộ đánh giá ViLexTime.} 196 câu hỏi, mỗi câu hỏi ở nhiều ngày, thành 706 mẫu, để đo xem hệ có đổi câu trả lời đúng lúc luật đổi hay không.
+\end{enumerate}
+
+\section{Kết quả trong năm con số}
+
+\begin{tabularx}{\linewidth}{@{}P{3.6cm}L@{}}\toprule
+\textbf{Con số} & \textbf{Nghĩa}\\\midrule
+29,6\% $\to$ 66,6\% & Accuracy của Hybrid RAG và của ViLexGraph trên 311 mẫu chính. Chênh +37,0 điểm, KTC 95\% [31,1; 42,9].\\
++28,3 điểm & Phần tăng khi giữ nguyên mọi thứ, \textit{chỉ} đổi bộ lọc từ ngày văn bản sang khoảng hiệu lực của phiên bản. Đây là bằng chứng quan trọng nhất của khóa luận.\\
++1,6 điểm, không có ý nghĩa thống kê & ViLexGraph so với hệ chỉ lọc theo phiên bản. Duyệt đồ thị lúc trả lời chưa chứng minh được là có ích cho Accuracy.\\
+6 $\to$ 80 trên 122 cặp & Số cặp trả lời đúng ở \textit{cả hai} ngày: Hybrid RAG so với ViLexGraph.\\
+5/22 & Số câu về điều khoản đã bị bãi bỏ mà ViLexGraph nhận ra. Đây là điểm yếu nhất.\\\bottomrule
+\end{tabularx}
+
+\section{Luận điểm chính cần giữ suốt buổi bảo vệ}
+\begin{hieu}[Một câu]
+Với hỏi đáp pháp luật theo thời gian, \textbf{hệ phải biết khoảng hiệu lực của từng phiên bản điều khoản và lọc theo nó trước khi xếp hạng}. Đồ thị đóng góp ở khâu \textit{tính ra} các khoảng hiệu lực đó, không phải ở khâu duyệt đồ thị lúc trả lời.
+\end{hieu}
+Mọi câu hỏi khó đều quay về được luận điểm này. Nếu bị hỏi ``vậy đồ thị để làm gì?'', câu trả lời đã có sẵn: không có quan hệ sửa đổi, bãi bỏ và quan hệ cha--con thì không tính được khoảng hiệu lực. Nếu bị hỏi ``sao mở rộng đồ thị không tăng điểm?'', trả lời thẳng là đúng như vậy, và nhóm đã đo riêng để biết điều đó.
+
+\section{Ba câu hỏi nghiên cứu và câu trả lời ngắn}
+
+\begin{tabularx}{\linewidth}{@{}lLL@{}}\toprule
+ & \textbf{Câu hỏi} & \textbf{Trả lời}\\\midrule
+RQ1 & Hệ RAG không xét hiệu lực trích nhầm phiên bản bao nhiêu? & 26,1--30,7\% trong 257 mẫu đo được lỗi này. Cùng mô hình sinh: đưa đúng phiên bản thì đạt 96,1\%, đưa phiên bản lưu cuối cùng thì còn 45,3\%.\\
+RQ2 & Phương pháp có tốt hơn các hệ đối chứng không? & Có, so với mọi hệ \textit{không} lọc theo phiên bản: +37,0 (Hybrid RAG), +17,4 (lọc ngày văn bản), +13,2 (đối chứng mạnh nhất không lọc phiên bản). Chưa chứng minh được là hơn hệ đã lọc theo phiên bản (+1,6; $p=0{,}118$).\\
+RQ3 & Thành phần nào đóng góp? & Mức chi tiết của bộ lọc: +28,3 điểm. Lan truyền: +1,0, tác dụng tập trung ở điều khoản mất hiệu lực qua cấp trên. Mở rộng đồ thị: +0,6 rồi $-$0,6, coi như không. Kiểm chứng: 0.\\\bottomrule
+\end{tabularx}
+
+\section{Bài nói 60 giây}
+\begin{noi}
+Thưa thầy cô, cùng một câu hỏi pháp luật có thể có hai đáp án khác nhau ở hai ngày liền nhau, vì điều khoản đã được sửa. Các hệ RAG thông thường tìm theo độ giống nhau của lời văn nên không phân biệt được hai phiên bản, và trên bộ dữ liệu của nhóm chúng trích nhầm khoảng 26 đến 31\%. Nhóm em đọc các lệnh sửa đổi, bãi bỏ trong hơn 17 nghìn văn bản để dựng đồ thị và tính khoảng hiệu lực cho từng phiên bản điều khoản. Khi có câu hỏi kèm ngày, hệ loại phiên bản không có hiệu lực trước rồi mới xếp hạng. Accuracy tăng từ 29,6 lên 66,6\%. Phép đối chứng trên cùng kho cho thấy riêng việc lọc theo phiên bản thay cho lọc theo văn bản đóng góp 28,3 điểm. Hạn chế lớn nhất là kho chưa đủ lịch sử sửa đổi và hệ còn yếu khi phải báo một điều khoản đã bị bãi bỏ.
+\end{noi}
+
+\chapter{Kiến thức nền, từ con số 0}
+Đọc phần này để trả lời được các câu ``X là gì?'' mà không vấp. Mỗi khái niệm gồm: ý chính, ví dụ nhỏ, và nó nằm ở đâu trong khóa luận.
+
+\section{Văn bản pháp luật và hiệu lực}
+\subsection{Cấu trúc và cách viện dẫn}
+Văn bản chia thành phần, chương, mục, tiểu mục, \textbf{điều}, \textbf{khoản}, \textbf{điểm}. Điều là đơn vị cơ bản. Đây là một cái \textbf{cây}: khoản có cha là điều, điều có cha là chương. Khóa luận gọi mỗi nút là một \textit{đơn vị} $u$ và gọi cha của nó là $\pi(u)$.
+\subsection{Một điều khoản thay đổi như thế nào}
+
+\begin{tabularx}{\linewidth}{@{}P{2.4cm}LP{4.6cm}@{}}\toprule
+\textbf{Thao tác} & \textbf{Ý nghĩa} & \textbf{Kết quả trên chuỗi phiên bản}\\\midrule
+Sửa đổi, thay thế & Lời văn cũ được thay bằng lời văn mới & Đóng bản cũ, mở bản mới\\
+Bổ sung & Thêm điều, khoản, điểm chưa có & Tạo đơn vị mới có bản đầu tiên\\
+Bãi bỏ & Điều khoản không còn hiệu lực, không có lời văn thay & Đóng bản cũ, không mở bản mới\\
+Đính chính & Sửa lỗi kỹ thuật khi ban hành & Có trong mô hình (137 lệnh trích được)\\
+Tạm ngưng & Dừng áp dụng rồi có thể áp dụng lại & Nhận diện được 36 lệnh nhưng \textbf{chưa áp dụng}\\\bottomrule
+\end{tabularx}
+\subsection{Các điều luật cần thuộc}
+Đều thuộc Luật Ban hành văn bản quy phạm pháp luật số 64/2025/QH15, đã sửa bởi Luật số 87/2025/QH15 (khóa luận, Mục 2.1).
+
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}L@{}}\toprule
+\textbf{Điều} & \textbf{Nội dung và vì sao quan trọng với khóa luận}\\\midrule
+Điều 8 & Văn bản chỉ được sửa bằng văn bản của chính cơ quan đã ban hành, hoặc bị cơ quan có thẩm quyền bãi bỏ. Vì vậy thay đổi luôn có văn bản làm căn cứ.\\
+Khoản 1 Điều 53 & Ngày có hiệu lực ghi trong chính văn bản; văn bản trung ương không sớm hơn 45 ngày kể từ khi thông qua hoặc ký, trừ trình tự rút gọn và trường hợp đặc biệt. Vì vậy phải \textit{đọc} ngày, không \textit{đoán} ngày.\\
+Điều 55 & Hiệu lực trở về trước chỉ khi thật cần thiết; không áp dụng cho trách nhiệm pháp lý mới hoặc nặng hơn.\\
+Điều 56 & Tạm ngưng hiệu lực, có thời điểm ngưng và tiếp tục.\\
+Khoản 1 Điều 57 & Văn bản hết hiệu lực \textbf{toàn bộ hoặc một phần}. Đây là gốc pháp lý của lập luận ``lọc theo văn bản là không đủ''.\\
+Khoản 2 Điều 57 & Văn bản gốc hết hiệu lực do bị thay thế hoặc sửa đổi thì văn bản quy định chi tiết cũng hết hiệu lực, trừ khi được công bố tiếp tục. Lời văn này áp dụng từ 01/07/2025; từ 01/04/2025 đến trước đó, quy tắc ngược lại. Hệ \textbf{chưa} tự suy ra trường hợp này.\\
+Điều 58 & Áp dụng văn bản đang có hiệu lực \textit{tại thời điểm hành vi xảy ra}. Đây là lý do bài toán cần ngày $t$.\\\bottomrule
+\end{tabularx}
+\subsection{Văn bản hợp nhất}
+Bản gộp văn bản gốc với các lần sửa để dễ đọc. Nó chỉ là ảnh chụp tại một thời điểm và không thay thế văn bản gốc, nên khóa luận chỉ dùng để \textit{đối chiếu} (khớp 80,0\%), không dùng làm nguồn chính.
+
+\section{Khoảng hiệu lực nửa mở \texorpdfstring{$[s,e)$}{[s,e)}}
+$[s,e)$ nghĩa là \textbf{tính cả ngày $s$, không tính ngày $e$}. Bản cũ của khoản 1 Điều 9 có khoảng [10/04/2020, 01/03/2025): ngày 28/02/2025 còn, ngày 01/03/2025 hết. Bản mới có khoảng [01/03/2025, $\infty$).
+
+\begin{hieu}[Vì sao nửa mở]
+Hai khoảng nối nhau khít tại 01/03/2025: không ngày nào bị bỏ trống, không ngày nào thuộc cả hai bản. Nếu dùng khoảng đóng thì phải viết ngày cuối là 28/02/2025 và luôn phải cộng, trừ một ngày, rất dễ sai. Kiểm tra cũng chỉ còn một dòng: $s \le t < e$.
+\end{hieu}
+Giao hai khoảng nửa mở: lấy $s$ lớn hơn và $e$ nhỏ hơn. $[01/01/2015,\infty)\cap[01/01/2015,01/07/2016)=[01/01/2015,01/07/2016)$. Nếu $s\ge e$ thì giao rỗng.
+
+\textbf{Thời gian hiệu lực và thời gian giao dịch.} Trong cơ sở dữ liệu thời gian, \textit{valid time} là khoảng sự việc đúng ngoài đời; \textit{transaction time} là lúc hệ thống ghi nhận. Khóa luận chỉ mô hình hóa valid time. Ngày cổng vbpl.vn cập nhật là transaction time, không phải ngày hết hiệu lực.
+
+\section{RAG là gì}
+RAG (Retrieval-Augmented Generation) gồm hai bước: \textbf{truy xuất} $k$ đoạn văn liên quan nhất, rồi \textbf{đưa các đoạn đó cho mô hình ngôn ngữ} để trả lời dựa vào đó. Lợi ích: câu trả lời có căn cứ, cập nhật kho không cần huấn luyện lại mô hình. Điểm yếu mà khóa luận nhắm tới: ``liên quan'' không có nghĩa là ``đang có hiệu lực''.
+
+Bằng chứng cần có truy xuất: GPT-4o mini tự trả lời chỉ đúng 0,6\% (2/311), vì đề bài yêu cầu trích đúng lời văn.
+
+\section{BM25: tìm theo từ khóa}
+Điểm cao khi đoạn văn chứa nhiều từ của câu hỏi, đặc biệt là \textit{từ hiếm}, và đoạn không quá dài.
+\[\mathrm{BM25}(x,u)=\sum_i \mathrm{IDF}(w_i)\cdot\frac{f(w_i,u)\,(k_1+1)}{f(w_i,u)+k_1\left(1-b+b\,\frac{|u|}{\overline{|u|}}\right)}\]
+\begin{itemize}
+\item $\mathrm{IDF}(w)$: từ càng hiếm càng nặng điểm. ``Cát'' có giá trị phân biệt hơn ``quy định''.
+\item $f(w,u)$: số lần từ $w$ xuất hiện trong đoạn. Tác dụng \textbf{bão hòa}: với $k_1=1{,}2$ và đoạn dài trung bình, 1 lần được 1,00; 2 lần được 1,375; 10 lần chỉ được 1,96; trần là 2,2.
+\item $b=0{,}75$: phạt đoạn dài. Đoạn dài gấp đôi trung bình, từ xuất hiện 1 lần chỉ được 0,71 thay vì 1,00.
+\end{itemize}
+Trong khóa luận: dùng FTS5 của SQLite với tham số mặc định $k_1=1{,}2$, $b=0{,}75$; các từ nối bằng OR; chỉ mục gồm cả tên văn bản, chương, điều chứa đoạn đó.
+
+\section{Truy xuất dày (dense): tìm theo nghĩa}
+Một mô hình biến mỗi đoạn văn thành một vectơ; hai đoạn gần nghĩa có vectơ gần hướng. Điểm là tích vô hướng của hai vectơ đã chuẩn hóa (bằng cosin góc giữa chúng). Bù cho BM25 khi câu hỏi dùng từ khác với luật. Trong khóa luận: mô hình \texttt{dangvantuan/vietnamese-embedding}, tách từ bằng PyVi trước vì mô hình đọc văn bản đã tách từ. Khi truy vấn, hệ so với toàn bộ vectơ, không dùng chỉ mục xấp xỉ.
+
+\begin{hieu}[Vì sao hai cách đều bó tay với phiên bản]
+Cả BM25 lẫn vectơ chỉ nhìn \textit{lời văn}. Hai đơn vị có lời văn giống hệt sẽ nhận điểm bằng nhau với mọi câu hỏi. Khóa luận tìm được 8.210 nhóm điều khoản trùng lời văn nhưng trạng thái hiệu lực trái ngược tại cùng một ngày; chọn ngẫu nhiên trong nhóm sẽ sai 47,5\%.
+\end{hieu}
+
+\section{RRF: gộp hai bảng xếp hạng}
+BM25 cho điểm kiểu 12,7; cosin cho điểm kiểu 0,63; cộng trực tiếp là vô nghĩa. RRF chỉ dùng \textit{thứ hạng}:
+\[ s(u)=\sum_j \frac{1}{60+\mathrm{rank}_j(u)}\]
+Ví dụ: đoạn A hạng 1 ở BM25 và hạng 5 ở dense được $\frac1{61}+\frac1{65}=0{,}0318$. Đoạn B hạng 2 ở cả hai được $\frac2{62}=0{,}0323$. B thắng vì \textbf{cả hai} cách tìm đều đồng ý. Hằng số 60 làm phẳng khác biệt giữa các hạng đầu; đây là giá trị của bài báo gốc, không phải tham số nhóm tự chỉnh. ``Hybrid RAG'' trong khóa luận = BM25 + dense + RRF.
+
+\section{Các kỹ thuật dùng trong hệ đối chứng}
+
+\begin{tabularx}{\linewidth}{@{}P{3cm}LL@{}}\toprule
+\textbf{Kỹ thuật} & \textbf{Ý tưởng} & \textbf{Trong khóa luận}\\\midrule
+RAG-Fusion & Viết lại câu hỏi nhiều cách, tìm bằng từng cách, gộp bằng RRF & 3 cách viết lại\\
+HyDE & Cho mô hình viết một đoạn trả lời \textit{giả định} rồi tìm bằng đoạn đó & 1 đoạn giả định. Tổng 5 truy vấn $\times$ 2 cách tìm = 10 danh sách\\
+PageRank cá nhân hóa (PPR) & ``Đi dạo'' trên đồ thị, thỉnh thoảng quay về nút xuất phát; nút được ghé nhiều thì điểm cao & Xuất phát từ 20 kết quả của Hybrid, $\alpha=0{,}5$, 30 vòng, đồ thị con 2 bước\\
+Reranker (cross-encoder) & Mô hình đọc \textit{cùng lúc} câu hỏi và đoạn văn để chấm lại; chính xác hơn nhưng chậm & Chấm lại 100 ứng viên, giữ 20; khoảng 235 giây mỗi câu trên máy 4 lõi CPU\\
+GraphRAG, LightRAG & Dùng mô hình ngôn ngữ trích thực thể và quan hệ thành đồ thị rồi tìm trên đó & LightRAG chỉ chạy ở lượt thử G4: 0,346\\\bottomrule
+\end{tabularx}
+
+\section{Đồ thị tri thức có nhận biết thời gian}
+Đồ thị tri thức gồm \textbf{nút} (đối tượng) và \textbf{cạnh có kiểu} (quan hệ). ``Có nhận biết thời gian'' nghĩa là nút phiên bản mang khoảng hiệu lực và nút sự kiện mang ngày có hiệu lực. Khác GraphRAG thông thường: nút và cạnh lấy từ cấu trúc văn bản, quan hệ do cổng công bố và lệnh sửa đổi, \textbf{không do mô hình ngôn ngữ trích ra}, nên mỗi cạnh truy được về nguồn.
+
+\section{Thống kê: đọc hiểu bảng kết quả}
+\subsection{Điểm phần trăm và phần trăm}
+Từ 29,6\% lên 66,6\% là tăng 37,0 \textbf{điểm phần trăm}. Nói ``tăng 37\%'' là sai (tăng tương đối là khoảng 125\%).
+\subsection{Bootstrap theo điều khoản (lineage)}
+Muốn biết con số +37,0 dao động bao nhiêu nếu chọn bộ câu hỏi khác. Cách làm: có 155 điều khoản, bốc ngẫu nhiên \textit{có hoàn lại} 155 lần, giữ nguyên mọi mẫu của điều khoản được bốc, tính lại chênh lệch. Lặp 10.000 lần rồi lấy phân vị 2,5\% và 97,5\% làm khoảng tin cậy (KTC) 95\%.
+\begin{hieu}[Vì sao bốc theo điều khoản, không bốc theo mẫu]
+Hai mẫu của cùng một điều khoản dùng chung câu hỏi nên dễ cùng đúng hoặc cùng sai. Coi 311 mẫu là độc lập sẽ làm khoảng tin cậy hẹp một cách giả tạo. Đơn vị độc lập là 155 điều khoản.
+\end{hieu}
+\subsection{Đọc khoảng tin cậy và giá trị $p$}
+KTC của chênh lệch \textbf{không chứa 0}: có bằng chứng hai hệ khác nhau. \textbf{Chứa 0}: \textit{chưa đủ bằng chứng}, không phải ``đã chứng minh bằng nhau''. S5 có KTC [$-$0,3; 3,5] nên nói ``chưa có ý nghĩa thống kê''.
+\subsection{So sánh ghép cặp}
+Hai hệ trả lời \textit{cùng} bộ câu hỏi, nên nhóm lấy hiệu trên từng mẫu rồi mới tính trung bình. Câu dễ và câu khó ảnh hưởng cả hai hệ như nhau nên triệt tiêu, phép so nhạy hơn.
+\subsection{Hiệu chỉnh Holm}
+Làm nhiều kiểm định thì dễ có một cái ``ăn may''. Holm sắp các $p$ từ nhỏ đến lớn, nhân giá trị nhỏ nhất với $m$, giá trị kế tiếp với $m-1$, và cứ thế; nhờ vậy kiểm soát xác suất mắc ít nhất một kết luận sai trong cả họ và ít khắt khe hơn Bonferroni. Khóa luận có hai họ: C (3 phép: C1--C3) và S (6 phép: S1--S6).
+\subsection{Cohen $\kappa$ và Gwet AC1}
+Đo hai người gán nhãn thống nhất tới đâu \textit{sau khi trừ phần trùng do ngẫu nhiên}: $\kappa=\frac{P_o-P_e}{1-P_e}$, trong đó $P_o$ là tỷ lệ đồng ý quan sát được, $P_e$ là tỷ lệ đồng ý kỳ vọng nếu gán ngẫu nhiên theo thói quen của mỗi người. Khi một nhãn chiếm áp đảo (ở đây là ``còn hiệu lực''), $P_e$ rất cao và $\kappa$ tụt mạnh dù đồng ý nhiều. AC1 tính $P_e$ theo cách khác nên ít bị hiện tượng này.
+\begin{itemize}
+\item Hai người đều kết luận được: đồng ý 591/593, $\kappa=0{,}970$, AC1 $=0{,}996$.
+\item Tính cả nhãn ``không rõ'': đồng ý 591/706 = 83,7\%, $\kappa=0{,}356$, AC1 $=0{,}815$. Người thứ nhất ghi ``không rõ'' 113 lần, người thứ hai không lần nào, nên cả 113 mẫu đều bị tính là bất đồng.
+\end{itemize}
+\subsection{Khoảng Wilson}
+Khoảng tin cậy cho một tỷ lệ khi mẫu nhỏ hoặc tỷ lệ gần 0 hay 1. Dùng cho 58/60 = 96,7\%, KTC [88,6; 99,1].
+
+\chapter{Kho văn bản và đồ thị (Chương 3)}
+\section{Bản đồ của chương}
+Chương 3 đi từ ``một đống văn bản'' đến ``một bảng khoảng hiệu lực tra được bằng SQL''.
+\begin{center}\includegraphics[width=.86\linewidth]{Hinh3_3.pdf}\end{center}
+
+\begin{tabularx}{\linewidth}{@{}lP{4.1cm}L@{}}\toprule
+\textbf{Tầng} & \textbf{Việc} & \textbf{Đầu ra}\\\midrule
+L0 & Tách cây chương, điều, khoản, điểm & 1.527.211 đơn vị\\
+L1 & Nối quan hệ giữa các \textit{văn bản} & 99.325 cạnh\\
+L2 & Đọc lệnh sửa đổi, bãi bỏ ở cấp \textit{điều khoản} & 56.624 lệnh\\
+L2$'$ & Áp lệnh theo thứ tự thời gian, dựng chuỗi phiên bản & 21.892 lệnh đã áp; 1.477.107 phiên bản\\
+L3 & Lan truyền hiệu lực từ trên xuống & Bảng $\Eff$\\\midrule
+L4, L5 & Truy xuất; sinh và kiểm chứng (Chương 5) & Câu trả lời\\\bottomrule
+\end{tabularx}
+
+\section{Nguồn dữ liệu: từ 57.074 xuống 17.333}
+Nguồn là vbpl.vn, Cơ sở dữ liệu quốc gia về văn bản pháp luật. Kho chụp ngày 17/09/2026.
+\begin{center}\begin{tabular}{@{}lr@{}}\toprule
+Mục văn bản trung ương trên sơ đồ trang & 57.074\\
+Đã tải (chọn theo từ khóa của bốn lĩnh vực, rồi lần theo quan hệ) & 23.139\\
+Văn bản quy phạm pháp luật trung ương trong số đã tải & 20.482\\
+Trừ: thiếu toàn văn & $-$2.370\\
+Trừ: không neo được thời gian & $-$1.021\\
+Đủ điều kiện làm đích & 17.091\\
+Cộng: văn bản quy phạm khác, chỉ dùng để truy xuất & +242\\\midrule
+\textbf{Kho truy xuất} & \textbf{17.333}\\\bottomrule\end{tabular}\end{center}
+``Không neo được thời gian'' chủ yếu là văn bản bị bãi bỏ toàn bộ nhưng thiếu ngày hết hiệu lực (674) hoặc thiếu ngày có hiệu lực (226). Không có ngày thì không tính được khoảng, nên loại.
+
+\section{Mô hình dữ liệu}
+\subsection{Tách ``danh tính'' khỏi ``lời văn''}
+Khoản 1 Điều 9 là \textbf{một đơn vị} $u$, tồn tại xuyên suốt. Lời văn của nó ở từng giai đoạn là \textbf{các phiên bản} $v_1, v_2,\ldots$ Chuỗi phiên bản là $V_u$. Mỗi phiên bản có khoảng hiệu lực cục bộ $W_v=[s_v,e_v)$. Ví von: một người (đơn vị) có nhiều ảnh thẻ (phiên bản), mỗi ảnh dùng trong một giai đoạn.
+
+Bất biến: các khoảng trong cùng chuỗi \textbf{không chồng lấn}, nên mỗi ngày có nhiều nhất một phiên bản. $\mathrm{snapshot}(u,t)$ là phiên bản có $t\in W_v$.
+
+\textit{Lineage} trong khóa luận là chuỗi phiên bản của một điều khoản. Khi nói, dùng ``điều khoản'' cho dễ hiểu.
+\subsection{Sự kiện pháp lý}
+$\epsilon=(a,\mathit{op},P,\tau,\mathit{txt})$: văn bản tác động $a$, thao tác $\mathit{op}$, các đơn vị đích $P$, ngày có hiệu lực $\tau$, lời văn mới $\mathit{txt}$. Ví dụ: ($a$ = NĐ 10/2025; sửa đổi; khoản 1 Điều 9 NĐ 23/2020; 01/03/2025; ``từ 5 giờ đến 19 giờ\ldots'').
+\subsection{Đồ thị}
+\begin{center}\includegraphics[width=.8\linewidth]{Hinh3_1.pdf}\end{center}
+
+\begin{tabularx}{\linewidth}{@{}lrLr@{}}\toprule
+\textbf{Nút} & \textbf{Số lượng} & \textbf{Cạnh} & \textbf{Số lượng}\\\midrule
+Văn bản $\mathcal D$ & 17.333 & $E_{part}$: văn bản--đơn vị, cha--con & 1.527.211\\
+Đơn vị $\mathcal U$ & 1.527.211 & $E_{ver}$: đơn vị--phiên bản & 1.477.107\\
+Phiên bản $\mathcal V$ & 1.477.107 & $E_{evt}$: lệnh--phiên bản nó tạo hoặc đóng & 51.100\\
+Sự kiện đã áp $\mathcal A$ & 21.892 & $E_{rel}$: văn bản--văn bản & 99.325\\\bottomrule
+\end{tabularx}
+\begin{bay}
+``1,47 triệu phiên bản'' \textbf{không} có nghĩa là 1,47 triệu lần sửa. Phần lớn điều khoản chỉ có một phiên bản. Chỉ 21.734 phiên bản là bản thứ hai trở đi, thuộc 21.014 điều khoản. Nên chủ động nói ra số này.
+\end{bay}
+
+\section{Vì sao phải cần đồ thị có phiên bản}
+\subsection{Mệnh đề 1 bằng lời thường}
+Gọi $\rho(u)$ là những gì hệ \textit{nhìn thấy} về đơn vị $u$. Nếu hai đơn vị trông \textbf{giống hệt nhau} trong mắt hệ nhưng một cái còn hiệu lực, một cái đã hết, thì \textbf{không bộ lọc nào} đúng cho cả hai: giữ cả hai thì nhận nhầm, bỏ cả hai thì mất căn cứ. Lỗi nằm ở thông tin đầu vào, mô hình mạnh hơn cũng không cứu được.
+
+Chứng minh: giả sử có hàm $g$ với $\mathrm{valid}(u,t)=g(\rho(u),t)$. Vì $\rho(u)=\rho(u')$ nên $\mathrm{valid}(u,t)=\mathrm{valid}(u',t)$, trái giả thiết.
+\subsection{Bốn loại thông tin cần có và quy mô của vấn đề}
+Đo trên bản chụp ngày 12/09/2026 (22.550 văn bản, 1.264.594 đơn vị):
+
+\begin{tabularx}{\linewidth}{@{}P{3.7cm}LL@{}}\toprule
+\textbf{Thông tin} & \textbf{Thiếu nó thì sao} & \textbf{Quy mô}\\\midrule
+I1. Khoảng hiệu lực của văn bản & Không phân biệt được hai điều trùng lời văn ở hai văn bản & 8.210 nhóm; chọn bừa sai 47,5\%\\
+I2. Chuỗi phiên bản & Không biết điều khoản nào đã đổi trong văn bản còn hiệu lực & 351.813 đơn vị (27,8\%) nằm trong 2.051 văn bản hết hiệu lực một phần\\
+I3. Chuỗi cấp trên & Giữ nhầm khoản mà cả điều đã bị bãi bỏ & 14.157 đơn vị, gấp 2,4 lần số bị bãi bỏ trực tiếp\\
+I4. Lệnh từ văn bản khác & Không biết thay đổi đến từ đâu, từ ngày nào & Bao đóng bắc cầu trung vị 4, lớn nhất 2.963 văn bản\\\bottomrule
+\end{tabularx}
+
+Với 2.051 văn bản đó, bộ lọc cấp văn bản chỉ có hai lựa chọn đều tệ: giữ lại ít nhất 12.331 đơn vị đã hết hiệu lực, hoặc bỏ nhầm 339.482 đơn vị chưa có căn cứ nào cho thấy đã hết. Các số này là \textbf{cận dưới} vì chỉ định vị được 73,8\% ghi nhận bãi bỏ.
+\begin{bay}
+Bản chụp 12/09 có \textit{nhiều văn bản hơn} (22.550) nhưng \textit{ít đơn vị hơn} (1.264.594) so với kho cuối. Lý do: chưa qua bước lọc văn bản, và chưa cộng 424.409 khoản, điểm mà L0 tách thêm sau đó.
+\end{bay}
+
+\section{L0 và L1: cấu trúc và quan hệ}
+Cây điều khoản lấy từ cổng. Ở 4.545 văn bản, cây của cổng dừng ở cấp điều hoặc khoản dù lời văn vẫn đánh số tiếp; hệ tách thêm 424.409 khoản, điểm theo ``1.'', ``a)'' và \textbf{chỉ nhận khi dãy số liên tục}. L1 chuẩn hóa quan hệ giữa văn bản. Quan hệ này chỉ cho biết ``văn bản A sửa văn bản B'', chưa biết sửa \textit{khoản nào, từ ngày nào}. Đó là việc của L2.
+
+\section{L2: đọc lệnh sửa đổi, bãi bỏ}
+Dùng \textbf{quy tắc và biểu thức chính quy, không dùng LLM}. Trình tự:
+\begin{enumerate}
+\item Che phần trong ngoặc trích dẫn, vì đó là lời văn mới chứ không phải mệnh lệnh.
+\item Tìm động từ chỉ thao tác ở đầu câu (``Bãi bỏ Điều 8'') hoặc thể bị động (``Khoản 1 Điều 13 được sửa đổi'').
+\item Tìm văn bản đích: ngay trong câu (khoảng 28\%), ở câu dẫn (61\%), ở tên văn bản tác động (6\%).
+\item Tìm đơn vị đích trên cây. Mơ hồ thì \textbf{không đoán}, đưa vào hàng đợi kèm lý do.
+\item Xác định ngày $\tau$: dùng ngày riêng nếu lệnh thi hành hoãn, còn lại lấy ngày của văn bản tác động.
+\end{enumerate}
+\begin{hieu}[Vì sao ưu tiên chính xác hơn độ phủ]
+Một ngày bãi bỏ sai tạo ra câu trả lời sai mà \textbf{không có dấu hiệu nào}. Bỏ sót thì ít nhất còn được ghi vào hàng đợi, kèm mã lý do.
+\end{hieu}
+Kết quả 56.624 lệnh: sửa đổi 35.432; bãi bỏ 13.138; bổ sung 5.653; thay thế 2.228; đính chính 137; tạm ngưng 36. Theo trạng thái: đã xác nhận 3.260; tự động chấp nhận 19.564; \textbf{cần xem lại 33.800}. Lý do cần xem lại nhiều nhất: không tìm thấy vị trí (11.165), thiếu lời văn mới (6.279), tác động cả văn bản (5.777), cấu trúc không khớp (5.161).
+
+\section{L2$'$: áp lệnh, dựng chuỗi phiên bản}
+Sắp lệnh theo ngày rồi áp lần lượt. Mỗi lệnh thử trên \textit{bản sao}; chỉ ghi khi mọi bất biến còn đúng (tính nguyên tử): không chồng lấn; nhiều nhất một phiên bản mở; phiên bản phải sống ít nhất một ngày; thứ tự và định danh không trùng.
+
+Phép đếm cần thuộc:
+\[\underbrace{3.260+19.564}_{22.824\text{ được chấp nhận}}-\underbrace{982}_{\text{bị từ chối khi áp}}+\underbrace{50}_{\text{cứu được từ hàng đợi}}=21.892\]
+\[56.624-21.892=34.732\quad(61{,}3\%\text{ chưa áp dụng})\]
+982 lệnh bị từ chối: 647 có ngày trùng hoặc sớm hơn ngày bắt đầu của phiên bản đang mở; 130 đích chưa có phiên bản; 129 đích không còn phiên bản mở; 76 văn bản đích thiếu ngày bắt đầu.
+
+\section{L3: lan truyền hiệu lực, phần hay nhất của Chương 3}
+\subsection{Vấn đề}
+Thông tư 14/2016/TT-NHNN bãi bỏ \textit{Điều 8} của Thông tư 30/2014/TT-NHNN từ 01/07/2016 mà không nhắc khoản 4. Xét riêng khoản 4, nó vẫn ``mở'' mãi mãi. Nhưng điều đã mất thì khoản bên trong cũng mất.
+\begin{center}\includegraphics[width=.84\linewidth]{Hinh3_4.pdf}\end{center}
+\subsection{Hai công thức}
+\begin{align*}
+\Eff(v)&=\{W_v\}\sqcap\Cov(\pi(u))\\
+\Cov(u)&=\begin{cases}\Cov(\pi(u)) & u\text{ không có lời văn riêng}\\ \text{Gộp}\big(\bigcup_{v\in V_u}\Eff(v)\big) & \text{ngược lại}\end{cases}
+\end{align*}
+Dòng đầu: khoảng thực bằng khoảng của mình giao với khoảng mà cha còn phủ. Ở gốc, độ phủ là khoảng hiệu lực của văn bản. Đọc bằng lời: ``tôi còn hiệu lực khi chính tôi còn và mọi cấp trên của tôi còn''.
+\subsection{Ba tình huống để hiểu trọn}
+
+\begin{tabularx}{\linewidth}{@{}P{4cm}LL@{}}\toprule
+\textbf{Tình huống} & \textbf{Tính} & \textbf{Kết quả}\\\midrule
+Điều 8 bị bãi bỏ 01/07/2016 & Khoản 4: $[01/01/2015,\infty)\cap[01/01/2015,01/07/2016)$ & Khoản 4 hết từ 01/07/2016\\\addlinespace
+Điều chỉ được \textit{sửa lời dẫn}, không bãi bỏ (ví dụ giả định, sửa ngày 01/01/2022) & Hai bản của điều nối khít nhau, Gộp lại thành một khoảng liền & Các khoản con \textbf{không} bị ảnh hưởng\\\addlinespace
+Chương không có lời văn riêng & Chương ``trong suốt'', chuyển tiếp độ phủ của văn bản & Con vẫn tính bình thường\\\bottomrule
+\end{tabularx}
+
+Quy ước \textbf{trong suốt} có ý nghĩa quan trọng: thiếu dữ liệu không có nghĩa là đã bị bãi bỏ.
+
+Kết quả $\Eff(v)$ có thể là \textit{nhiều khoảng rời nhau} (ví dụ cấp trên bị tạm ngưng rồi khôi phục), nên phải lưu cả tập khoảng, không thu gọn thành một.
+\subsection{Mệnh đề 2: vì sao thay được đồ thị bằng bảng}
+\[\mathrm{snapshot}(u,t)=v\ \wedge\ \mathrm{valid}(u,t)\iff t\in\textstyle\bigcup\Eff(v)\]
+Bằng lời: ``$v$ là bản đúng và còn hiệu lực tại $t$'' tương đương ``$t$ nằm trong bảng khoảng đã tính sẵn''. Vì vậy lúc trả lời không cần đi trên đồ thị, chỉ cần một điều kiện SQL.
+
+Ý chứng minh (quy nạp từ gốc xuống): ở gốc, độ phủ chính là khoảng của văn bản nên đúng. Giả sử đúng với cha. Nếu $u$ không có lời văn, nó kế thừa cha nên đúng. Nếu có lời văn, $t\in\Eff(v)$ khi và chỉ khi $t\in W_v$ (đúng phiên bản, vì các khoảng không chồng lấn) và $t$ nằm trong độ phủ của cha (cha còn hiệu lực, theo giả thiết quy nạp). Đó chính là định nghĩa.
+
+\textbf{Độ phức tạp:} mỗi đơn vị tính một lần nhờ ghi nhớ, nên tuyến tính theo số đơn vị và phiên bản.
+
+\section{Bốn mức lọc lồng nhau}
+\begin{center}\begin{tabular}{@{}lll@{}}\toprule
+\textbf{Mức} & \textbf{Giữ khi} & \textbf{Hệ dùng}\\\midrule
+none & luôn giữ & Hybrid RAG, Versioned RAG\\
+doc & $t$ trong khoảng của văn bản & Hybrid RAG + lọc văn bản\\
+ver & doc và $t\in W_v$ & Versioned RAG + lọc phiên bản\\
+prop & doc và $t\in\bigcup\Eff(v)$ & \textbf{ViLexGraph}\\\bottomrule\end{tabular}\end{center}
+prop $\subseteq$ ver $\subseteq$ doc $\subseteq$ none. Mỗi mức chỉ thêm \textbf{đúng một loại thông tin}, nên chênh lệch giữa hai mức quy được cho thông tin đó. Chương trình kiểm tra tính lồng nhau này trên các dòng thật của kho.
+
+\textbf{Lệnh sửa đổi, bãi bỏ} dùng điều kiện khác: giữ khi $\tau\le t$, và \textit{vẫn giữ} dù văn bản chứa lệnh sau này hết hiệu lực. Lý do: điều khoản đã bị bãi bỏ không tự sống lại khi văn bản bãi bỏ hết hiệu lực.
+
+\section{Hai tầng kho A và B}
+
+\begin{tabularx}{\linewidth}{@{}P{2.4cm}LL@{}}\toprule
+ & \textbf{Tầng A: văn bản gốc} & \textbf{Tầng B: phiên bản}\\\midrule
+Nội dung & 1.455.372 đơn vị lời văn lúc ban hành + 53.990 lệnh sửa đổi, bãi bỏ & 1.477.107 phiên bản có lời văn đã hợp nhất và khoảng hiệu lực\\
+Hệ dùng & Hybrid, BM25, Dense, PPR, cây điều khoản, lọc ngày văn bản & Versioned RAG, lọc phiên bản, ViLexGraph\\\bottomrule
+\end{tabularx}
+
+Chi tiết này trả lời được câu ``so sánh có công bằng không'': hệ dùng tầng A vẫn có thể tìm ra lời văn mới, vì lời văn mới nằm trong \textit{lệnh sửa đổi}. Trong ví dụ cát sỏi, Hybrid RAG trả lời ``5 giờ đến 19 giờ'' chính là lấy từ lệnh của NĐ 10/2025.
+
+\section{Chất lượng kho: năm phép kiểm, năm câu hỏi khác nhau}
+
+\begin{tabularx}{\linewidth}{@{}LP{4.6cm}L@{}}\toprule
+\textbf{Phép kiểm} & \textbf{Kết quả} & \textbf{Trả lời câu hỏi gì}\\\midrule
+60 lệnh đã áp, kiểm tay & 58 đúng: 96,7\% [88,6; 99,1] & Lệnh đã áp có đúng không? (độ chính xác)\\
+So với danh sách hết hiệu lực của cổng & 5.007/8.046 = 62,2\% & Có tìm đủ không? (độ phủ)\\
+So với văn bản hợp nhất & 5.762/7.201 = 80,0\%, trên 51 văn bản & Lời văn sau khi sửa có khớp không?\\
+Phiếu 300 dòng, phần đã xác nhận trực tiếp & 27/31 lệnh đúng; 29/29 truy vấn đúng & Kiểm chi tiết có phân tầng\\
+24 nghị định chọn ngẫu nhiên từ nguồn & 23 xác định được: trạng thái đúng 22/23, đủ lịch sử 19/23 & Nếu \textit{không} chọn qua kho thì sao?\\\bottomrule
+\end{tabularx}
+\begin{bay}
+Không nhân 96,7\% với 62,2\% để ra ``xác suất điều khoản đúng'': hai tỷ lệ có mẫu số khác nhau. Cũng không nói ``61,3\% kho bị sai'': 61,3\% là tỷ lệ \textit{lệnh trích được mà chưa áp}, không phải tỷ lệ điều khoản sai.
+\end{bay}
+
+\chapter{Bộ dữ liệu ViLexTime (Chương 4)}
+\section{Ý tưởng}
+Giữ nguyên câu hỏi, \textbf{chỉ đổi ngày}. Nếu hệ thật sự hiểu thời gian, câu trả lời phải đổi đúng lúc. Trong đánh giá mô hình, cách này gọi là \textit{tập tương phản} (contrast set): hai mẫu chỉ khác một chi tiết đủ làm đổi đáp án.
+\begin{center}\includegraphics[width=.72\linewidth]{Hinh4_3.pdf}\end{center}
+
+\section{Con đường từ ứng viên đến 706 mẫu}
+\begin{center}\includegraphics[width=.86\linewidth]{Hinh4_1.pdf}\end{center}
+\begin{enumerate}
+\item \textbf{Chọn điều khoản} từ kho theo bốn nhóm: 374 ứng viên.
+\item \textbf{Chọn ngày hỏi} theo hai kiểu (xem dưới).
+\item \textbf{LLM viết câu hỏi} từ lời văn; câu hỏi không được chứa ngày, số hiệu, số điều; phải chạm vào phần đã thay đổi. Đáp án là đoạn trích nguyên văn.
+\item \textbf{Sàng lọc:} hai tác nhân AI của hai nhà cung cấp đánh giá độc lập, rồi một thành viên kiểm tay \textbf{cả 374}. Giữ 199, loại 175 (nhiều nhất: câu hỏi mơ hồ hoặc nhiều đáp án, 57).
+\item \textbf{Gán nhãn:} hai sinh viên luật gán độc lập 722 mẫu, không thấy kết quả của AI.
+\item \textbf{Phân xử} 147 mẫu: luật sư 106, nhóm 41.
+\item $722-14-2=\mathbf{706}$ mẫu; $199-2-1=\mathbf{196}$ điều khoản.
+\end{enumerate}
+
+\section{Hai kiểu ngày hỏi}
+\begin{itemize}
+\item \textbf{Sát ngày thay đổi} (\texttt{boundary}): ngày ngay trước và đúng ngày chuyển, $e-1$ và $e$. Kiểm tra độ chính xác đến từng ngày.
+\item \textbf{Giữa khoảng} (\texttt{mid\_interval}): cách hai đầu ít nhất 30 ngày (một ngoại lệ 28 ngày). Kiểm tra chọn đúng phiên bản trong điều kiện bình thường. Đây là tập \textbf{đánh giá chính}.
+\end{itemize}
+
+\section{Bảng số cần thuộc}
+\begin{center}\begin{tabular}{@{}llrr@{}}\toprule
+\textbf{Nhóm} & \textbf{Kiểm tra điều gì} & \textbf{Điều khoản} & \textbf{Mẫu}\\\midrule
+\texttt{control} & Không đổi thì hệ có giữ nguyên câu trả lời? & 41 & 82\\
+\texttt{two\_versions} & Đổi một lần & 127 & 500\\
+\texttt{multi\_versions} & Đổi từ hai lần trở lên & 6 & 36\\
+\texttt{repealed} & Bị bãi bỏ, trực tiếp hoặc qua cấp trên & 22 & 88\\\midrule
+Tổng & & \textbf{196} & \textbf{706}\\\bottomrule\end{tabular}\end{center}
+\begin{center}\includegraphics[width=.72\linewidth]{Hinh4_2.pdf}\end{center}
+\begin{itemize}
+\item Tách 706 theo cách dùng: 311 (tập chính) + 313 (sát ngày thay đổi) + 82 (đối chứng).
+\item Tách 311 của tập chính: 289 (còn hiệu lực) + 22 (sau bãi bỏ), thuộc 155 điều khoản.
+\end{itemize}
+
+\textbf{122 cặp từ đâu ra?} Trong 127 điều khoản hai phiên bản, 122 còn đủ hai ngày ở tập chính, 5 chỉ còn một ngày: $122\times2+5=249$ mẫu. Cộng 18 mẫu nhiều phiên bản và 44 mẫu nhóm bãi bỏ (22 trước, 22 sau) được 311.
+
+\textbf{257 mẫu tính WV} là những mẫu mà phiên bản khác của cùng điều khoản có đoạn chữ riêng để đối chiếu.
+
+\section{AI được dùng ở đâu}
+
+\begin{tabularx}{\linewidth}{@{}LL@{}}\toprule
+\textbf{AI làm} & \textbf{Người quyết định}\\\midrule
+Viết câu hỏi, chọn đoạn đáp án (5 mô hình của 3 nhà cung cấp) & Nhóm giữ hay loại từng ứng viên\\
+Sàng lọc sơ bộ (đồng thuận ngay ở 181/196 điều khoản được giữ) & Hai sinh viên luật xác định trạng thái hiệu lực; luật sư và nhóm phân xử\\\bottomrule
+\end{tabularx}
+
+Đề cương ghi AI ``chỉ hỗ trợ diễn đạt câu hỏi''. Thực tế AI làm nhiều hơn. Khóa luận khai rõ điều này ở Bảng D.1; khi bị hỏi cũng nói thẳng như vậy.
+
+\textbf{Mô hình sinh có được lợi vì cùng hãng với mô hình viết câu hỏi không?} Không thấy dấu hiệu. Câu hỏi do OpenAI viết là nhóm \textit{khó nhất}: ViLexGraph đạt 0,525, so với 0,757 và 0,861 ở hai nhà cung cấp kia; ViLexGraph hơn Hybrid RAG ở cả ba nhóm.
+
+\chapter{Phương pháp (Chương 5)}
+\section{Một câu hỏi đi qua hệ thống như thế nào}
+Lấy câu hỏi có thật trong bộ dữ liệu: \textit{``\ldots khung giờ mà giấy phép cho phép tiến hành khai thác được ấn định thế nào?''}, $t$ = 28/02/2025.
+\begin{enumerate}
+\item \textbf{Lọc.} SQL chỉ giữ phiên bản có $t$ nằm trong khoảng hiệu lực. Bản $v_2$ (5--19 giờ, từ 01/03/2025) bị loại \textit{trước khi} xếp hạng.
+\item \textbf{Xếp hạng.} BM25 và dense mỗi bên lấy 20 kết quả trong tập đã lọc, gộp bằng RRF còn 20.
+\item \textbf{Mở rộng trên đồ thị.} Chạy BM25 \textit{không lọc}, lấy 5 kết quả đầu làm hạt giống; đi ngược lên cha, ông\ldots; ở mỗi cấp lấy tối đa 3 lệnh đã có hiệu lực ($\tau\le t$); nối vào \textbf{cuối} danh sách. Lệnh của NĐ 10/2025 có $\tau$ = 01/03/2025 $>t$ nên không được đưa vào.
+\item \textbf{Sinh.} Mô hình nhận các đoạn đánh số [1], [2]\ldots{} trong tối đa 8.192 token và trả đúng ba dòng: TRẢ LỜI, HIỆU LỰC, CĂN CỨ.
+\item \textbf{Kiểm chứng.} Trích dẫn có trỏ đến đoạn đã đưa không, đoạn đó có hiệu lực tại $t$ không.
+\end{enumerate}
+Kết quả thật trong tệp dự đoán: hỏi 28/02/2025, ViLexGraph trả lời ``từ 7 giờ sáng đến 5 giờ chiều'' và dẫn phiên bản 1; hỏi 01/03/2025, trả lời ``từ 5 giờ đến 19 giờ'' và dẫn phiên bản 2 cùng lệnh sửa đổi. Hybrid RAG trả ``5 giờ đến 19 giờ'' cho \textit{cả hai} ngày.
+\begin{center}\includegraphics[width=.62\linewidth]{Hinh5_1.pdf}\end{center}
+
+\section{Vì sao lọc TRƯỚC khi xếp hạng}
+Nếu lấy 20 kết quả rồi mới lọc, có thể cả 20 đều là bản hết hiệu lực và sau khi lọc không còn gì. Lọc trước bảo đảm 20 chỗ đều dành cho ứng viên hợp lệ. Trong mã nguồn, điều kiện hiệu lực nằm ngay trong câu lệnh SQL của BM25; với dense, hệ duyệt ứng viên theo điểm giảm dần và chỉ nhận ứng viên hợp lệ cho đến khi đủ 20.
+
+\section{Vì sao mở rộng phải bắt đầu từ kết quả CHƯA lọc}
+Khi điều khoản được hỏi đã bị bãi bỏ, bộ lọc đã loại nó. Danh sách đã lọc không còn chứa nó, nên không có điểm xuất phát để tìm lệnh bãi bỏ. Hạt giống chưa lọc giải quyết việc này. Đi ngược lên cấp trên để bắt được lệnh bãi bỏ cả điều hoặc cả chương.
+
+\textbf{Tác dụng đo được:} tỷ lệ mẫu có căn cứ đúng trong lời nhắc tăng từ 77,5\% (241/311) lên 81,4\% (253/311), tức +3,9 điểm [1,9; 6,1]. Trên 22 mẫu sau bãi bỏ, số mẫu có đúng lệnh bãi bỏ tăng từ 0 lên 11. Nhưng Accuracy gần như không đổi.
+\begin{bay}
+TV-Recall@10 của ViLexGraph và của hệ lọc phiên bản \textbf{bằng nhau} (71,1\%) là đúng, không phải lỗi. Các lệnh mở rộng được nối vào \textit{sau} vị trí 20 nên không ảnh hưởng 10 kết quả đầu.
+\end{bay}
+
+\section{Ba nhãn hiệu lực trong câu trả lời}
+
+\begin{tabularx}{\linewidth}{@{}lLL@{}}\toprule
+\textbf{Nhãn} & \textbf{Nghĩa} & \textbf{Khi chấm}\\\midrule
+còn & Quy định dùng để trả lời có hiệu lực & Chấm nội dung\\
+không & \textit{Khẳng định pháp lý} rằng quy định đã hết hoặc chưa có hiệu lực & Đúng nếu mẫu thuộc nhóm sau bãi bỏ\\
+không rõ & Mô hình không xác định được & \textbf{Không} được tính là nhận đúng bãi bỏ\\\bottomrule
+\end{tabularx}
+
+Tách ``không'' với ``không rõ'' để một mô hình hay từ chối không được điểm oan ở các mẫu bãi bỏ.
+
+\section{Bộ kiểm chứng}
+Trích dẫn sai nhãn hoặc thiếu trích dẫn: rút câu trả lời. Trích dẫn không có hiệu lực: bỏ đoạn đó, sinh lại \textbf{một lần}; vẫn sai thì rút. Nó \textit{không} kiểm tra nội dung câu trả lời có đúng không. Bộ kiểm chứng dùng cùng bảng hiệu lực với bộ lọc nên hầu như không còn gì để bắt: chấp nhận 351/352 câu ở chế độ giữa khoảng và 354/354 ở chế độ sát ngày.
+
+\section{Chọn mô hình sinh}
+Chọn trên 151 mẫu phát triển, \textit{được đưa sẵn phiên bản đúng}: GPT-4o mini 0,927; Qwen3-4B 0,854; sau khi sửa lời nhắc, GPT-4o mini đạt 0,967. Tập phát triển không trùng câu hỏi, điều khoản hay văn bản nào với ViLexTime.
+
+\section{Các hệ đối chứng: mỗi hệ trả lời một câu hỏi}
+
+\begin{tabularx}{\linewidth}{@{}P{4.6cm}LP{2.3cm}@{}}\toprule
+\textbf{Hệ} & \textbf{Dùng để kiểm tra} & \textbf{Accuracy r1}\\\midrule
+Chỉ LLM & Mô hình có thuộc luật không? & 0,6\%\\
+BM25 / Dense & Từng cách tìm riêng lẻ & 29,9 / 25,1\%\\
+Hybrid RAG & Mốc nền & 29,6\%\\
+RAG-Fusion + HyDE & Tìm giỏi hơn có đủ không? & 29,6\%\\
+GraphRAG (PPR) / (cây điều khoản) & Có đồ thị nhưng không có thời gian thì sao? & 29,9 / 32,2\%\\
+Hybrid + lọc văn bản & Lọc đơn giản bằng siêu dữ liệu sẵn có & 49,2\%\\
+Versioned RAG & Đưa đủ phiên bản và ngày, \textit{để mô hình tự chọn} & 42,8\%\\
+Versioned RAG + Reranker, lời nhắc riêng & Cho cách ``tự chọn'' điều kiện tốt nhất & 53,4\%\\
+Versioned RAG + lọc phiên bản & Lọc cứng theo phiên bản, không lan truyền, không đồ thị lúc trả lời & 65,0\%\\
+\textbf{ViLexGraph} & Đầy đủ & \textbf{66,6\%}\\
+Oracle phiên bản đúng & Cận trên: đưa sẵn căn cứ đúng & 96,1\%\\
+Oracle phiên bản cuối & Đưa đúng điều khoản nhưng bản lưu cuối cùng & 45,3\%\\\bottomrule
+\end{tabularx}
+
+``w/o lọc thời gian'' (31,5\%): giữ kho phiên bản và đồ thị nhưng bỏ lọc, hệ rơi về ngang Hybrid RAG. Đây là bằng chứng đẹp rằng bộ lọc là phần quyết định.
+
+\textbf{Vì sao không chạy VersionRAG và SAT-Graph RAG?} VersionRAG làm việc với mã phiên bản rời rạc, chưa ánh xạ \textit{ngày} sang phiên bản; muốn chạy phải tự thêm đúng phần khóa luận đang đánh giá. SAT-Graph RAG không kèm mã nguồn. Nhóm so với các hệ đại diện cho từng \textit{cách dùng} thông tin thời gian.
+
+\chapter{Thực nghiệm (Chương 6)}
+\section{Thiết lập}
+Mọi hệ dùng chung: GPT-4o mini (\texttt{gpt-4o-mini-2024-07-18}), nhiệt độ 0, seed 20261109, tối đa 20 kết quả truy xuất, 8.192 token căn cứ, cùng lời nhắc, cùng bộ chấm. Riêng hai hàng ghi ``lời nhắc riêng'' dùng lời nhắc soạn cho đầu vào nhiều phiên bản. Mỗi hệ sinh hai lượt: \textbf{r1} và \textbf{r2}. Lượt r2 dùng lại kết quả truy xuất của r1, nên hai lượt chỉ đo dao động của \textit{bước sinh}, không phải hai thí nghiệm độc lập. Với bảy hệ của lượt chính, Accuracy hai lượt lệch tối đa 0,010.
+
+\section{Năm độ đo, giải thích bằng một ví dụ}
+Điểm c khoản 2 Điều 31 NĐ 120/2021: bản cũ ``xã, phường, \textbf{thị trấn}'', bản mới từ 01/07/2025 ``xã, phường, \textbf{đặc khu}''. Hỏi tại 28/11/2024 và 01/03/2026. Hybrid RAG trả ``thị trấn'' cả hai lần. ViLexGraph trả đúng cả hai.
+
+\begin{tabularx}{\linewidth}{@{}P{2.3cm}LL@{}}\toprule
+\textbf{Độ đo} & \textbf{Định nghĩa} & \textbf{Hybrid RAG ở ví dụ này}\\\midrule
+Accuracy $\uparrow$ & Chứa \textbf{đủ} đoạn đáp án \textbf{và không chứa} đoạn riêng của phiên bản khác. Sau bãi bỏ: phải khẳng định hết hiệu lực & Đúng 1/2\\
+WV $\downarrow$ & Câu trả lời chứa đoạn chỉ có ở phiên bản khác (257 mẫu) & Mẫu 01/03/2026 bị tính WV\\
+TCS $\uparrow$ & Đúng \textbf{cả hai} ngày của cặp (122 cặp) & 0\\
+TV-Recall@10 $\uparrow$ & Trong 10 kết quả đầu có phiên bản đúng ngày hoặc căn cứ được chấp nhận & Đo ở bước truy xuất, chưa nói gì về câu trả lời\\
+Joint Acc. $\uparrow$ & Trả lời đúng \textbf{và} dẫn ít nhất một căn cứ đúng & Không vượt quá Accuracy\\\bottomrule
+\end{tabularx}
+\begin{hieu}[Vì sao cần TCS]
+Hệ luôn trả cùng một câu cho mọi ngày vẫn có thể đúng khoảng một nửa số mẫu của các cặp, nhưng TCS bằng 0. TCS là độ đo khó ``ăn may'' nhất ở đây: Hybrid RAG 4,9\% (6/122), ViLexGraph 65,6\% (80/122).
+\end{hieu}
+\textbf{Chép cả hai phiên bản để ăn điểm thì sao?} Vế ``không chứa đoạn của phiên bản khác'' làm câu đó bị tính sai.
+
+\textbf{TVER và VCR} kiểm tra trích dẫn theo bảng hiệu lực. ViLexGraph bằng 0 ở hai độ đo này \textit{gần như theo cách xây dựng}, vì nó lọc bằng chính bảng đó. Đừng dùng hai số 0 này để khoe.
+
+\section{RQ1: hệ không xét thời gian sai bao nhiêu}
+\begin{center}\begin{tabular}{@{}lrrr@{}}\toprule
+\textbf{Hệ} & \textbf{TV-Recall@10} & \textbf{Accuracy} & \textbf{WV}\\\midrule
+BM25 & 49,8 & 29,9 & 26,1\\
+Dense & 41,5 & 25,1 & 27,2\\
+Hybrid RAG & 53,1 & 29,6 & 28,4\\
+RAG-Fusion + HyDE & 57,6 & 29,6 & 30,7\\
+GraphRAG (PPR) & 46,9 & 29,9 & 27,6\\
+GraphRAG (cây điều khoản) & 53,1 & 32,2 & 28,8\\\bottomrule\end{tabular}\end{center}
+Đọc bảng: RAG-Fusion + HyDE \textit{tìm} tốt hơn (57,6) nhưng \textit{trả lời} không tốt hơn (29,6) và nhầm phiên bản nhiều hơn (30,7). Tìm giỏi hơn cũng kéo về nhiều phiên bản cũ hơn.
+
+\textbf{Thí nghiệm oracle} tách riêng ảnh hưởng của phiên bản: cùng mô hình sinh, cùng điều khoản. Đưa đúng phiên bản: 96,1\%. Đưa phiên bản lưu cuối cùng: 45,3\%. Chênh 50,8 điểm \textit{chỉ do phiên bản}. Nó cũng cho thấy mô hình sinh đủ sức khi căn cứ đúng và gọn.
+\begin{bay}
+Oracle dùng đáp án để chọn căn cứ nên là \textbf{cận trên để tham khảo}, không phải hệ thống dùng được. Cũng không so 96,1 với 66,6 rồi nói ``mất 30 điểm do truy xuất'': ViLexGraph còn phải đọc 20 đoạn lẫn nhau.
+\end{bay}
+
+\section{RQ2: ViLexGraph so với các đối chứng}
+\begin{center}\small\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrrrrr@{}}\toprule
+\textbf{Hệ (r1, \%)} & \textbf{TV-R@10} & \textbf{Acc} & \textbf{WV} & \textbf{TCS} & \textbf{Joint}\\\midrule
+Hybrid RAG & 53,1 & 29,6 & 28,4 & 4,9 & 27,0\\
+Hybrid RAG + lọc văn bản & 65,6 & 49,2 & 18,3 & 30,3 & 46,6\\
+Versioned RAG & 56,9 & 42,8 & 5,4 & 22,1 & 36,3\\
+Versioned RAG, lời nhắc riêng & 56,9 & 46,3 & 16,7 & 31,1 & 43,4\\
+Versioned RAG + Reranker, lời nhắc riêng & 72,3 & 53,4 & 16,7 & 34,4 & 48,9\\
+Versioned RAG + lọc phiên bản & 71,1 & 65,0 & 0,4 & 64,8 & 60,1\\
+\textbf{ViLexGraph} & 71,1 & \textbf{66,6} & 0,0 & 65,6 & 62,4\\\bottomrule\end{tabular}\end{center}
+Đếm ra số mẫu cho dễ nhớ (r1): Hybrid 92, lọc văn bản 153, Versioned 133, lọc phiên bản 202, \textbf{ViLexGraph 207} trên 311.
+\begin{center}\includegraphics[width=.86\linewidth]{Hinh6_1.pdf}\end{center}
+Đọc hình: chấm là chênh lệch, đoạn thẳng là KTC 95\%. Đoạn nào cắt vạch 0 thì chưa có ý nghĩa thống kê: C2, C3 và S5.
+
+\subsection{Ba điều đáng nói}
+\textbf{(1) Lọc văn bản sai theo một hướng rất rõ.} Trong 122 cặp, hệ lọc văn bản đúng ngày trước nhưng sai ngày sau ở 50 cặp; ngược lại chỉ 8 cặp. Lý do: trước ngày sửa, lệnh sửa chưa có hiệu lực nên bị loại, chỉ còn lời văn gốc, trả lời đúng. Sau ngày sửa, \textit{văn bản gốc vẫn còn hiệu lực} nên lời văn cũ và lệnh mới cùng được giữ, mô hình hay chọn lời văn cũ. {\small (Số 50 và 8 tính thêm từ tệp dự đoán đã lưu khi soạn tài liệu này, không có trong khóa luận.)}
+
+\textbf{(2) Cho mô hình xem ngày không bằng lọc sẵn.} Versioned RAG nhận đủ khoảng hiệu lực của mỗi đoạn mà vẫn chỉ đạt 42,8\%. Với lời nhắc chung, nó báo ``hết hiệu lực'' sai 87/289 lần. Với lời nhắc riêng, nó thôi báo sai (còn 1) nhưng nhầm phiên bản tăng từ 5,4 lên 16,7\%. Khi được yêu cầu liệt kê các đoạn có hiệu lực, 219/913 đoạn nó liệt kê (24,0\%) thật ra không có hiệu lực. So ngày là việc của SQL, không nên giao cho mô hình ngôn ngữ.
+
+\textbf{(3) So với hệ đã lọc theo phiên bản thì gần như ngang.} +1,6 điểm ở r1 [$-$0,3; 3,5], $p=0{,}118$; +0,6 điểm ở r2, $p=0{,}663$. Hai hệ cho kết quả khác nhau ở rất ít mẫu: r1 có 7 mẫu chỉ ViLexGraph đúng, 2 mẫu chỉ hệ kia đúng; r2 là 6 và 4 {\small (tính thêm từ tệp dự đoán)}.
+
+\subsection{Ngoài tập chính}
+\textbf{313 mẫu sát ngày thay đổi:} ViLexGraph 67,4\%, lọc văn bản 49,5\%, Hybrid 27,8\%. Hơn lọc văn bản 17,9 điểm [13,7; 22,1]. So với lọc phiên bản: +2,9 [0,3; 5,5] ở r1 nhưng +2,2 [$-$0,3; 4,9] ở r2, nên chưa kết luận.
+
+\textbf{82 mẫu đối chứng:} ViLexGraph 43, lọc văn bản 41. Đúng như kỳ vọng: không có phiên bản để nhầm thì bộ lọc phiên bản không còn lợi thế. Tỷ lệ đúng thấp (khoảng một nửa) do khó tìm đúng điều khoản và lỗi sinh.
+
+\section{RQ3: thành phần nào thật sự đóng góp}
+\subsection{Thí nghiệm quan trọng nhất: chỉ đổi bộ lọc}
+Giữ nguyên kho phiên bản, bộ truy xuất, lời nhắc, ngân sách; tắt mở rộng, kiểm chứng, xếp hạng lại.
+\begin{center}\includegraphics[width=.66\linewidth]{Hinh6_2.pdf}\end{center}
+\begin{center}\begin{tabular}{@{}lrrrr@{}}\toprule
+\textbf{Bộ lọc} & \textbf{Acc r1} & \textbf{Acc r2} & \textbf{Cặp đúng r1} & \textbf{r2}\\\midrule
+Ngày văn bản & 37,0 & 35,7 & 13/122 & 11/122\\
+Phiên bản, chưa lan truyền & 65,3 & 65,9 & 80/122 & 81/122\\
+Phiên bản, có lan truyền & 66,2 & 67,5 & 80/122 & 81/122\\\bottomrule\end{tabular}\end{center}
+\textbf{+28,3 điểm [23,5; 33,1] ở r1, +30,2 ở r2.} Lặp lại với mô hình khác, Qwen3.8-27B: 39,5 $\to$ 68,8, tức +29,3. Kết luận không phụ thuộc một mô hình sinh.
+\begin{bay}[Hai cặp số hay bị hỏi]
+\textbf{49,2 và 37,0} đều là ``lọc theo ngày văn bản''. 49,2 chạy trên \textit{kho gốc (tầng A)}; 37,0 chạy trên \textit{kho phiên bản (tầng B)}, nơi bộ lọc này giữ lại cả bản cũ lẫn bản mới của cùng điều khoản nên khó hơn. Vì vậy +28,3 đo \textit{riêng bộ lọc}, còn +17,4 so \textit{hai hệ hoàn chỉnh}.
+
+\textbf{65,0 và 65,3} là cùng cấu hình nhưng hai đợt sinh khác nhau: 202 và 203 mẫu đúng. Nhóm sinh lại để ghép cặp với nhánh ngày văn bản cùng đợt.
+\end{bay}
+\subsection{Đồ thị $\times$ bộ lọc}
+\begin{center}\begin{tabular}{@{}lccc@{}}\toprule
+ & \textbf{Không lọc} & \textbf{Có lọc} & \textbf{Lọc thêm được}\\\midrule
+Không dùng đồ thị & 29,6 & 49,2 & +19,6\\
+Dùng đồ thị & 31,5 & 66,6 & +35,0\\\midrule
+\textbf{Đồ thị thêm được} & +1,9 (KTC chứa 0) & +17,4 & tương tác +15,4 [10,8; 20,3]\\\bottomrule\end{tabular}\end{center}
+Đọc: đồ thị một mình gần như vô ích (+1,9), nhưng khi \textit{cung cấp khoảng hiệu lực cho bộ lọc} thì đáng +17,4. Đây là câu trả lời bằng số cho ``đồ thị để làm gì''.
+\subsection{Lan truyền: nhỏ trên toàn tập, rõ ở đúng chỗ cần}
+Toàn tập: +1,0 [$-$0,3; 2,5] ở r1; +1,6 [0,3; 3,2] ở r2. Lan truyền chỉ làm đổi lời nhắc ở 41/311 mẫu nên tác động trung bình không thể lớn. Nhìn vào 8 mẫu hỏi \textit{sau khi cấp trên bị bãi bỏ}:
+\begin{center}\begin{tabular}{@{}lcc@{}}\toprule
+\textbf{Bộ lọc} & \textbf{Còn dùng lời văn đã hết hiệu lực} & \textbf{Báo đúng đã hết (r1/r2)}\\\midrule
+Ngày văn bản & 5/8 & 0 / 0\\
+Phiên bản, chưa lan truyền & 4/8 & 0 / 0\\
+Có lan truyền & \textbf{0/8} & 1 / 2\\\bottomrule\end{tabular}\end{center}
+Lan truyền \textit{ngăn dùng luật chết}, nhưng \textit{không làm mô hình nói ra} rằng luật đã chết.
+\subsection{Mở rộng đồ thị và kiểm chứng}
+Tắt mở rộng: 65,9\% (r1) và 66,9\% (r2), so với 66,6 và 66,2. Gộp hai lượt, bật hay tắt đều đúng \textbf{413/622}. Tắt kiểm chứng: không đổi mẫu nào về điểm.
+\begin{bay}
+Không cộng các chênh lệch lại để ra 37,0. Mỗi phép so dùng đối chứng khác nhau.
+\end{bay}
+
+\section{Phân tích lỗi}
+\begin{center}\includegraphics[width=.7\linewidth]{Hinh6_3.pdf}\end{center}
+ViLexGraph sai 104 mẫu, xếp vào \textit{lớp đầu tiên thỏa}:
+
+\begin{tabularx}{\linewidth}{@{}rP{4.4cm}L@{}}\toprule
+\textbf{Số} & \textbf{Lớp} & \textbf{Hướng sửa}\\\midrule
+44 & Lỗi sinh: đã có căn cứ đúng nhưng trích thiếu & Lời nhắc, mô hình sinh; một phần do bộ chấm chặt\\
+38 & Không có căn cứ đúng trong lời nhắc & Truy xuất tốt hơn, tăng $k$, reranker\\
+17 & Không nhận ra đã bị bãi bỏ & Kiểm tra trạng thái trước khi sinh\\
+5 & Báo nhầm đã hết hiệu lực & Như trên\\\bottomrule
+\end{tabularx}
+
+\subsection{Bộ chấm chặt đến mức nào? Ví dụ thật}
+Câu hỏi về thời hạn thông báo kế hoạch kiểm tra, ngày 04/04/2026. Đáp án: ``Trong thời hạn \textbf{05 (năm)} ngày làm việc\ldots''. ViLexGraph trả ``Trong thời hạn \textbf{05} ngày làm việc\ldots'', đúng phiên bản, đúng ý, \textbf{bị chấm sai} vì thiếu chữ ``(năm)''. Hybrid RAG trả ``03 (ba) ngày'', là sai thật.
+
+Khi soạn tài liệu này, mình chấm thử lại với quy tắc nới lỏng: bỏ qua phần chữ trong ngoặc sau số và ký hiệu đầu mục ``a)'', ``1.''. ViLexGraph tăng từ 207 lên 211 mẫu, lọc phiên bản 202 lên 206, lọc văn bản 153 lên 156, Hybrid 92 lên 93. \textbf{Thứ tự và khoảng cách giữa các hệ gần như không đổi.} Phép thử này không có trong khóa luận; nếu dùng khi trả lời, nói rõ là kiểm tra bổ sung.
+
+Bằng chứng trong khóa luận: người chấm và bộ chấm trùng nhau 96/100 câu ($\kappa=0{,}910$) ở lượt thử G4, và cả 4 câu khác nhau đều do bộ chấm chặt hơn người.
+
+\subsection{Câu hỏi sau khi bị bãi bỏ: điểm yếu nhất}
+\begin{center}\includegraphics[width=.72\linewidth]{Hinh6_4.pdf}\end{center}
+\begin{center}\begin{tabular}{@{}lrrrrrr@{}}\toprule
+\textbf{Hệ (r1)} & \textbf{TP} & \textbf{FP} & \textbf{FN} & \textbf{Precision} & \textbf{Recall} & \textbf{F1}\\\midrule
+Versioned RAG & 12 & 87 & 10 & 12,1\% & 54,5\% & 19,8\%\\
+ViLexGraph & 5 & 5 & 17 & 50,0\% & 22,7\% & 31,3\%\\\bottomrule\end{tabular}\end{center}
+Versioned RAG đúng 12/22 nghe hay hơn, nhưng nó kêu ``hết hiệu lực'' 99 lần, đúng 12. Giống chuông báo cháy kêu suốt ngày.
+
+\textbf{Vì sao có lệnh bãi bỏ mà vẫn sai (7/11)?} Câu hỏi chỉ nêu \textit{nội dung}, không nêu tên điều khoản. Mô hình tìm thấy một quy định khác đang có hiệu lực, trông như trả lời được, và dùng nó; lời nhắc còn cho phép điều này (quy tắc 4). Bằng chứng: khi thêm tên điều khoản và văn bản vào câu hỏi, số nhận đúng tăng từ 5/22 lên 9/22.
+
+\section{Mẫu 23 câu chọn từ nguồn}
+\textbf{Mục đích:} thử trên điều khoản \textit{không} chọn qua kho, đáp án do người đọc văn bản lập và khóa trước. Có 18 câu về điều khoản đã hết hiệu lực, 5 câu còn hiệu lực.
+\begin{itemize}
+\item Trích lời văn cũ: ViLexGraph 0/18, lọc phiên bản 0/18, lọc văn bản 1/18, Hybrid \textbf{15/18}.
+\item Ghi đúng trạng thái ở đầu ra cuối: lọc phiên bản 12/18, lọc văn bản 11/18, ViLexGraph 9/18, Hybrid 2/18.
+\item Người chấm chỉ đọc phần lời đáp: ViLexGraph và Hybrid cùng đúng \textbf{4/23}. Lý do: lời nhắc yêu cầu \textit{để trống} lời đáp khi hết hiệu lực, còn người chấm đòi lời đáp \textit{nói rõ} là hết hiệu lực. Khi xét cả ba trường (lời đáp, trạng thái, căn cứ), ViLexGraph đạt 6/23, Hybrid 4/23.
+\end{itemize}
+Kết luận được phép nói: lọc theo thời gian giúp tránh luật cũ. \textbf{Không} được nói mẫu này chứng minh lọc phiên bản hơn lọc văn bản, vì 17/18 văn bản đã hết hiệu lực toàn bộ, lọc văn bản cũng đủ.
+
+\section{Độ nhạy và chi phí}
+\begin{itemize}
+\item $k$ = 10 / 20 / 40: 63,0 / 66,6 / 67,5\%. Mức hơn hệ lọc văn bản ở cùng $k$ luôn 15--17 điểm.
+\item Số hạt giống $n_s$ = 3 / 5 / 10: 66,6 / 66,6 / 67,2\%.
+\item Token đầu vào mỗi câu (trung vị): ViLexGraph 4.694, Hybrid 4.657. Lợi ích không đến từ việc nhét thêm ngữ cảnh.
+\end{itemize}
+
+\chapter{Hạn chế và cách nói về hạn chế}
+Người phản biện đánh giá cao việc \textit{biết rõ giới hạn của chính mình}. Mỗi hạn chế nên nói theo ba nhịp: \textbf{thừa nhận $\to$ đã kiểm soát thế nào $\to$ còn phải làm gì}.
+
+\begin{longtable}{@{}P{3.2cm}P{5.7cm}P{6.3cm}@{}}\toprule
+\textbf{Hạn chế} & \textbf{Vì sao nghiêm trọng} & \textbf{Đã làm gì, còn gì}\\\midrule\endhead
+\bottomrule\endfoot
+Kho chưa đủ lịch sử: 61,3\% lệnh chưa áp & Bỏ sót một lần sửa thì khoảng của bản cũ kéo dài quá thực tế, bộ lọc cho qua lời văn cũ mà vẫn ghi ``còn hiệu lực'' & Ưu tiên đúng hơn đủ (58/60). Lệnh chưa áp có mã lý do. Cần xử lý trước nhóm không tìm thấy vị trí và nhóm thiếu lời văn\\\addlinespace
+Đáp án và bộ lọc chung một kho & Kho sai thì cả hai cùng sai, điểm vẫn cao & Hai sinh viên luật gán nhãn từ văn bản nguồn; đọc mù 135/139; chuyển tiếp 35/35; mẫu 23 câu. Cần tập lớn có đáp án độc lập\\\addlinespace
+Phân tích hậu kiểm & Đã thấy kết quả thử G4 trên cả 196 điều khoản trước lượt chính, nên không phải kiểm định xác nhận & Cấu hình chọn trên tập phát triển tách biệt và niêm phong trước khi chạy. Cần tập câu hỏi hoàn toàn mới\\\addlinespace
+Nhận biết bãi bỏ yếu: 5/22 & Người dùng có thể không biết điều khoản đã bị bãi bỏ & Đã tách lỗi truy xuất và lỗi sinh. Hướng sửa: kiểm tra trạng thái trước khi sinh, tách hai trường đầu ra\\\addlinespace
+Hơn hệ lọc phiên bản chưa có ý nghĩa thống kê & Phần đồ thị lúc trả lời chưa chứng minh được giá trị & Nhóm báo cáo đúng như vậy; đóng góp được đặt ở bộ lọc và khâu dựng khoảng hiệu lực\\\addlinespace
+Bộ dữ liệu nhỏ, 196 câu so với 1.100--1.300 dự kiến; chỉ 6 điều khoản nhiều phiên bản, 8 qua cấp trên & Không đủ để kết luận riêng cho các nhóm này & Ưu tiên chất lượng: 374 ứng viên kiểm tay, hai người gán nhãn. Các nhóm nhỏ chỉ dùng để mô tả\\\addlinespace
+Câu hỏi do LLM viết & Hay lặp từ của điều khoản, có lợi cho BM25; chưa giống người dùng thật & Lợi thế này áp cho mọi hệ. Cần câu hỏi thật\\\addlinespace
+Chưa xử lý hồi tố, có lợi cho người vi phạm, chuyển tiếp, khoản 2 Điều 57 & Có thể trả lời đúng ``bản đang hiệu lực'' mà vẫn sai về áp dụng pháp luật & Khóa luận khoanh phạm vi ở nguyên tắc áp dụng thông thường (Điều 58)\\\addlinespace
+Một nguồn (vbpl.vn), một mô hình sinh chính & Sai sót ở nguồn đi thẳng vào kho & Đối chứng bộ lọc đã lặp lại với Qwen3.8-27B\\
+\end{longtable}
+\begin{hieu}[Vì sao chọn lọc theo kho làm số có thể đẹp hơn thực tế]
+Một điều khoản chỉ được chọn vào nhóm có thay đổi khi kho \textit{đã dựng được} thay đổi đó. Vì vậy ViLexTime ít chứa đúng loại trường hợp mà hệ yếu nhất: kho bỏ sót lần sửa. Trên câu hỏi thực tế, khoảng cách so với hệ không dùng kho có thể nhỏ hơn. Khóa luận tự nêu điểm này ở Mục 6.9.
+\end{hieu}
+
+\chapter{Đi từng slide}
+\section{Phân bổ thời gian}
+Đây là mức gợi ý; hãy bấm giờ khi tập và chỉnh theo thời lượng trường quy định.
+
+\begin{center}\small\begin{tabular}{@{}rlrr@{\qquad}rlrr@{}}\toprule
+\textbf{\#} & \textbf{Slide} & \textbf{18'} & \textbf{15'} & \textbf{\#} & \textbf{Slide} & \textbf{18'} & \textbf{15'}\\\midrule
+1 & Tên đề tài & 20 & 15 & 12 & Cấu trúc ViLexTime & 45 & 25\\
+2 & Động lực: hai ngày & 50 & 45 & 13 & Cấu hình, đối chứng & 50 & 30\\
+3 & Hybrid RAG trả lời sai & 40 & 25 & 14 & Độ đo & 60 & 45\\
+4 & Khoảng trống, RQ & 45 & 40 & 15 & RQ1 & 65 & 60\\
+5 & Đóng góp & 45 & 35 & 16 & RQ2 & 70 & 65\\
+6 & Bài toán & 45 & 35 & 17 & RQ3 thành phần & 55 & 40\\
+7 & Kiến trúc & 45 & 40 & 18 & Chênh lệch, KTC & 60 & 55\\
+8 & Khoảng hiệu lực & 50 & 45 & 19 & Phân tích lỗi & 55 & 50\\
+9 & Lan truyền & 60 & 50 & 20 & Hạn chế & 55 & 55\\
+10 & Truy xuất, kiểm chứng & 70 & 60 & 21 & Kết luận & 50 & 50\\
+11 & Quy trình dữ liệu & 45 & 35 & & \textbf{Tổng (giây)} & \textbf{1.080} & \textbf{900}\\\bottomrule\end{tabular}\end{center}
+Nếu bị cắt còn rất ngắn, bốn slide phải giữ là \textbf{2, 9, 16, 18}.
+
+\section{Phần mở đầu}
+\slide{1}{Tên đề tài}
+\begin{noi}Kính thưa thầy cô, nhóm em xin trình bày khóa luận về truy xuất tăng cường dựa trên đồ thị tri thức có nhận biết thời gian, áp dụng cho hỏi đáp pháp luật Việt Nam theo mốc hiệu lực.\end{noi}
+\slide{2}{Động lực: cùng câu hỏi, hai ngày, hai đáp án}
+\begin{noi}Cùng một câu hỏi về khung giờ khai thác cát, ngày 28/02/2025 đáp án là 7 giờ đến 17 giờ, hôm sau là 5 giờ đến 19 giờ, vì Nghị định 10/2025 sửa khoản 1 Điều 9. Điểm mấu chốt: Nghị định 23/2020 có hiệu lực ở \textbf{cả hai} ngày, nên chỉ lọc theo hiệu lực văn bản là chưa đủ.\end{noi}
+Dễ bị hỏi: ``sao không lấy luôn bản mới nhất?'' Vì hành vi được xét theo quy định có hiệu lực lúc xảy ra (Điều 58). \mo{PL U}
+\slide{3}{Hybrid RAG trả lời giống nhau cho hai ngày}
+\begin{noi}Nhóm chạy thử Hybrid RAG. Cả hai ngày hệ đều trả lời 5 giờ đến 19 giờ, tức là áp dụng một quy định chưa có hiệu lực cho ngày 28/02.\end{noi}
+Điểm hay để nói thêm: lỗi không chỉ là ``dùng luật cũ'', mà còn là ``dùng luật chưa có hiệu lực''.
+\slide{4}{Khoảng trống và câu hỏi nghiên cứu}
+\begin{noi}Đã có bộ dữ liệu gắn ngày cho luật Mỹ, Thái; dữ liệu tiếng Việt nhóm khảo sát thì chưa. Các công trình đã khảo sát cũng chưa tách riêng lọc theo văn bản với lọc theo phiên bản điều khoản. Từ đó nhóm đặt ba câu hỏi: lỗi này nghiêm trọng tới đâu, phương pháp có cải thiện không, và thành phần nào tạo ra cải thiện.\end{noi}
+Luôn nói ``\textit{trong phạm vi các công trình đã khảo sát}''. Không nói ``chưa ai làm''. \mo{PL T}
+\slide{5}{Đóng góp}
+\begin{noi}Ba đóng góp: đồ thị và bảng hiệu lực cho gần 1,48 triệu phiên bản điều khoản; phương pháp lọc trước khi xếp hạng, kèm tìm quy định bãi bỏ trên đồ thị; và bộ dữ liệu 706 mẫu để kiểm tra hệ có đổi câu trả lời đúng lúc không.\end{noi}
+Chuẩn bị: trong 1,48 triệu phiên bản, 21.734 là bản thứ hai trở đi.
+
+\section{Phần phương pháp}
+\slide{6}{Mô hình hóa bài toán}
+\begin{noi}Đầu vào là câu hỏi $x$ và ngày $t$. Đầu ra là câu trả lời và tập căn cứ $B$. Căn cứ chỉ được lấy từ hai tập: phiên bản còn hiệu lực tại $t$, và các lệnh sửa đổi, bãi bỏ đã có hiệu lực tính đến $t$. Cần tập thứ hai vì muốn nói một điều khoản đã hết hiệu lực thì phải dẫn được lệnh bãi bỏ.\end{noi}
+\slide{7}{Kiến trúc tổng thể}
+\begin{noi}Hệ có hai phần. Ngoại tuyến: đọc văn bản, dựng đồ thị, tính bảng hiệu lực, làm một lần. Trực tuyến: tra bảng để chọn phiên bản còn hiệu lực, tìm thêm lệnh sửa đổi trên đồ thị, sinh câu trả lời và kiểm tra trích dẫn.\end{noi}
+\slide{8}{Khoảng hiệu lực của từng phiên bản}
+\begin{noi}Lệnh sửa đổi ngày $\tau$ đóng phiên bản cũ và mở phiên bản mới tại đúng ngày đó. Khoảng tính cả ngày đầu, không tính ngày cuối, nên hai phiên bản nối khít nhau, không ngày nào thuộc cả hai.\end{noi}
+\slide{9}{Lan truyền hiệu lực}
+\begin{noi}Thông tư 14/2016 bãi bỏ Điều 8 nhưng không nhắc khoản 4. Nếu chỉ nhìn khoản 4, hệ tưởng nó vẫn còn. ViLexGraph lấy khoảng của khoản 4 giao với khoảng của Điều 8, nên từ 01/07/2016 khoản 4 bị loại. Phép tính chạy từ trên xuống cho toàn bộ cây và chỉ làm một lần.\end{noi}
+Đây là slide thể hiện chiều sâu, nên nói chậm. \mo{PL W, V2}
+\slide{10}{Truy xuất và kiểm chứng}
+\begin{noi}Khác biệt nằm ở không gian tìm kiếm: Hybrid RAG tìm trên toàn bộ kho, ViLexGraph tìm trên kho đã lọc theo ngày. Song song, hệ lấy tối đa 5 kết quả BM25 chưa lọc làm điểm xuất phát để tìm lệnh bãi bỏ, vì điều khoản đã bị bãi bỏ thì bộ lọc loại mất rồi. Sau đó hợp nhất căn cứ, sinh câu trả lời và kiểm tra trích dẫn.\end{noi}
+Dễ bị hỏi: ``5 kết quả chưa lọc có làm lọt luật cũ không?'' Không: chúng chỉ làm \textit{điểm xuất phát}, thứ được thêm vào là lệnh có $\tau\le t$.
+
+\section{Phần dữ liệu và thiết lập}
+\slide{11}{Quy trình xây dựng ViLexTime}
+\begin{noi}Mô hình ngôn ngữ soạn câu hỏi từ điều khoản. Nhóm giữ nguyên câu hỏi và đổi ngày để tạo mẫu. Hai sinh viên luật gán nhãn độc lập, luật sư và nhóm xử lý các trường hợp cần phân xử. Kết quả là 196 câu hỏi, 706 mẫu.\end{noi}
+\mo{PL D, E, F}
+\slide{12}{Cấu trúc bộ dữ liệu}
+\begin{noi}Tập chính có 311 mẫu, ngày hỏi cách xa mốc thay đổi. 313 mẫu sát ngày thay đổi kiểm tra độ chính xác đến từng ngày. 82 mẫu đối chứng là điều khoản không đổi. Trong tập chính có 122 cặp cùng câu hỏi, khác ngày.\end{noi}
+\slide{13}{Cấu hình và đối chứng}
+\begin{noi}Bốn đối chứng tạo thành một thang: không lọc, lọc theo văn bản, đưa đủ phiên bản để mô hình tự chọn, và lọc theo phiên bản. Mọi hệ dùng chung mô hình sinh, số kết quả và lời nhắc.\end{noi}
+\slide{14}{Độ đo}
+\begin{noi}Accuracy yêu cầu chứa đủ đáp án và không lẫn nội dung của phiên bản khác. WV đo trực tiếp lỗi nhầm phiên bản. TCS khắt khe nhất: phải đúng ở cả hai ngày.\end{noi}
+Không đọc công thức. Chỉ vào từng dòng và nói ý nghĩa.
+
+\section{Phần kết quả}
+\slide{15}{RQ1}
+\begin{noi}Sáu hệ không xét hiệu lực nhầm phiên bản từ 26 đến 31\%. Tìm kiếm tốt hơn như RAG-Fusion cũng không làm giảm lỗi này. Thí nghiệm phía dưới giữ nguyên điều khoản, chỉ đổi phiên bản: đúng ngày được 96,1\%, bản mới nhất trong kho chỉ 45,3\%. Vậy chọn phiên bản là nút thắt.\end{noi}
+\slide{16}{RQ2}
+\begin{noi}ViLexGraph đạt 66,6\%, so với 29,6 của Hybrid RAG và 49,2 của hệ lọc theo văn bản. Ở cột cuối, hệ đúng cả hai ngày ở 65,6\% số cặp, Hybrid RAG chỉ 4,9\%. Hệ lọc theo phiên bản đạt 65,0\%, rất gần ViLexGraph; em sẽ nói rõ ở slide 18.\end{noi}
+Chủ động nêu 65,0 trước khi bị hỏi. \mo{PL H, Q}
+\slide{17}{RQ3: các thành phần}
+\begin{noi}Đi từ trên xuống, bước nhảy lớn nhất là khi thêm lọc phiên bản: từ 42,8 lên 65,0\%. Tắt mở rộng đồ thị giảm rất ít, tắt kiểm chứng không đổi.\end{noi}
+\mo{PL R1, R2}
+\slide{18}{Chênh lệch và khoảng tin cậy}
+\begin{noi}Khoảng tin cậy của mức hơn Hybrid RAG nằm hẳn trên 0. Mức hơn hệ lọc phiên bản là 1,6 điểm, khoảng chứa 0, nên nhóm \textbf{chưa} kết luận ViLexGraph tốt hơn. Hàng quan trọng nhất là hàng thứ ba: cùng kho, chỉ đổi bộ lọc, tăng 28,3 điểm.\end{noi}
+Dễ bị hỏi: ``28,3 ở đâu ra khi 65,0 trừ 49,2 bằng 15,8?'' Xem câu trả lời ở Mục 6.5 và phần hỏi đáp. \mo{PL A}
+\slide{19}{Phân tích lỗi}
+\begin{noi}Trong 104 câu sai, 44 câu có căn cứ đúng nhưng trích thiếu, 38 câu thiếu căn cứ. Yếu nhất là nhóm đã bị bãi bỏ: sai 17/22. Đáng chú ý, 7 trong 11 mẫu đã có lệnh bãi bỏ trong ngữ cảnh mà mô hình vẫn trả lời sai, nên nút thắt ở đây là bước sinh.\end{noi}
+\mo{PL Z, I, S}
+\slide{20}{Hạn chế}
+\begin{noi}Ba hạn chế. Kho chưa đầy đủ: 61,3\% lệnh trích được chưa áp dụng. Đáp án và bộ lọc dùng chung kho, nên bộ dữ liệu ít phản ánh trường hợp kho bị thiếu. Và nhóm đã xem kết quả chạy thử trước lượt chính, nên đây là phân tích hậu kiểm.\end{noi}
+Nói bằng giọng bình thường, không xin lỗi.
+\slide{21}{Kết luận}
+\begin{noi}Kết luận chính: với hỏi đáp pháp luật theo thời gian, cần lọc theo hiệu lực của từng phiên bản điều khoản, và đồ thị giúp tính ra các khoảng hiệu lực đó. Bước tiếp theo là kiểm tra trạng thái bãi bỏ trước khi sinh và đánh giá trên câu hỏi thực tế với đáp án độc lập. Em xin cảm ơn thầy cô.\end{noi}
+
+\section{Khi nào mở phụ lục nào}
+\begin{small}\begin{longtable}{@{}lP{6.7cm}P{7.3cm}@{}}\toprule
+\textbf{PL} & \textbf{Nội dung} & \textbf{Mở khi bị hỏi}\\\midrule\endhead\bottomrule\endfoot
+A & Ba bộ lọc trên cùng kho & 28,3 từ đâu ra; 65,0 và 65,3; có thử mô hình khác không\\
+B & 16 mẫu bãi bỏ qua cấp trên & Lan truyền có tác dụng gì khi chỉ +1,0\\
+C & Lỗi so với Versioned RAG & Vì sao Versioned RAG nhận bãi bỏ tốt hơn (12/22)\\
+D & $\kappa$ và AC1 & Độ tin cậy của nhãn; vì sao $\kappa=0{,}356$\\
+E & 722 $\to$ 706 & Vì sao loại mẫu\\
+F & Dùng chung kho & Đánh giá có vòng tròn không\\
+G & Chất lượng kho & Kho có đáng tin không\\
+H & Bảng đủ các hệ & Reranker, lời nhắc riêng, PPR\\
+I & Precision, recall phát hiện bãi bỏ & Hỏi sâu về bãi bỏ\\
+J & Phần trùng giữa các tập & Có rò rỉ dữ liệu không\\
+K & Thống kê ViLexTime & 196 so với 1.100--1.300\\
+L & Theo lĩnh vực & Có tổng quát sang lĩnh vực khác không\\
+M & Sát ngày và đối chứng & Ngày chuyển tiếp; điều khoản không đổi\\
+N & Lời nhắc riêng, $k$, token & So sánh có công bằng không; độ nhạy\\
+O & Bốn quan hệ & Vì sao cần đồ thị\\
+P & Công thức độ đo & Hỏi định nghĩa\\
+Q, R1, R2 & Chênh lệch, từng thành phần & Hỏi về ý nghĩa thống kê\\
+S & Theo nhóm câu hỏi & Mạnh, yếu ở nhóm nào\\
+T & Công trình liên quan & Khác gì các công trình trước\\
+U & Ví dụ khung giờ, có liên kết nguồn & Kiểm chứng ví dụ mở đầu\\
+V, V2 & Dựng bảng, thuật toán & Hỏi cách dựng đồ thị\\
+W & Lan truyền Điều 8 & Giải thích lại slide 9\\
+X, Y & Một mẫu dữ liệu; một câu hỏi hai ngày & Muốn xem dữ liệu thật\\
+Z & 22 mẫu sau bãi bỏ & Vì sao có lệnh mà vẫn sai\\
+\end{longtable}\end{small}
+
+\chapter{Ngân hàng câu hỏi phản biện}
+\begin{hieu}[Khuôn trả lời ba nhịp]
+\textbf{(1)} Trả lời thẳng trong một câu. \textbf{(2)} Đưa một con số hoặc ví dụ. \textbf{(3)} Nêu giới hạn nếu có, rồi dừng. Phần lớn câu trả lời chỉ cần 30--45 giây. Không biết thì nói ``phần này nhóm chưa kiểm tra'', đừng đoán.
+\end{hieu}
+
+\needspace{9\baselineskip}
+\section{Bài toán và động lực}
+\hoi{Đề tài giải quyết vấn đề gì, vì sao đáng làm?}
+Cùng một câu hỏi pháp luật có đáp án khác nhau tùy ngày. Các hệ RAG chọn theo độ giống lời văn nên không phân biệt được. Trên bộ dữ liệu của nhóm, chúng nhầm phiên bản 26,1--30,7\%. Trả lời bằng quy định đã hết hoặc chưa có hiệu lực là sai về áp dụng pháp luật.
+\hoi{Sao không đơn giản là luôn dùng văn bản mới nhất?}
+Vì theo Điều 58, hành vi được xét theo quy định có hiệu lực lúc nó xảy ra. Vi phạm năm 2024 mà xử đến năm 2026 vẫn có thể cần quy định năm 2024. Thí nghiệm cho thấy khi luôn đưa phiên bản lưu cuối cùng, Accuracy chỉ còn 45,3\% so với 96,1\% khi đưa đúng phiên bản.
+\hoi{Các trang tra cứu luật đã có hiệu lực văn bản rồi, hệ này khác gì?}
+Hiệu lực ghi ở cấp \textit{văn bản}. ``Hết hiệu lực một phần'' không cho biết khoản nào đã hết, từ ngày nào. Trong bản chụp của nhóm, 351.813 đơn vị (27,8\%) nằm trong văn bản loại này. Nhóm chưa so trực tiếp với một sản phẩm thương mại nào nên không khẳng định hơn hay kém sản phẩm cụ thể.
+\hoi{Nếu người dùng không nhập ngày thì sao?}
+Bài toán giả định có $t$. Hệ không tự suy ngày từ câu hỏi. Trong ứng dụng có thể mặc định là ngày hiện tại và hiển thị rõ cho người dùng. Tự nhận ra ngày từ câu hỏi là một bài toán khác, nhóm chưa làm.
+\hoi{Ngày $t$ là ngày xảy ra hành vi hay ngày hỏi?}
+Ngày áp dụng quy định, thông thường là ngày hành vi hoặc sự kiện xảy ra. Trong bộ dữ liệu đó là trường \texttt{as\_of}.
+
+\needspace{9\baselineskip}
+\section{Tính mới và công trình liên quan}
+\hoi{Đóng góp mới của khóa luận là gì, khi lọc theo ngày là ý tưởng đơn giản?}
+Ý tưởng lọc theo ngày đã có, nhóm không nhận là mới. Phần đóng góp là: (1) tự động dựng khoảng hiệu lực ở cấp điều khoản từ lệnh sửa đổi tiếng Việt, có lan truyền từ cấp trên; (2) phép đối chứng tách riêng lọc văn bản và lọc phiên bản trên \textit{cùng một kho}, cho thấy +28,3 điểm; (3) bộ dữ liệu tiếng Việt gắn ngày với phiên bản điều khoản. Trong các công trình đã khảo sát, nhóm chưa thấy phép tách (2).
+\hoi{Khác gì SAT-Graph RAG?}
+Đây là công trình gần nhất về mô hình dữ liệu: cũng tách quy phạm khỏi phiên bản và gắn thay đổi với sự kiện. Nhưng bài đó trình bày kiến trúc và một nghiên cứu tình huống, chưa có đánh giá định lượng, chưa mô tả cách trích lệnh sửa đổi từ lời văn và chưa nêu trường hợp điều bị bãi bỏ kéo theo khoản. Nhóm làm cả ba phần đó. \mo{PL T}
+\hoi{Khác gì Chen và Hua?}
+Họ làm trên bốn phiên bản \textit{toàn văn} của một đạo luật, 256 điều, 67 câu hỏi. Phiên bản có sẵn. Nhóm phải \textit{dựng lại} phiên bản của từng khoản từ lệnh nằm rải rác trong nhiều văn bản.
+\hoi{Sao không so với VersionRAG hoặc GraphRAG của Microsoft?}
+VersionRAG chưa ánh xạ ngày sang phiên bản; muốn chạy phải thêm đúng phần nhóm đang đánh giá. GraphRAG của Microsoft tóm tắt theo cụm để trả lời câu hỏi tổng hợp, khác mục tiêu trích đúng lời văn. Đại diện cho nhóm đồ thị không có thời gian là PPR và cây điều khoản; LightRAG được thử ở lượt G4, đạt 0,346, nhầm phiên bản 0,355.
+\hoi{LightRAG chỉ chạy ở lượt thử, vậy kết luận có vững không?}
+Nhóm không dùng số đó để kết luận chính vì nó thuộc bộ câu hỏi trước. Nó chỉ cho thấy cùng xu hướng: có đồ thị mà không có thời gian thì vẫn nhầm phiên bản.
+
+\needspace{9\baselineskip}
+\section{Kho và đồ thị}
+\hoi{Đây có đúng là đồ thị tri thức không, hay chỉ là cơ sở dữ liệu quan hệ?}
+Về mô hình, nó là đồ thị tri thức: bốn loại nút, bốn nhóm cạnh có kiểu, mang thời gian. Về lưu trữ, nhóm dùng SQLite. Đồ thị là cách \textit{biểu diễn và tính toán}, không phải tên phần mềm. Khóa luận cũng nói rõ là chưa so sánh các công nghệ lưu trữ.
+\hoi{Sao không dùng Neo4j?}
+Lúc trả lời chỉ cần kiểm tra ngày có nằm trong khoảng đã tính sẵn hay không, và đi lên vài cấp cha. Mệnh đề 2 cho phép thay việc duyệt đồ thị bằng một điều kiện SQL, nên lọc và xếp hạng nằm trong cùng một truy vấn. Thêm máy chủ đồ thị không đem lại lợi ích cho cách dùng này.
+\hoi{Vậy bỏ đồ thị đi, chỉ giữ bảng khoảng hiệu lực có được không?}
+Lúc \textit{trả lời} thì gần như được, và khóa luận nói thẳng điều đó. Nhưng bảng ấy không có sẵn. Để tính nó phải lần theo lệnh từ văn bản khác và chuỗi cấp trên, tức các cạnh của đồ thị. Có đồ thị mà không lọc: +1,9 điểm. Có đồ thị cung cấp khoảng cho bộ lọc: +17,4. \mo{PL O}
+\hoi{Vì sao tên đề tài nhấn vào ``đồ thị tri thức'' khi mở rộng đồ thị không tăng điểm?}
+Vì đồ thị tạo ra khoảng hiệu lực, thành phần đóng góp lớn nhất. Phần chưa hiệu quả là \textit{duyệt đồ thị lúc trả lời}. Nhóm tách hai vai trò này và báo cáo riêng.
+\hoi{Vì sao dùng quy tắc mà không dùng LLM để trích lệnh?}
+Câu lệnh pháp lý có khuôn mẫu ổn định, quy tắc cho kết quả lặp lại được và truy được về câu nguồn. Một ngày sai do mô hình bịa ra sẽ không có dấu hiệu nào. Cái giá là độ phủ thấp. LLM có thể giúp ở hàng đợi 33.800 lệnh cần xem lại, có người kiểm; nhóm chưa thử nên không nói trước hiệu quả.
+\hoi{61,3\% lệnh chưa áp dụng thì kho có dùng được không?}
+Đó là tỷ lệ lệnh trích được mà chưa áp, không phải tỷ lệ điều khoản sai. Lệnh đã áp thì đúng 58/60. Trên 24 nghị định chọn ngẫu nhiên từ nguồn, trạng thái đúng 22/23, đủ lịch sử 19/23. Kho đủ cho nghiên cứu, \textbf{chưa} đủ để dùng thay tra cứu chính thức. \mo{PL G}
+\them{Vì sao chưa áp được? Nhiều nhất là không tìm thấy vị trí (11.165), thiếu lời văn mới (6.279), lệnh tác động cả văn bản (5.777), cấu trúc không khớp (5.161).}
+\hoi{Mẫu kiểm 60 lệnh có quá nhỏ không?}
+Nhỏ, nên nhóm báo khoảng Wilson [88,6; 99,1] thay vì chỉ 96,7\%. Phiếu phân tầng cho kết quả thận trọng hơn: 27/31 lệnh được xác nhận trực tiếp là đúng.
+\hoi{Tỷ lệ 27/31 = 87\% thấp hơn 96,7\%, giải thích sao?}
+Hai mẫu chọn khác nhau: mẫu 60 lệnh, và phiếu phân tầng theo thao tác nên không tỷ lệ với quy mô thực. Không gộp hai số. Trong 4 lỗi có một dòng do bản Công báo và bản scan khác nhau. Nói an toàn: độ chính xác của lệnh đã áp cao nhưng chưa hoàn hảo.
+\hoi{Lệnh có hiệu lực ở nhiều ngày khác nhau trong cùng văn bản thì sao?}
+Ngày gắn ở cấp \textit{lệnh}. Nếu lệnh thi hành hoãn, hệ dùng ngày riêng; còn lại lấy ngày của văn bản tác động.
+\hoi{Văn bản bãi bỏ sau này hết hiệu lực, điều khoản cũ có sống lại không?}
+Không. Hệ giữ tác dụng của lệnh kể từ $\tau$, kể cả khi văn bản chứa lệnh đã hết hiệu lực.
+\hoi{Sửa lời dẫn của điều có làm các khoản hết hiệu lực không?}
+Không. Hai phiên bản của điều nối liền nhau nên độ phủ vẫn liên tục. Chỉ khoảng trống hoặc bãi bỏ ở cấp trên mới ảnh hưởng cấp dưới.
+\hoi{Cơ sở pháp lý nào cho việc ``cha hết thì con hết''?}
+Khóa luận trình bày đây là \textit{quy ước mô hình hóa}, phù hợp với cách văn bản thường bãi bỏ cả điều hay chương mà không liệt kê từng khoản. Không nên nói có một điều luật quy định nguyên văn như vậy.
+\hoi{Khoản 2 Điều 57 về văn bản hướng dẫn đã xử lý chưa?}
+Chưa. L3 chỉ lan truyền \textit{trong một văn bản}. Việc văn bản hướng dẫn hết hiệu lực theo văn bản gốc còn phụ thuộc công bố của cơ quan nhà nước và thời kỳ áp dụng, vì quy tắc đã đảo chiều trong năm 2025. Hướng phát triển là gắn cờ cảnh báo.
+\hoi{Tạm ngưng hiệu lực thì sao?}
+Mô hình biểu diễn được, vì $\Eff$ cho phép nhiều khoảng rời. Hệ nhận diện 36 lệnh tạm ngưng nhưng chưa áp dụng.
+\hoi{Độ phức tạp của lan truyền?}
+Tuyến tính theo số đơn vị và phiên bản, nhờ mỗi đơn vị chỉ tính một lần. Nếu phát hiện chu trình trong cây, chương trình báo lỗi thay vì bỏ qua.
+\hoi{Kho cập nhật thế nào khi có văn bản mới?}
+Các tầng là hàm của đầu ra tầng trước nên có thể dựng lại từ nguồn. Nhóm chưa đo chi phí cập nhật tăng dần và chưa vận hành cập nhật tự động. Kho chụp ngày 17/09/2026, hỏi sau ngày này cần đối chiếu nguồn.
+
+\needspace{9\baselineskip}
+\section{Bộ dữ liệu}
+\hoi{196 câu hỏi có quá ít không, khi đề cương ghi 1.100--1.300?}
+Ít hơn kế hoạch, nhóm khai rõ ở Bảng D.1. Nhóm duyệt 374 ứng viên, giữ 196 sau sàng lọc, gán nhãn và phân xử. Mỗi câu hỏi ở nhiều ngày thành 706 mẫu, nhưng nhóm \textbf{không} coi đó là 706 câu độc lập: bootstrap theo 155 điều khoản. Với chênh lệch lớn (+28,3) cỡ này đủ để KTC nằm xa 0; với chênh lệch nhỏ (+1,6) thì không đủ. \mo{PL K}
+\hoi{Câu hỏi do AI viết, có đáng tin không?}
+AI viết câu hỏi và chọn đoạn; người quyết định. Một thành viên kiểm tay cả 374 ứng viên, loại 175. Hai sinh viên luật xác định trạng thái hiệu lực từ văn bản nguồn mà không xem kết quả của AI. Hạn chế thật là câu hỏi hay lặp từ của điều khoản, có lợi cho BM25 ở mọi hệ.
+\hoi{Vì sao $\kappa$ chỉ 0,356?}
+Con số đó tính cả nhãn ``không rõ''. Người thứ nhất dùng nhãn này 113 lần, người thứ hai không lần nào, nên cả 113 mẫu bị coi là bất đồng. Trong 593 mẫu cả hai đưa ra kết luận, họ trùng 591, $\kappa=0{,}970$. Nhóm báo cả hai số. \mo{PL D}
+\them{Có phải chọn số đẹp không? Không, cả hai nằm cùng một bảng. 0,970 trả lời ``khi đã kết luận thì có thống nhất không''; 0,356 cho thấy hai người khác nhau về ngưỡng thận trọng.}
+\hoi{Người thứ nhất ``không rõ'' vì lý do gì?}
+80 mẫu thiếu căn cứ xác định lời văn tại ngày hỏi, 26 mẫu chưa tìm được bản toàn văn đủ rõ, 6 mẫu thiếu căn cứ về ngày bắt đầu, 1 mẫu chưa đối chiếu được lịch sử. Những mẫu này đều được đưa vào rà soát.
+\hoi{Vì sao nhóm tự phân xử 41 mẫu, có khách quan không?}
+41 mẫu đó là khác biệt về cách chép lời văn, hoặc văn bản nguồn đã đủ để kết luận. 106 mẫu cần đánh giá pháp lý do luật sư xử lý. Tuy vậy đây vẫn là nhóm tự làm, nên không gọi là đánh giá độc lập.
+\hoi{Đánh giá có bị vòng tròn không, khi đáp án và bộ lọc cùng lấy từ một kho?}
+Có rủi ro đó và nhóm nêu ở slide 20. Biện pháp kiểm soát: hai người gán nhãn từ văn bản nguồn; đọc mù khớp 135/139 lượt; ngày chuyển khớp 35/35; và mẫu 23 câu có đáp án lập từ nguồn. Nhưng mẫu 23 câu chưa kiểm được lợi ích của lọc \textit{phiên bản}. Vì vậy mức cải thiện trên câu hỏi thực tế có thể nhỏ hơn. \mo{PL F}
+\hoi{Có rò rỉ dữ liệu không?}
+Tập phát triển và ViLexTime trùng 0 câu hỏi, 0 điều khoản, 0 văn bản. Nhưng lượt thử G4 dùng cả 196 điều khoản của ViLexTime và nhóm đã xem kết quả, nên toàn bộ kết quả được gọi là \textit{hậu kiểm}. Nhóm không tinh chỉnh hệ nào trên ViLexTime. \mo{PL J}
+\hoi{Vì sao tỷ lệ nhóm trong dữ liệu không giống thực tế?}
+Cố ý. Mục tiêu là đo khả năng xử lý thay đổi, nên chọn nhiều điều khoản có thay đổi. Vì thế 28,4\% \textbf{không phải} tần suất lỗi ngoài đời.
+\hoi{Vì sao không có câu nào về đất đai?}
+Bốn lĩnh vực trong đề cương dùng để chọn \textit{văn bản ban đầu}. Điều khoản của ViLexTime được chọn theo điều kiện về chuỗi phiên bản, không theo lĩnh vực. Kết quả là 95/311 mẫu thuộc bốn lĩnh vực và đất đai không có mẫu nào. Đây là điểm lệch so với đề cương. \mo{PL L}
+\hoi{Bộ dữ liệu có công khai không?}
+\textbf{Cần thống nhất trước khi bảo vệ} (xem Mục 10.5): khóa luận ghi ``lưu nội bộ'', còn bộ dữ liệu đang nằm công khai trên GitHub với giấy phép CC BY 4.0.
+
+\needspace{9\baselineskip}
+\section{Phương pháp}
+\hoi{Vì sao lọc trước mà không lọc sau khi xếp hạng?}
+Lọc sau có thể làm mất hết kết quả: cả 20 vị trí đầu đều có thể là phiên bản hết hiệu lực. Lọc trước bảo đảm 20 vị trí dành cho ứng viên hợp lệ. Khóa luận không có nhánh ``lọc sau'' để đo riêng mức chênh này.
+\hoi{Sao không để LLM tự chọn phiên bản, khi đã cho nó xem ngày?}
+Đó chính là Versioned RAG: 42,8\%. Với lời nhắc riêng 46,3\%, thêm reranker 53,4\%, vẫn thấp hơn 13,2 điểm. Khi tự liệt kê đoạn còn hiệu lực, 24,0\% đoạn mô hình liệt kê thật ra không còn hoặc chưa có hiệu lực. \mo{PL N}
+\hoi{Hằng số 60 của RRF, $k=20$, 5 hạt giống chọn thế nào?}
+60 là giá trị của bài báo gốc. $k=20$ và $n_s=5$ đặt trước khi chạy. Độ nhạy: $k$ = 10/20/40 cho 63,0/66,6/67,5\%; $n_s$ = 3/5/10 cho 66,6/66,6/67,2\%. Kết luận không phụ thuộc các giá trị này.
+\hoi{$k=40$ tốt hơn, sao không dùng?}
+Hơn 0,9 điểm và KTC chứa 0. Đổi tham số sau khi thấy kết quả trên tập đánh giá là chọn theo kết quả, nên nhóm giữ cấu hình đã khóa.
+\hoi{Bộ kiểm chứng không tăng điểm thì giữ làm gì?}
+Nó là lớp an toàn, không phải nguồn cải thiện. Nó dùng cùng bảng hiệu lực với bộ lọc nên hiếm khi còn lỗi để bắt (chấp nhận 351/352). Nhóm không tính nó là đóng góp về độ chính xác. Muốn có ích hơn, nó phải kiểm nội dung hoặc dùng nguồn thông tin khác.
+\hoi{Mở rộng đồ thị không tăng điểm, sao vẫn đưa vào hệ?}
+Nó đưa đúng lệnh bãi bỏ vào lời nhắc ở 11/22 mẫu, so với 0/22 khi tắt; thiếu bước này hệ không có căn cứ để nói điều khoản đã bị bãi bỏ. Mô hình sinh chưa tận dụng được. Nhóm gọi đây là \textit{thành phần thăm dò}.
+\hoi{Sao không dùng quan hệ dẫn chiếu để mở rộng như đề cương?}
+Cổng chỉ công bố dẫn chiếu ở cấp văn bản, chưa biết điều khoản đích. Mở rộng theo đó đưa thêm nhiều văn bản mà không thêm thông tin hiệu lực.
+\hoi{Vì sao dùng GPT-4o mini mà không dùng mô hình mạnh hơn?}
+Nhóm chọn trên tập phát triển và cố định phiên bản để lặp lại được. Mục tiêu là so \textit{cách chọn căn cứ} khi giữ nguyên mô hình. Với căn cứ đúng, nó đạt 96,1\%. Phép đối chứng bộ lọc lặp lại trên Qwen3.8-27B cho +29,3 điểm. Mô hình mạnh hơn có thể thu hẹp khoảng cách; nhóm chưa đo.
+\hoi{Sao không fine-tune mô hình nhúng hoặc mô hình sinh?}
+Fine-tune mô hình nhúng không giải quyết gốc vấn đề: hai lời văn giống hệt vẫn nhận cùng một vectơ, gần giống thì vectơ cũng gần nhau. Thông tin quyết định là ngày hiệu lực, nằm ngoài lời văn.
+\hoi{Tốc độ trả lời thế nào? Triển khai được không?}
+Số liệu nhóm có là số token (trung vị 4.694, ngang Hybrid RAG) và reranker mất khoảng 235 giây mỗi câu trên máy 4 lõi. Khóa luận không báo cáo độ trễ toàn hệ, nên không đưa ra con số. Hiện hệ là nguyên mẫu nghiên cứu.
+
+\needspace{9\baselineskip}
+\section{Thực nghiệm và thống kê}
+\hoi{Accuracy 66,6\% có thấp không? Sai một phần ba thì ai dùng?}
+Cách chấm rất chặt: phải trích đủ lời văn, không lẫn phiên bản khác. Có câu đúng ý vẫn bị tính sai, ví dụ ``05 ngày'' thay vì ``05 (năm) ngày''. Con số nên đọc ở dạng so sánh: cùng điều kiện, Hybrid RAG đạt 29,6\%. Nhóm không đề xuất dùng thay tư vấn pháp lý.
+\hoi{28,3 điểm lấy từ đâu, khi 65,0 trừ 49,2 chỉ bằng 15,8?}
+Hai phép so khác nhau. 49,2 là lọc văn bản trên \textit{kho gốc}. Để đo riêng bộ lọc, nhóm cho lọc văn bản chạy trên \textit{cùng kho phiên bản}: 37,0\%, vì khi đó cả bản cũ lẫn mới đều lọt qua. Đổi bộ lọc trên kho đó lên 65,3\%, tức +28,3. Còn 15,8 thay đổi cả kho lẫn bộ lọc. \mo{PL A}
+\them{Vậy số nào công bằng hơn? Tùy câu hỏi. Muốn biết \textit{hệ} nào tốt hơn: +17,4 của ViLexGraph so với lọc văn bản trên kho gốc. Muốn biết \textit{thông tin phiên bản} đáng bao nhiêu khi mọi thứ khác giữ nguyên: +28,3.}
+\hoi{ViLexGraph chỉ hơn hệ lọc phiên bản 1,6 điểm, vậy đóng góp thật là gì?}
+Đúng, chênh lệch đó chưa có ý nghĩa thống kê. Hệ lọc phiên bản cũng dùng \textit{kho phiên bản do nhóm dựng}; nó là một mức trong thang lọc của khóa luận, không phải hệ có sẵn bên ngoài. Hai hệ cùng cho thấy luận điểm chính: lọc theo phiên bản là yếu tố quyết định. Phần thêm của ViLexGraph là lan truyền, tác dụng nằm ở nhóm bị bãi bỏ qua cấp trên: dùng lời văn đã hết hiệu lực 0/8 so với 4/8.
+\hoi{Không có ý nghĩa thống kê nghĩa là hai hệ bằng nhau?}
+Không. Nghĩa là dữ liệu chưa đủ để kết luận khác nhau. Ở r1 hai hệ chỉ khác điểm ở 9 mẫu, nên lực kiểm định thấp cho chênh lệch nhỏ.
+\hoi{Vì sao bootstrap theo điều khoản?}
+Các mẫu cùng điều khoản dùng chung câu hỏi, không độc lập. Bốc theo mẫu sẽ làm khoảng tin cậy hẹp giả tạo.
+\hoi{Vì sao dùng Holm? Có áp dụng cho mọi phép so không?}
+Để kiểm soát sai lầm khi làm nhiều kiểm định. Áp cho họ C (3 phép) và họ S (6 phép). Các phép so khác, kể cả đối chứng ba bộ lọc và lời nhắc riêng, chỉ báo khoảng tin cậy mô tả, không nhận là kiểm định đã hiệu chỉnh.
+\hoi{Nhiệt độ 0 sao hai lượt vẫn khác nhau?}
+Dịch vụ mô hình không bảo đảm trả kết quả giống hệt dù nhiệt độ 0 và cố định seed. Khi so 100 mẫu, r1 và r2 trùng nguyên văn 67. Điểm số vẫn ổn định: lệch tối đa 0,010 ở bảy hệ của lượt chính.
+\hoi{Hai lượt chạy có phải hai lần kiểm chứng độc lập?}
+Không. Lượt r2 dùng lại kết quả truy xuất, chỉ đo dao động của bước sinh.
+\hoi{Vì sao WV của ViLexGraph bằng 0? Có đáng ngờ không?}
+Bộ lọc đã loại phiên bản khác của cùng điều khoản khỏi ngữ cảnh, nên mô hình gần như không có gì để trích nhầm. WV = 0 chỉ nghĩa là bộ chấm \textit{không tìm thấy} đoạn đặc trưng của phiên bản khác trong 257 mẫu; nó có thể bỏ sót lời văn được diễn đạt lại, và phụ thuộc kho có đủ phiên bản hay không.
+\hoi{Versioned RAG có WV chỉ 5,4\%, vậy cũng tốt?}
+WV thấp vì nó hay từ chối: báo hết hiệu lực sai 87/289 lần. Không trả lời thì không trích nhầm. Vì vậy phải đọc WV cùng Accuracy.
+\hoi{Vì sao dùng so khớp chuỗi, không dùng LLM làm giám khảo?}
+So khớp chuỗi lặp lại được và phân biệt được khác biệt một vài chữ giữa hai phiên bản, đúng thứ cần đo. LLM chấm có thể bỏ qua khác biệt nhỏ và cho kết quả khác nhau giữa các lần. Người chấm trùng bộ chấm 96/100 câu, cả 4 câu khác đều do bộ chấm chặt hơn.
+\hoi{TV-Recall@10 của ViLexGraph thấp hơn hệ có reranker, sao?}
+Đúng: 71,1 so với 72,3\%. Hệ có reranker tìm giỏi hơn một chút nhưng để lẫn nhiều phiên bản, nên trả lời chỉ đạt 45,7\% (53,4\% với lời nhắc riêng). Có căn cứ đúng chưa đủ, ngữ cảnh còn phải \textit{sạch}.
+\hoi{Sao không thêm reranker vào ViLexGraph?}
+Chưa thử. Trên máy của nhóm mất khoảng 235 giây mỗi câu. Có thể giúp nhóm 38 mẫu thiếu căn cứ. Đây là hướng phát triển đã nêu.
+\hoi{So sánh có công bằng với Versioned RAG không, khi lời nhắc viết cho hệ của nhóm?}
+Nhóm cũng lo điều đó nên soạn lời nhắc riêng cho nó trên tập phát triển, thử bốn phương án rồi chọn bản tốt nhất. ViLexGraph vẫn hơn 20,3 điểm; so với bản có reranker là 13,2 điểm. \mo{PL N}
+\hoi{Tập phát triển chọn mô hình khi đã có sẵn phiên bản đúng, có thiên vị cho ViLexGraph?}
+Có phần gần với đầu vào của ViLexGraph hơn. Khóa luận nêu rõ điều này và đó là lý do soạn thêm lời nhắc riêng.
+\hoi{Accuracy ở nhóm đối chứng chỉ khoảng 50\%, sao điều khoản không đổi mà vẫn sai nhiều?}
+21 câu sai của 41 mẫu đối chứng giữa khoảng (r1): 10 do không tìm được căn cứ, 10 do lỗi sinh, 1 do báo nhầm hết hiệu lực. Không liên quan đến phiên bản. Bộ lọc không giúp tìm giỏi hơn khi không có phiên bản để nhầm. \mo{PL M}
+
+\needspace{9\baselineskip}
+\section{Bãi bỏ: chủ đề dễ bị hỏi sâu nhất}
+\hoi{Vì sao nhận biết bãi bỏ kém như vậy?}
+Hai nguyên nhân. Một nửa số mẫu (11/22) không có lệnh bãi bỏ trong ngữ cảnh. Trong 11 mẫu có lệnh, mô hình vẫn trả lời nội dung ở 7 mẫu, vì câu hỏi chỉ nêu nội dung và có quy định khác trông trả lời được. Khi thêm tên điều khoản vào câu hỏi, số đúng tăng từ 5 lên 9/22. \mo{PL Z}
+\hoi{Versioned RAG nhận đúng 12/22, hơn hẳn 5/22. Vậy nó tốt hơn ở điểm này?}
+Về recall thì hơn, nhưng precision chỉ 12,1\%: nó báo hết hiệu lực 99 lần, đúng 12. ViLexGraph báo 10 lần, đúng 5. Với lời nhắc riêng, Versioned RAG hết báo sai nhưng cũng nhận đúng 0/22. Nó có xu hướng từ chối, không phải nhận ra bãi bỏ. \mo{PL C, I}
+\hoi{Hệ biết điều khoản đã bị loại bởi bộ lọc, sao không báo luôn?}
+Đúng là hướng khả thi: so kết quả trước và sau lọc để phát hiện điều khoản khớp nhất đã hết hiệu lực. Khó ở chỗ câu hỏi không nói đang hỏi điều khoản nào; điều khoản khớp nhất có thể chỉ là quy định cũ đã có bản thay. Báo ẩu sẽ lặp lại lỗi của Versioned RAG. Hướng của nhóm là tách hai trường: ``điều khoản gốc còn hay hết'' và ``quy định đang áp dụng''.
+\hoi{Trả lời bằng quy định thay thế có phải là sai không?}
+Với người muốn biết hiện nay áp dụng gì thì có thể hữu ích. Trong 17 câu bị chấm sai loại này, người chấm thấy 2 câu đúng đầy đủ nhờ quy định khác còn hiệu lực, 3 câu đúng một phần. Nhưng bộ dữ liệu hỏi về điều khoản gốc, nên bỏ sót việc nó đã bị bãi bỏ vẫn là thiếu sót.
+\hoi{Lan truyền chỉ +1,0 điểm, có cần không?}
+Cần cho tính đúng đắn. Nó chỉ tác động 41/311 mẫu nên trung bình nhỏ, nhưng ở 8 mẫu bãi bỏ qua cấp trên, số câu dùng luật đã hết hiệu lực giảm từ 4 xuống 0. Trong kho có 14.157 đơn vị thuộc loại này. Tám điều khoản là quá ít để khái quát, nhóm chỉ mô tả. \mo{PL B}
+
+\needspace{9\baselineskip}
+\section{Mẫu 23 câu, lĩnh vực và tổng quát hóa}
+\hoi{Trên mẫu 23 câu, ViLexGraph chỉ đúng 4/23, bằng Hybrid RAG. Phương pháp thất bại?}
+Con số 4/23 chấm riêng phần lời đáp. Lời nhắc yêu cầu để \textit{trống} khi hết hiệu lực, còn người chấm yêu cầu lời đáp \textit{nói rõ}, nên cả hai hệ được 0/18 ở nhóm này. Nếu xét cả ba trường lời đáp, trạng thái và căn cứ, ViLexGraph đạt 6/23, Hybrid RAG 4/23. Nhìn vào lỗi mà khóa luận nhắm tới, ViLexGraph trích lời văn cũ 0/18, Hybrid RAG 15/18. Tuy vậy đây là thiếu sót thật về trải nghiệm: để trống thì người dùng không hiểu vì sao.
+\hoi{Mẫu đó có chứng minh lọc phiên bản hơn lọc văn bản?}
+Không. 17/18 văn bản đã hết hiệu lực toàn bộ nên lọc văn bản cũng đủ; hai cách cho kết quả tương đương. Muốn kiểm phải lấy khoản đã bị sửa trong văn bản \textit{còn hiệu lực}.
+\hoi{Hệ có dùng được cho lĩnh vực khác, nước khác không?}
+Lĩnh vực: phương pháp không có thành phần riêng theo lĩnh vực; trên 13 mẫu thuế, ViLexGraph đúng 11, Hybrid RAG 4--5, nhưng chỉ có 7 điều khoản nên chỉ để minh họa. Nước khác: phần lọc và lan truyền dùng lại được nếu có khoảng hiệu lực; phần quy tắc đọc lệnh phải viết lại.
+\hoi{Hồi tố và nguyên tắc có lợi cho người vi phạm thì sao?}
+Ngoài phạm vi. Hệ trả lời theo nguyên tắc chung ở Điều 58. Trường hợp có hiệu lực trở về trước, ngày hành vi chưa đủ để chọn quy định. Đề cương có nhóm này (T5) nhưng nhóm chưa tìm được trường hợp đạt tiêu chí.
+
+\needspace{9\baselineskip}
+\section{Triển khai, đạo đức, làm việc nhóm}
+\hoi{Hệ trả lời sai thì ai chịu trách nhiệm?}
+Hệ là công cụ nghiên cứu, không thay tư vấn pháp lý. Vì vậy mỗi câu trả lời kèm căn cứ để người dùng kiểm tra lại.
+\hoi{Dữ liệu có vấn đề bản quyền hay riêng tư không?}
+Văn bản quy phạm pháp luật không thuộc phạm vi bảo hộ quyền tác giả (khoản 2 Điều 15 Luật Sở hữu trí tuệ). Phiếu gốc của người gán nhãn không đi kèm bản phát hành.
+\hoi{Nhóm dùng AI đến mức nào?}
+Trong dữ liệu: viết câu hỏi, chọn đoạn đáp án, sàng lọc sơ bộ; người quyết định cuối. Trong hệ thống: LLM sinh câu trả lời, còn trích lệnh và tính hiệu lực dùng quy tắc. \textit{Nếu nhóm có dùng AI để hỗ trợ viết mã hoặc soạn thảo, hãy trả lời đúng thực tế.}
+\hoi{Kết quả có tái lập được không?}
+Bảng chính tính lại được từ dự đoán đã lưu bằng \texttt{vilexgraph evaluate --table}. Khi soạn tài liệu này, mình đã chạy lại cả r1 và r2 và các số khớp với khóa luận. Sinh lại từ đầu có thể khác nhẹ do dịch vụ mô hình.
+\hoi{Hai thành viên phân công thế nào?}
+\textit{Tự chuẩn bị theo thực tế.} Mỗi người nên trả lời được cả phần của người kia ở mức một phút.
+\hoi{Nếu có thêm sáu tháng, làm gì trước?}
+(1) Tập câu hỏi mới có đáp án lập từ nguồn, ưu tiên khoản bị sửa trong văn bản còn hiệu lực. (2) Kiểm tra trạng thái bãi bỏ trước khi sinh. (3) Giảm hàng đợi lệnh chưa áp. Lý do xếp (1) đầu tiên: nó trả lời trực tiếp hạn chế lớn nhất về độ tin cậy.
+
+\needspace{9\baselineskip}
+\section{Câu hỏi khó, dễ làm mất bình tĩnh}
+\hoi{Tóm lại đây chỉ là một câu WHERE trong SQL?}
+Lúc truy vấn thì đúng, và đơn giản là ưu điểm. Phần khó là tạo ra dữ liệu cho câu WHERE đó: đọc 56.624 lệnh, dựng 1.477.107 phiên bản, lan truyền qua cây, rồi chứng minh bằng thực nghiệm rằng nó đáng 28,3 điểm so với cách lọc sẵn có.
+\hoi{Kết quả hiển nhiên: lọc đúng thì phải tốt hơn. Cần gì nghiên cứu?}
+Hướng thì đoán được, độ lớn thì không. Trước khi đo, nhóm không biết lọc văn bản đã đủ chưa, mô hình có tự chọn được không, duyệt đồ thị có giúp không. Kết quả cho thấy hai cách thường dùng (lọc văn bản, đưa ngày cho mô hình) còn cách xa, và một thành phần được kỳ vọng thì không giúp.
+\hoi{Đã xem kết quả thử trước, sao tin được là không chỉnh cho đẹp?}
+Không thể chứng minh tuyệt đối, nên nhóm gọi là hậu kiểm. Điều kiểm tra được: cấu hình chọn trên tập phát triển tách biệt và niêm phong trước khi chạy; nhóm công bố cả kết quả bất lợi (S5, mở rộng, kiểm chứng, bãi bỏ, 4/23).
+\hoi{Mệnh đề 1 tầm thường quá?}
+Chứng minh ngắn vì đó là lập luận khái niệm. Giá trị nằm ở hệ quả: nó chỉ ra thiếu thông tin nào thì không mô hình nào bù được, và Bảng 3.4 đo xem điều đó xảy ra nhiều đến đâu.
+\hoi{Một câu hỏi mà bạn không biết câu trả lời.}
+Nói: ``Dạ, phần này nhóm em chưa kiểm tra nên không dám khẳng định. Theo kết quả hiện có thì\ldots{} Nhóm em xin ghi nhận để bổ sung.'' Sau đó dừng.
+
+\chapter{Bảng tra nhanh trước giờ bảo vệ}
+\section{Mười hai con số phải thuộc}
+\begin{center}\begin{tabular}{@{}ll@{}}\toprule
+17.333 & văn bản trong kho\\
+1.477.107 (21.734) & phiên bản (từ bản thứ hai trở đi)\\
+21.892 / 56.624 & lệnh đã áp / trích được; chưa áp 61,3\%\\
+196 / 706 / 311 / 122 & câu hỏi / mẫu / mẫu chính / cặp\\
+26,1--30,7\% & nhầm phiên bản của các hệ không xét thời gian\\
+96,1 và 45,3\% & oracle đúng phiên bản và phiên bản cuối\\
+29,6 / 49,2 / 65,0 / 66,6\% & Hybrid / lọc văn bản / lọc phiên bản / ViLexGraph\\
++37,0 [31,1; 42,9] & so với Hybrid RAG\\
++28,3 [23,5; 33,1] & chỉ đổi bộ lọc, cùng kho\\
++1,6 [$-$0,3; 3,5], $p=0{,}118$ & so với lọc phiên bản, chưa có ý nghĩa thống kê\\
+6 / 37 / 80 trên 122 & cặp đúng cả hai ngày: Hybrid / lọc văn bản / ViLexGraph\\
+5/22; 7/11 & nhận đúng bãi bỏ; có lệnh mà vẫn sai\\\bottomrule\end{tabular}\end{center}
+
+\section{Những cặp số dễ nhầm}
+
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}L@{}}\toprule
+\textbf{Cặp} & \textbf{Khác nhau ở đâu}\\\midrule
+49,2 và 37,0 & Cùng lọc ngày văn bản; kho gốc và kho phiên bản\\
+65,0 và 65,3 & Cùng cấu hình; hai đợt sinh (202 và 203 mẫu)\\
+66,6 và 66,2 & 66,6 là ViLexGraph r1. 66,2 vừa là ViLexGraph r2, vừa là nhánh ``có lan truyền'' ở r1 của phép ba bộ lọc\\
+77,5 $\to$ 81,4 và 71,1 & Có căn cứ đúng trong \textit{lời nhắc}; có trong \textit{10 kết quả đầu}\\
+61,3\% và 62,2\% & Lệnh \textit{chưa} áp; cặp của cổng \textit{tìm lại được}\\
+58/60 và 27/31 & Hai mẫu kiểm khác nhau, không gộp\\
+0,970 và 0,356 & $\kappa$ không tính và có tính nhãn ``không rõ''\\
+5/22 và 11/22 & Kết luận đúng; có lệnh bãi bỏ trong ngữ cảnh\\
+22.550 và 17.333 & Bản chụp 12/09 để đo hiện tượng; kho cuối 17/09\\
+4/23 và 6/23 & Mẫu 23 câu, ViLexGraph: chỉ chấm lời đáp; xét cả lời đáp, trạng thái và căn cứ\\
+311 và 313 & Giữa khoảng; sát ngày thay đổi\\\bottomrule
+\end{tabularx}
+
+\section{Nói thế này, đừng nói thế kia}
+
+\begin{tabularx}{\linewidth}{@{}LL@{}}\toprule
+\textbf{Tránh} & \textbf{Nên nói}\\\midrule
+``Tăng 37\%'' & ``Tăng 37 điểm phần trăm''\\
+``Chưa ai làm'' & ``Trong các công trình đã khảo sát, nhóm chưa thấy''\\
+``Hệ không bao giờ nhầm phiên bản'' & ``Bộ chấm không phát hiện đoạn của phiên bản khác trong 257 mẫu''\\
+``ViLexGraph tốt nhất trong mọi hệ'' & ``Cao nhất về Accuracy; so với lọc phiên bản, chênh lệch chưa có ý nghĩa thống kê''\\
+``Đồ thị giúp tăng 37 điểm'' & ``Đồ thị cung cấp khoảng hiệu lực; riêng việc đổi bộ lọc đáng 28,3 điểm''\\
+``Hai hệ bằng nhau'' (khi KTC chứa 0) & ``Chưa đủ bằng chứng để nói khác nhau''\\
+``26\% câu hỏi thực tế bị sai'' & ``Trên bộ dữ liệu cố ý hỏi quanh các lần thay đổi''\\
+``Đã kiểm chứng độc lập'' & ``Có gán nhãn độc lập; đánh giá vẫn là hậu kiểm''\\\bottomrule
+\end{tabularx}
+
+\section{Thuật ngữ}
+\begin{small}\begin{longtable}{@{}P{3.7cm}P{11.6cm}@{}}\toprule\endhead\bottomrule\endfoot
+Đơn vị $u$ & Chương, điều, khoản, điểm; một nút trên cây\\
+Phiên bản $v$, $W_v$ & Lời văn của đơn vị trong một giai đoạn; khoảng hiệu lực cục bộ của nó\\
+Lineage & Chuỗi phiên bản của một điều khoản; đơn vị bốc mẫu của bootstrap\\
+$\Eff(v)$, $\Cov(u)$ & Khoảng hiệu lực thực sau lan truyền; khoảng thời gian đơn vị còn được phủ\\
+$\mathcal V_t$, $\mathcal A_t$ & Phiên bản có hiệu lực tại $t$; lệnh đã có hiệu lực tính đến $t$\\
+Tầng A, tầng B & Kho văn bản gốc kèm lệnh; kho phiên bản\\
+\texttt{rel\_up} & Tìm lệnh nhắm vào điều khoản và mọi cấp trên của nó\\
+Hạt giống $n_s$ & Kết quả BM25 chưa lọc dùng làm điểm xuất phát, 5\\
+Oracle & Thử nghiệm đưa sẵn căn cứ đúng, để biết cận trên\\
+Ablation & Tắt từng thành phần để đo đóng góp\\
+r1, r2 & Hai lượt sinh, cùng kết quả truy xuất\\
+G4 & Lượt thử trước khi rà nhãn, 722 mẫu\\
+C1--C3, S1--S6 & Hai họ phép so có hiệu chỉnh Holm. C1 Hybrid; C2 bỏ mở rộng; C3 bỏ kiểm chứng; S1 RAG-Fusion + HyDE; S2 PPR; S3 Versioned; S4 lọc văn bản; S5 lọc phiên bản; S6 Versioned + Reranker\\
+Hậu kiểm (post hoc) & Phân tích làm sau khi đã thấy một phần kết quả\\
+\end{longtable}\end{small}
+
+\section{Những chỗ nên thống nhất trước khi bảo vệ}
+Mình thấy các điểm này khi đối chiếu khóa luận, slide và kho mã. Chưa sửa gì, nhóm tự quyết định.
+\begin{enumerate}
+\item \textbf{Bộ dữ liệu công khai hay nội bộ.} Khóa luận (Mục 4.6 và Phụ lục B) ghi ViLexTime ``được lưu nội bộ'' và việc công bố cần người gán nhãn đồng ý. Trong khi đó tệp \texttt{dataset/vilextime.jsonl} trên GitHub đang mở được khi không đăng nhập (kiểm tra ngày 31/12/2026), kèm giấy phép CC BY 4.0. Cần xác nhận đã có sự đồng ý và chọn một cách nói.
+\item \textbf{Thư mục \texttt{repro/}.} Phụ lục B hướng dẫn chạy \texttt{repro/rescore.py}, nhưng kho mã hiện không có thư mục này. Bản dùng được là \texttt{vilexgraph evaluate --table}.
+\item \textbf{Mã băm siêu dữ liệu.} Tệp \texttt{vilextime\_meta.jsonl} trong kho có mã băm khác bản in ở Phụ lục B. \texttt{dataset/README.md} đã giải thích là do bỏ trường \texttt{review}. Mã băm của tệp dữ liệu chính thì khớp.
+\item \textbf{Tên hệ.} Slide ghi ``Hybrid RAG + lọc văn bản'', khóa luận ghi ``Hybrid RAG + lọc ngày văn bản''. Là cùng một hệ.
+\item \textbf{Cách viết số.} Khóa luận viết 0,666, slide viết 66,6\%.
+\item \textbf{Hồ sơ phân xử.} Phụ lục B tự ghi còn thiếu thông tin về người nhập kết quả của luật sư vào Excel. Nên chuẩn bị câu trả lời.
+\end{enumerate}
+
+\section{Danh sách kiểm tra ngày bảo vệ}
+\begin{itemize}[label=$\square$]
+\item Tập nói có bấm giờ ít nhất ba lần, trong đó một lần với người ngoài nhóm đặt câu hỏi.
+\item Mỗi người tự trả lời miệng được 10 câu: 28,3 và 15,8; đồ thị để làm gì; 1,6 điểm; bãi bỏ 5/22; vòng tròn dữ liệu; $\kappa$ 0,356; 61,3\%; hậu kiểm; 196 câu; 4/23.
+\item Vẽ lại được bằng tay: hai khoảng nửa mở của khoản 1 Điều 9 và phép giao ở Điều 8, khoản 4.
+\item Nhớ vị trí phụ lục A, D, F, G, Z trong tệp slide; thử nhảy từ mục lục phụ lục.
+\item Mở sẵn bản demo ngoại tuyến \texttt{demo/ViLexGraph.html}, phòng khi mất mạng.
+\item Mang bản in khóa luận, đánh dấu Bảng 6.3, Hình 6.2, Bảng 6.6, Bảng 6.10 và Bảng D.1.
+\end{itemize}
+\end{document}
