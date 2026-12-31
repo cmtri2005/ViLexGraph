@@ -2,44 +2,45 @@ import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 mkdirSync("test-results", { recursive: true });
+// TEST_URL kiểm tra bản đã deploy, mặc định là tệp offline.
+const url =
+  process.env.TEST_URL ||
+  new URL("../../ViLexGraph.html", import.meta.url).href;
 const browser = await chromium.launch({
   executablePath: process.env.BROWSER_PATH || undefined,
 });
 try {
-  const page = await browser.newPage({ offline: true });
-  page.setDefaultTimeout(3500);
   const errors = [];
-  page.on("pageerror", (e) => {
-    errors.push(e);
-    console.log(e);
-  });
-  page.on("request", (r) => {
-    if (r.url().startsWith("http")) errors.push(r.url());
-  });
-  const button = (name) => page.getByRole("button", { name, exact: true });
-  const click = (name) => button(name).first().click();
-  const has = async (s) =>
-    page.getByText(s, { exact: false }).first().waitFor();
-  const snap = async (name, w) => {
-    await page.evaluate(() => document.fonts.ready);
-    const [actual, h] = await page.evaluate(() => [
-      document.documentElement.scrollWidth,
-      document.documentElement.scrollHeight,
-    ]);
-    console.log(name, w, actual, h);
-    assert(actual <= w + 1);
-    await page.screenshot({
-      path: "test-results/" + name + "-" + w + ".png",
-      fullPage: true,
+  const run = async ([width, height]) => {
+    const page = await browser.newPage({ offline: url.startsWith("file:") });
+    page.setDefaultTimeout(8000);
+    page.on("pageerror", (e) => {
+      errors.push(e);
+      console.log(e);
     });
-  };
-  for (const [width, height] of [
-    [1366, 768],
-    [390, 844],
-    [1440, 900],
-  ]) {
+    page.on("request", (r) => {
+      if (r.url().startsWith("http") && !r.url().startsWith(url))
+        errors.push(r.url());
+    });
+    const button = (name) => page.getByRole("button", { name, exact: true });
+    const click = (name) => button(name).first().click();
+    const has = async (s) =>
+      page.getByText(s, { exact: false }).first().waitFor();
+    const snap = async (name, w) => {
+      await page.evaluate(() => document.fonts.ready);
+      const [actual, h] = await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        document.documentElement.scrollHeight,
+      ]);
+      console.log(name, w, actual, h);
+      assert(actual <= w + 1);
+      await page.screenshot({
+        path: "test-results/" + name + "-" + w + ".png",
+        fullPage: true,
+      });
+    };
     await page.setViewportSize({ width, height });
-    await page.goto(new URL("../../ViLexGraph.html", import.meta.url).href);
+    await page.goto(url);
     await has("Tra cứu pháp luật theo ngày");
     await snap("home", width);
     await click("Xem câu trả lời");
@@ -100,6 +101,12 @@ try {
     await click("Tập chính");
     await has("311 mẫu · 155");
     await page.locator(".search input").fill("tai lieu giao duc");
+    const [icon, field] = await Promise.all(
+      [".search svg", ".search input"].map((s) =>
+        page.locator(s).boundingBox(),
+      ),
+    );
+    assert(icon.x + icon.width <= field.x, "search icon must sit beside input");
     await snap("library", width);
     await page.locator(".item button").first().click();
     await has("Đáp án tham chiếu");
@@ -119,7 +126,14 @@ try {
     await has("Đáp án tham chiếu");
     await click("So sánh theo ngày");
     await has("Cùng phiên bản");
-  }
+  };
+  await Promise.all(
+    [
+      [1366, 768],
+      [390, 844],
+      [1440, 900],
+    ].map(run),
+  );
   assert.deepEqual(errors, []);
   console.log("PASS");
 } finally {

@@ -1,5 +1,7 @@
 # ViLexGraph · Bản giao diện phục vụ bảo vệ
 
+Bản trực tuyến: <https://vilexgraph.vercel.app>.
+
 Mở **ViLexGraph.html** ở thư mục ngay phía trên bằng Chrome hoặc Edge. Tệp đã chứa giao diện, font chữ và dữ liệu. Không cần mạng, API key, Python hay máy chủ khi trình diễn. Liên kết ngoài đến VBPL cần mạng.
 
 ## Kịch bản trình diễn
@@ -35,6 +37,16 @@ npm test
 ~~~
 
 Build tạo dist/ cho máy chủ tĩnh và ../ViLexGraph.html cho trình diễn ngoại tuyến. Cảnh báo chunk lớn do đóng gói cả bộ mẫu. Playwright chỉ cần cài Chromium một lần. Nếu đã có Chromium, đặt biến BROWSER_PATH trỏ đến tệp thực thi. Ảnh kiểm thử được ghi vào test-results/.
+
+## Deploy
+
+Dự án `vilexgraph` trên Vercel không nối với GitHub, nên push không tự cập nhật trang. Cần đăng nhập Vercel và chạy `npx vercel@latest link` một lần, rồi mỗi lần cập nhật:
+
+~~~sh
+npx vercel@latest build --prod
+npx vercel@latest deploy --prebuilt --prod
+TEST_URL=https://vilexgraph.vercel.app/ npm test
+~~~
 
 ## Tài liệu bàn giao
 
