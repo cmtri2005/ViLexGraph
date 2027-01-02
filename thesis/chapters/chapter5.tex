@@ -162,7 +162,7 @@ Tầng A là kho văn bản gốc và tầng B là kho phiên bản (Mục~\ref{
 
 \paragraph{Các hệ có bộ lọc.} \SysDocDate{} giữ nguyên \SysHybrid{} và chỉ nhận đơn vị lời văn thuộc văn bản còn hiệu lực tại mốc hỏi, cùng các lệnh đã bắt đầu có hiệu lực ($\mathcal{C}_t^{\mathrm{doc}}$, Mục~\ref{sec:kg-pipeline}). \SysVerFilter{} dùng tầng B và lọc theo khoảng $W_v$ của từng phiên bản ($\mathcal{C}_t^{\mathrm{ver}}$). Khác với \SysVer{}, hệ này không ghi khoảng hiệu lực vào lời nhắc. \SysOurs{} lọc theo khoảng sau lan truyền ($\mathcal{C}_t^{\mathrm{prop}}$), rồi thêm bước mở rộng đồ thị và kiểm chứng.
 
-\paragraph{\SysQE{}.} Hệ dùng câu hỏi gốc, ba cách diễn đạt lại và một đoạn trả lời giả định làm năm truy vấn. Mỗi truy vấn chạy cả BM25 và truy xuất dày. Mười danh sách được gộp bằng RRF theo~\eqref{eq:rrf}, với $j$ chạy qua cả mười danh sách. Hai lượt sinh dùng chung phần mở rộng truy vấn.
+\paragraph{\SysQE{}.} Hệ kết hợp RAG-Fusion~\cite{rackauckas2024ragfusion} và HyDE~\cite{gao2023hyde}: câu hỏi gốc, ba cách diễn đạt lại và một đoạn trả lời giả định tạo thành năm truy vấn. Mỗi truy vấn chạy cả BM25 và truy xuất dày. Mười danh sách được gộp bằng RRF theo~\eqref{eq:rrf}, với $j$ chạy qua cả mười danh sách. Hai lượt sinh dùng chung phần mở rộng truy vấn.
 
 \paragraph{\SysPPR{}.} Hệ lấy 20 kết quả đầu của \SysHybrid{}, tức không lọc thời gian, làm hạt giống. Gọi danh sách này là $R'_{20}$; trọng số hạt giống tỷ lệ nghịch với thứ hạng, $p_0(u) \propto \sum_{r:\,R'_{20}[r] = u} 1/r$. Trên đồ thị con gồm cây điều khoản và cạnh lệnh--đích quanh hạt giống (2 bước; mỗi nút lấy đơn vị cấp trên, tối đa 3 đơn vị cấp dưới đầu tiên và 3 lệnh), điểm PPR được tính bằng lặp lũy thừa
 \begin{equation}

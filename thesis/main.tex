@@ -89,6 +89,10 @@
 \DefineBibliographyStrings{english}{and={và}}
 \DefineBibliographyStrings{english}{pages={trang}}
 \DefineBibliographyStrings{english}{in={trong}}
+\DefineBibliographyStrings{english}{volume={tập}, jourvol={tập}, number={số}, jourser={tùng thư}, editor={biên tập}, editors={biên tập}}
+% Không viết hoa "trong" sau tên bài kết thúc bằng dấu hỏi; không dãn cách URL khi căn lề.
+\DefineBibliographyExtras{english}{\DeclareCapitalPunctuation{.}}
+\renewcommand*{\bibfont}{\normalsize\raggedright}
 \DefineBibliographyStrings{english}{page={trang}, url={[Trực tuyến]\adddot\addspace Địa chỉ}}
 % Mục đã có DOI thì không in thêm URL.
 \AtEveryBibitem{\iffieldundef{doi}{}{\clearfield{url}}}

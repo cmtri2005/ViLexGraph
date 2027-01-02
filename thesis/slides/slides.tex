@@ -8,6 +8,8 @@
 \renewcommand{\mathrm}{\mathsf} % chữ đứng trong công thức không chân, như phần còn lại
 \usepackage[backend=biber,style=ieee,sorting=none,maxbibnames=3,minbibnames=1,doi=false,isbn=false,url=false]{biblatex}
 \DefineBibliographyStrings{english}{andothers={và các cộng sự},and={và},pages={trang},in={trong}}
+\DefineBibliographyStrings{english}{volume={tập}, jourvol={tập}, number={số}, jourser={tùng thư}, editor={biên tập}, editors={biên tập}}
+\DefineBibliographyExtras{english}{\DeclareCapitalPunctuation{.}}
 \DeclareFieldFormat{titlecase}{#1}
 \DeclareFieldFormat{sentencecase}{#1}
 \AtEveryBibitem{\clearname{editor}\clearlist{publisher}\clearlist{location}\clearfield{series}\clearfield{eprintclass}}
