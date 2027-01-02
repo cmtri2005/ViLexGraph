@@ -3,11 +3,11 @@
 
 \section{Bối cảnh và lý do chọn đề tài}
 
-Hệ thống văn bản quy phạm pháp luật Việt Nam thay đổi liên tục. Một nghị định có thể trải qua nhiều lần sửa đổi. Ngay trong một khoản, việc viết lại lời văn, bổ sung nội dung, thay một cụm từ hoặc bãi bỏ cả khoản đều có mốc hiệu lực riêng. Đợt sắp xếp bộ máy nhà nước năm 2025 kéo theo việc sửa đổi, thay thế hàng loạt văn bản, làm cho số phiên bản cùng tồn tại trong kho dữ liệu pháp luật càng tăng. Theo nguyên tắc áp dụng tại Luật Ban hành văn bản quy phạm pháp luật~\cite{luat642025}, văn bản được áp dụng đối với hành vi, sự kiện xảy ra tại thời điểm văn bản đó đang có hiệu lực. Vì vậy, cùng một câu hỏi pháp lý có thể có các câu trả lời khác nhau tùy theo \emph{thời điểm} phát sinh sự việc.
+Một văn bản quy phạm pháp luật có thể được sửa đổi nhiều lần, và mỗi lần viết lại lời văn, bổ sung nội dung, thay một cụm từ hoặc bãi bỏ một khoản đều có ngày hiệu lực riêng. Trong kho văn bản trung ương mà khóa luận thu thập, 21.014 điều khoản có từ hai phiên bản trở lên (Chương~\ref{chap:kg}). Theo nguyên tắc áp dụng tại Luật Ban hành văn bản quy phạm pháp luật~\cite{luat642025}, văn bản được áp dụng đối với hành vi, sự kiện xảy ra tại thời điểm văn bản đó đang có hiệu lực. Vì vậy, cùng một câu hỏi pháp lý có thể có các câu trả lời khác nhau tùy theo \emph{thời điểm} phát sinh sự việc.
 
-Các hệ thống hỏi đáp sử dụng mô hình ngôn ngữ lớn kết hợp với kỹ thuật sinh văn bản có hỗ trợ truy xuất (RAG)~\cite{lewis2020rag} đang được dùng ngày càng nhiều để tra cứu pháp luật. Phần lớn các kiến trúc RAG coi kho tri thức là tĩnh và chỉ xét một lời văn cho mỗi điều khoản. Khi điều khoản có nhiều phiên bản, hệ thống có thể tìm đúng điều khoản và dẫn đúng số hiệu nhưng trích lời văn của phiên bản chưa có hiệu lực hoặc đã hết hiệu lực tại thời điểm được hỏi. Khóa luận gọi đây là \emph{lỗi sai phiên bản}. Người đọc khó nhận ra lỗi vì câu trả lời vẫn mạch lạc và có trích dẫn.
+Các hệ thống hỏi đáp sử dụng mô hình ngôn ngữ lớn kết hợp với kỹ thuật sinh văn bản có hỗ trợ truy xuất (Retrieval-Augmented Generation, RAG)~\cite{lewis2020rag} cho phép tra cứu pháp luật bằng ngôn ngữ tự nhiên. Kiến trúc RAG thông thường xếp hạng văn bản theo mức độ liên quan đến câu hỏi và không xét ngày hiệu lực. Khi điều khoản có nhiều phiên bản, hệ thống có thể tìm đúng điều khoản và dẫn đúng số hiệu nhưng trích lời văn của phiên bản chưa có hiệu lực hoặc đã hết hiệu lực tại thời điểm được hỏi. Khóa luận gọi đây là \emph{lỗi sai phiên bản}. Người đọc khó nhận ra lỗi vì câu trả lời vẫn mạch lạc và có trích dẫn. Câu trả lời vốn đúng khi đăng cũng có thể lạc hậu khi luật thay đổi: trong 78.361 câu trả lời tư vấn pháp luật tiếng Việt xác định được căn cứ, Bui và Tran Minh~\cite{bui2026vlo} thấy 36\% dẫn ít nhất một luật không còn hiệu lực tại thời điểm khảo sát.
 
-Ví dụ, khoản~1 Điều~13 Nghị định 62/2015/NĐ-CP quy định biện pháp bảo đảm, cưỡng chế trong thi hành án dân sự phải tương ứng với nghĩa vụ và chi phí cần thiết. Nghị định 33/2020/NĐ-CP sửa khoản này, có hiệu lực từ 01/05/2020, bổ sung một ngoại lệ. Với cùng câu hỏi ``biện pháp phải tương ứng với những khoản nào và khi nào được vượt quá'', câu trả lời ngày 30/04/2020 dựa trên lời văn cũ, còn câu trả lời ngày 01/05/2020 phải tính đến ngoại lệ vừa có hiệu lực. Hai phiên bản gần như trùng nhau về lời văn, nên riêng độ tương đồng văn bản chưa cho biết phiên bản nào áp dụng ở mỗi mốc.
+Ví dụ, khoản~1 Điều~13 Nghị định 62/2015/NĐ-CP quy định biện pháp bảo đảm, cưỡng chế trong thi hành án dân sự phải tương ứng với nghĩa vụ và chi phí cần thiết. Nghị định 33/2020/NĐ-CP, có hiệu lực từ 01/05/2020, sửa khoản này và bổ sung thêm một ngoại lệ. Với cùng câu hỏi ``biện pháp phải tương ứng với những nghĩa vụ, chi phí nào và khi nào được vượt quá'', câu trả lời ngày 30/04/2020 dựa trên lời văn cũ, còn câu trả lời ngày 01/05/2020 phải tính đến ngoại lệ vừa có hiệu lực. Hai phiên bản gần như trùng nhau về lời văn, nên riêng độ tương đồng văn bản chưa cho biết phiên bản nào áp dụng ở mỗi mốc.
 
 \section{Phát biểu bài toán}
 
@@ -15,54 +15,56 @@ Khóa luận nghiên cứu bài toán \emph{hỏi đáp pháp luật theo mốc 
 
 \begin{itemize}
   \item \textbf{Đầu vào:} một câu hỏi pháp lý $x$ bằng tiếng Việt và một mốc thời gian áp dụng $t$, tức thời điểm phát sinh hành vi hoặc quan hệ pháp luật cần tra cứu.
-  \item \textbf{Đầu ra:} một câu trả lời $\hat{y}$ kèm tập bằng chứng $\mathcal{B}$. Bằng chứng có thể là lời văn của phiên bản có hiệu lực tại $t$ hoặc lệnh tác động đã có hiệu lực tính đến $t$, chẳng hạn lệnh bãi bỏ làm căn cứ xác định quy định được hỏi đã hết hiệu lực.
+  \item \textbf{Đầu ra:} một câu trả lời $\hat{y}$ kèm tập căn cứ $\mathcal{B}$. Căn cứ có thể là lời văn của phiên bản có hiệu lực tại $t$, hoặc \emph{lệnh tác động} đã có hiệu lực tính đến $t$. Lệnh tác động là câu lệnh sửa đổi, bổ sung, thay thế hay bãi bỏ trong một văn bản, chẳng hạn lệnh bãi bỏ làm căn cứ xác định quy định được hỏi đã hết hiệu lực.
 \end{itemize}
 
-Gọi $\mathcal{V}_t$ là tập phiên bản có hiệu lực tại $t$ và $\mathcal{A}_t$ là tập lệnh tác động có ngày bắt đầu hiệu lực xác định được và không muộn hơn $t$. Mục~\ref{sec:m-retrieval} trình bày điều kiện chọn từng loại bằng chứng. Bài toán có dạng
+Gọi $\mathcal{V}_t$ là tập phiên bản có hiệu lực tại $t$ và $\mathcal{A}_t$ là tập lệnh tác động có ngày bắt đầu hiệu lực xác định được và không muộn hơn $t$. Mục~\ref{sec:m-retrieval} trình bày điều kiện chọn từng loại căn cứ. Bài toán có dạng
 \begin{equation}
 q = (x, t) \longmapsto (\hat{y}, \mathcal{B}), \qquad \mathcal{B} \subseteq \mathcal{V}_t \cup \mathcal{A}_t.
 \label{eq:problem}
 \end{equation}
-Khi giữ nguyên câu hỏi $x$ và thay đổi mốc $t$, tập bằng chứng phù hợp với mốc hỏi có thể thay đổi. Khi đó, hệ thống cũng cần điều chỉnh câu trả lời theo phiên bản áp dụng.
+Khi giữ nguyên câu hỏi $x$ và thay đổi mốc $t$, tập căn cứ hợp lệ có thể thay đổi, và câu trả lời đúng có thể thay đổi theo.
 
 \section{Thách thức}
 
 \begin{itemize}
   \item \textbf{Hiệu lực cấp văn bản không phản ánh hiệu lực cấp điều khoản.} Một văn bản còn hiệu lực vẫn có thể chứa khoản đã bị bãi bỏ. Ngay cả trạng thái ``hết hiệu lực một phần'' cũng chưa cho biết cụ thể khoản nào đã hết hiệu lực.
-  \item \textbf{Câu lệnh sửa đổi có vị trí và phạm vi.} Các câu như ``sửa đổi khoản 2 Điều 5 như sau'' hay ``thay thế cụm từ~\ldots{} tại các Điều 5, 7, 12'' xác định phần văn bản chịu tác động. Phạm vi đó có thể bao gồm cả những đơn vị không được nêu tên. Chẳng hạn, khi một chương bị bãi bỏ, các khoản trong chương cũng hết hiệu lực.
-  \item \textbf{Nhiều phiên bản gần như giống nhau.} Hai phiên bản của một khoản có thể chỉ khác nhau ở một con số hay một thời hạn, nên gần như không thể phân biệt bằng độ tương đồng văn bản.
-  \item \textbf{Thiếu dữ liệu đánh giá.} Trong phạm vi các công trình khảo sát, nhóm chưa tìm thấy bộ dữ liệu tiếng Việt công khai gắn từng câu hỏi với cả mốc thời gian lẫn phiên bản đáp án ở cấp điều khoản.
+  \item \textbf{Lệnh tác động có vị trí và phạm vi riêng.} Các câu như ``sửa đổi khoản 2 Điều 5 như sau'' hay ``thay thế cụm từ~\ldots{} tại các Điều 5, 7, 12'' xác định phần văn bản chịu tác động. Phạm vi đó có thể bao gồm cả những đơn vị không được nêu tên. Chẳng hạn, khi một chương bị bãi bỏ, các khoản trong chương cũng hết hiệu lực.
+  \item \textbf{Nhiều phiên bản gần như giống nhau.} Hai phiên bản của một khoản có thể chỉ khác nhau ở một con số hay một thời hạn, nên độ tương đồng văn bản gần như không phân biệt được.
+  \item \textbf{Thiếu dữ liệu đánh giá.} Trong phạm vi khảo sát, nhóm chưa tìm thấy bộ dữ liệu tiếng Việt gắn từng câu hỏi với cả mốc thời gian lẫn phiên bản đáp án ở cấp điều khoản và có nhãn hiệu lực do người gán. Công trình tiếng Việt gần nhất, ViHERMES~\cite{nguyen2026vihermes}, đã dùng quan hệ sửa đổi giữa các văn bản nhưng chưa xét thời gian có hiệu lực (Mục~\ref{sec:bg-vn}).
 \end{itemize}
 
 \section{Câu hỏi nghiên cứu}
 \label{sec:intro-rq}
 
+Khóa luận trả lời ba câu hỏi nghiên cứu (Research Question, RQ).
+
 \begin{description}
-  \item[RQ1 -- Hạn chế của các phương pháp hiện có.] Các hệ thống RAG không xét đến hiệu lực theo thời gian mắc lỗi sử dụng sai phiên bản quy định pháp luật ở mức độ nào, và việc lựa chọn phiên bản bằng chứng ảnh hưởng như thế nào đến độ chính xác của câu trả lời? Mục tiêu là xác định mức độ nghiêm trọng của bài toán và cho thấy sự cần thiết của việc quản lý phiên bản.
-  \item[RQ2 -- Hiệu quả của phương pháp đề xuất.] Phương pháp \SysOurs{} cải thiện độ chính xác truy xuất và trả lời câu hỏi, giảm tỷ lệ sử dụng sai phiên bản và nâng cao tính nhất quán theo thời gian ở mức độ nào so với các phương pháp RAG đối chứng? Mục tiêu là đánh giá hiệu quả tổng thể của hệ thống đề xuất.
-  \item[RQ3 -- Đóng góp của từng thành phần.] Mức độ chi tiết của bộ lọc thời gian, cơ chế lan truyền hiệu lực, mở rộng bằng chứng trên đồ thị và kiểm chứng trích dẫn ảnh hưởng như thế nào đến hiệu quả của \SysOurs{}? Mục tiêu là xác định thành phần nào thực sự tạo ra sự cải thiện và mức độ đóng góp của từng thành phần.
+  \item[RQ1 -- Hạn chế của các phương pháp hiện có.] Các hệ thống RAG không xét đến hiệu lực theo thời gian mắc lỗi sử dụng sai phiên bản quy định pháp luật ở mức độ nào, và việc lựa chọn phiên bản làm căn cứ ảnh hưởng như thế nào đến độ chính xác của câu trả lời?
+  \item[RQ2 -- Hiệu quả của phương pháp đề xuất.] Phương pháp khóa luận đề xuất, gọi là \SysOurs{}, cải thiện độ chính xác truy xuất và trả lời câu hỏi, giảm tỷ lệ sử dụng sai phiên bản và nâng cao tính nhất quán theo thời gian ở mức độ nào so với các phương pháp RAG đối chứng?
+  \item[RQ3 -- Đóng góp của từng thành phần.] Mức độ chi tiết của bộ lọc thời gian, cơ chế lan truyền hiệu lực, mở rộng căn cứ trên đồ thị và kiểm chứng trích dẫn ảnh hưởng như thế nào đến hiệu quả của \SysOurs{}?
 \end{description}
-Giả thuyết của nhóm là việc mô hình hóa chuỗi phiên bản và hiệu lực ở cấp cấu trúc pháp lý sẽ cải thiện khả năng truy xuất đúng phiên bản so với chỉ lọc theo ngày hiệu lực ở cấp văn bản.
+Giả thuyết chính của nhóm là bộ lọc dựa trên chuỗi phiên bản và hiệu lực ở cấp điều khoản giúp chọn đúng phiên bản nhiều hơn so với bộ lọc chỉ dùng ngày hiệu lực của văn bản.
 
 \section{Mục tiêu, đối tượng, phạm vi và phương pháp nghiên cứu}
 \label{sec:intro-scope}
 
 \subsection{Mục tiêu}
 
-Khóa luận có hai mục tiêu cụ thể.
+Khóa luận có hai mục tiêu cụ thể:
 \begin{enumerate}
-  \item Xây dựng bộ dữ liệu ViLexTime cho hỏi đáp pháp luật theo mốc thời gian, trong đó mỗi câu hỏi gắn với một mốc áp dụng và có bằng chứng ở cấp điều, khoản, điểm.
+  \item Xây dựng bộ dữ liệu ViLexTime cho hỏi đáp pháp luật theo mốc thời gian, trong đó mỗi câu hỏi được đặt ở nhiều mốc áp dụng và mỗi mẫu có căn cứ ở cấp điều, khoản, điểm.
   \item Xây dựng kiến trúc truy xuất tăng cường dựa trên đồ thị tri thức có nhận biết thời gian cho pháp luật Việt Nam, gồm đồ thị phiên bản của văn bản, truy xuất có ràng buộc hiệu lực, truy xuất lai, mở rộng theo đồ thị và kiểm chứng trích dẫn.
 \end{enumerate}
-Trong tên đề tài, ``truy xuất tăng cường'' chỉ kỹ thuật sinh văn bản có hỗ trợ truy xuất (RAG, Mục~\ref{sec:bg-rag}). Đồ thị tri thức được dùng ở giai đoạn ngoại tuyến để tính khoảng hiệu lực của từng phiên bản. Khi trả lời, hệ lọc bằng bảng khoảng đã tính, rồi duyệt đồ thị để tìm thêm lệnh sửa đổi, bãi bỏ liên quan.
+Trong tên đề tài, ``truy xuất tăng cường'' được dùng để gọi kỹ thuật sinh văn bản có hỗ trợ truy xuất (RAG, Mục~\ref{sec:bg-rag}). Đồ thị tri thức được dùng ở giai đoạn ngoại tuyến để tính khoảng hiệu lực của từng phiên bản. Khi trả lời, hệ thống lọc ứng viên bằng bảng hiệu lực đã tính, đồng thời duyệt đồ thị để tìm thêm lệnh tác động liên quan.
 
 \subsection{Đối tượng nghiên cứu}
 
-Nhóm nghiên cứu lịch sử sửa đổi, bổ sung, thay thế và bãi bỏ ở cấp điều, khoản, điểm. Trên các đơn vị này, nhóm đánh giá khả năng chọn đúng phiên bản của truy xuất từ vựng, truy xuất dày, truy xuất lai và truy xuất dựa trên đồ thị.
+Đối tượng nghiên cứu là lịch sử sửa đổi, bổ sung, thay thế và bãi bỏ ở cấp điều, khoản, điểm. Trên các đơn vị này, nhóm đánh giá khả năng chọn đúng phiên bản của truy xuất từ vựng, truy xuất dày, truy xuất lai và truy xuất dựa trên đồ thị.
 
 \subsection{Phạm vi nghiên cứu}
 
-Dữ liệu là văn bản quy phạm pháp luật cấp trung ương ở dạng chữ, thu thập từ Cơ sở dữ liệu quốc gia về văn bản pháp luật. Tập văn bản ban đầu được chọn theo bốn lĩnh vực là đất đai, thuế, doanh nghiệp -- đầu tư và giao thông, sau đó mở rộng theo các quan hệ giữa văn bản (Mục~\ref{sec:kg-source}). Khóa luận mô hình hóa nguyên tắc áp dụng văn bản theo thời gian thông thường; các ngoại lệ như hiệu lực trở về trước nằm ngoài mô hình (Mục~\ref{sec:bg-law}). Khóa luận không xử lý hiệu lực theo không gian, đối tượng áp dụng hay xung đột giữa các văn bản, không huấn luyện lại mô hình ngôn ngữ, và không thay thế tư vấn pháp lý.
+Dữ liệu là văn bản quy phạm pháp luật cấp trung ương ở dạng chữ, thu thập từ Cơ sở dữ liệu quốc gia về văn bản pháp luật. Tập văn bản ban đầu được chọn theo bốn lĩnh vực là đất đai, thuế, doanh nghiệp -- đầu tư và giao thông, sau đó mở rộng theo các quan hệ giữa văn bản (Mục~\ref{sec:kg-source}). Khóa luận mô hình hóa nguyên tắc thông thường về áp dụng văn bản theo thời gian; các ngoại lệ như hiệu lực trở về trước nằm ngoài mô hình (Mục~\ref{sec:bg-law}). Khóa luận không xử lý hiệu lực theo không gian, đối tượng áp dụng hay xung đột giữa các văn bản, không huấn luyện lại mô hình ngôn ngữ, và không thay thế tư vấn pháp lý.
 
 \subsection{Phương pháp nghiên cứu}
 
@@ -70,31 +72,31 @@ Dữ liệu là văn bản quy phạm pháp luật cấp trung ương ở dạng
   \item \textbf{Phân tích và tổng hợp tài liệu.} Khảo sát các quy định về hiệu lực trong Luật Ban hành văn bản quy phạm pháp luật, các hướng tiếp cận RAG, RAG dựa trên đồ thị, hỏi đáp nhạy thời gian và hỏi đáp pháp luật tiếng Việt để xác định khoảng trống nghiên cứu (Chương~\ref{chap:background}).
   \item \textbf{Mô hình hóa hình thức.} Hình thức hóa mô hình phiên bản của đơn vị pháp lý, chỉ ra giới hạn của các cách biểu diễn đơn giản và xây dựng quy trình ngoại tuyến bốn tầng để dựng kho phiên bản (Chương~\ref{chap:kg}).
   \item \textbf{Xây dựng dữ liệu có kiểm định.} Sinh câu hỏi ứng viên từ lịch sử sửa đổi của điều khoản, sàng lọc, cho hai người gán nhãn độc lập và đo độ đồng thuận bằng hệ số $\kappa$ của Cohen và hệ số AC1 của Gwet (Chương~\ref{chap:data}).
-  \item \textbf{Thực nghiệm đối chứng.} So sánh hệ đề xuất với năm nhóm phương pháp nền của đề cương trên cùng kho dữ liệu và mô hình sinh, tháo từng thành phần để xác định đóng góp của từng thành phần, ước lượng khoảng tin cậy bằng bootstrap theo chuỗi phiên bản của điều khoản và hiệu chỉnh Holm cho nhiều phép kiểm định (Chương~\ref{chap:method} và Chương~\ref{chap:exp}).
+  \item \textbf{Thực nghiệm đối chứng.} So sánh hệ đề xuất với các hệ đối chứng thuộc năm nhóm phương pháp (Bảng~\ref{tab:systems} và Bảng~\ref{tab:deviations}) trên cùng tập văn bản nguồn và cùng mô hình sinh; bỏ lần lượt từng thành phần để đo đóng góp của nó; ước lượng khoảng tin cậy bằng bootstrap theo chuỗi phiên bản của điều khoản và hiệu chỉnh Holm cho nhiều phép kiểm định (Chương~\ref{chap:method} và Chương~\ref{chap:exp}).
 \end{itemize}
 
 \section{Đóng góp}
 
 \begin{enumerate}
-  \item \textbf{Đồ thị tri thức pháp luật có nhận biết thời gian.} Nhóm tách định danh điều khoản khỏi lời văn từng thời kỳ, dựng chuỗi phiên bản từ các lệnh sửa đổi và bãi bỏ, rồi lan truyền hiệu lực từ đơn vị cấp trên để tính khoảng hiệu lực của từng phiên bản. Đồ thị gồm 1.477.107 phiên bản từ 17.333 văn bản. Phần lớn điều khoản chưa từng bị sửa nên chỉ có một phiên bản; 21.734 phiên bản là phiên bản thứ hai trở đi, thuộc 21.014 điều khoản (Chương~\ref{chap:kg}).
-  \item \textbf{Bộ dữ liệu ViLexTime.} Với 196 điều khoản, nhóm xây dựng 706 mẫu câu hỏi--mốc thời gian. Mô hình ngôn ngữ soạn câu hỏi và chọn đoạn đáp án, nhóm duyệt từng ứng viên; hai sinh viên luật gán nhãn trạng thái hiệu lực độc lập. Đặt cùng câu hỏi ở hai ngày cho phép kiểm tra hệ có đổi đáp án khi quy định thay đổi hay không (Chương~\ref{chap:data}).
-  \item \textbf{Phương pháp truy xuất và thực nghiệm đối chứng.} Hệ thống lọc phiên bản theo ngày hỏi trước khi xếp hạng bằng chứng. Trên tập chính, hệ trả lời đúng cả hai ngày ở 80/122 cặp, so với 6/122 của truy xuất lai. Các phép đối chứng tách đóng góp của bộ lọc tính trước khỏi tác dụng của bước duyệt đồ thị khi trả lời (Chương~\ref{chap:method} và~\ref{chap:exp}).
+  \item \textbf{Đồ thị tri thức pháp luật có nhận biết thời gian.} Nhóm tách định danh điều khoản khỏi lời văn từng thời kỳ, dựng chuỗi phiên bản từ các lệnh tác động, rồi lan truyền hiệu lực từ đơn vị cấp trên để tính khoảng hiệu lực của từng phiên bản. Đồ thị gồm 17.333 văn bản và 1.477.107 phiên bản điều khoản. Phần lớn điều khoản chỉ có một phiên bản trong kho; 21.734 phiên bản là phiên bản thứ hai trở đi, thuộc 21.014 điều khoản (Chương~\ref{chap:kg}).
+  \item \textbf{Bộ dữ liệu ViLexTime.} Với 196 điều khoản, nhóm xây dựng 706 mẫu câu hỏi--mốc thời gian. Mô hình ngôn ngữ soạn câu hỏi và chọn đoạn đáp án, nhóm duyệt từng ứng viên; hai sinh viên luật gán nhãn trạng thái hiệu lực độc lập. Cùng một câu hỏi được đặt ở nhiều ngày để kiểm tra hệ thống có đổi đáp án khi quy định thay đổi hay không (Chương~\ref{chap:data}).
+  \item \textbf{Phương pháp truy xuất và thực nghiệm đối chứng.} Hệ thống lọc phiên bản theo ngày hỏi trước khi xếp hạng căn cứ. Trên tập đánh giá chính, hệ thống trả lời đúng ở cả hai phía của lần sửa đổi trong 80/122 cặp, so với 6/122 của truy xuất lai (Hybrid RAG). Các phép đối chứng cho thấy thành phần đóng góp nhiều nhất là bộ lọc ở cấp điều khoản, không phải bước duyệt đồ thị khi trả lời (Chương~\ref{chap:method} và~\ref{chap:exp}).
 \end{enumerate}
 
-Hình~\ref{fig:overview} mô tả cách hệ thống dùng đồ thị và bảng hiệu lực khi trả lời câu hỏi của ViLexTime.
+Kiến trúc tổng thể của hệ thống được trình bày ở Hình~\ref{fig:overview}.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{diagram/Hinh1_1.pdf}
-\caption[Kiến trúc tổng thể của hệ thống]{Kiến trúc tổng thể của hệ thống. Phần ngoại tuyến dựng đồ thị và bảng hiệu lực một lần; phần trực tuyến xử lý từng câu hỏi. Nhánh lọc và nhánh duyệt đồ thị chạy song song. Mũi tên đứt nét biểu thị các bước trực tuyến đọc dữ liệu từ kho}
+\includegraphics[width=.97\textwidth]{diagram/Hinh1_1.pdf}
+\caption[Kiến trúc tổng thể của hệ thống]{Kiến trúc tổng thể của hệ thống. Phần ngoại tuyến dựng đồ thị và bảng hiệu lực một lần; phần trực tuyến xử lý từng câu hỏi. Mũi tên nét đứt chỉ dữ liệu đọc từ kho. L0--L5 là các tầng xử lý, trình bày ở Chương~\ref{chap:kg} và~\ref{chap:method}}
 \label{fig:overview}
 \end{figure}
 
 \section{Các điều chỉnh so với đề cương}
 \label{sec:intro-deviations}
 
-ViLexTime có 196 câu hỏi ở nhiều mốc thời gian, quy mô nhỏ hơn mức 1.100--1.300 câu hỏi dự kiến. Nhóm đánh giá bốn nhóm điều khoản và chỉ mở rộng đồ thị theo các quan hệ có thể xác định đích ở cấp điều khoản. Bảng~\ref{tab:deviations} trong phụ lục trình bày các điều chỉnh về dữ liệu, phương pháp và thước đo cùng lý do lựa chọn.
+ViLexTime có 196 câu hỏi, tạo thành 706 mẫu ở nhiều mốc thời gian, nhỏ hơn mức 1.100--1.300 mẫu dự kiến. Khóa luận đánh giá bốn nhóm câu hỏi thay cho sáu nhóm dự kiến và chỉ mở rộng đồ thị theo các quan hệ có thể xác định đích ở cấp điều khoản. Ba câu hỏi nghiên cứu được viết lại cho sát với các phép đo. Mô hình ngôn ngữ tham gia soạn câu hỏi và sàng lọc ứng viên, nhiều hơn mức hỗ trợ diễn đạt dự kiến. Trên tập đánh giá chính, 95/311 mẫu thuộc bốn lĩnh vực ban đầu. Bảng~\ref{tab:deviations} trong phụ lục ghi từng điều chỉnh và lý do.
 
 \section{Bố cục khóa luận}
 
-Chương~\ref{chap:background} giới thiệu cơ sở pháp lý về hiệu lực theo thời gian, kỹ thuật sinh văn bản có hỗ trợ truy xuất và các nghiên cứu liên quan. Chương~\ref{chap:kg} mô tả cách dựng đồ thị và xác định khoảng hiệu lực của từng phiên bản. Chương~\ref{chap:data} trình bày bộ dữ liệu ViLexTime. Chương~\ref{chap:method} mô tả phương pháp truy xuất có ràng buộc thời gian và các hệ đối chứng. Dựa trên kết quả thực nghiệm, Chương~\ref{chap:exp} trả lời ba câu hỏi nghiên cứu. Chương~\ref{chap:concl} tổng kết kết quả, nêu hạn chế và hướng phát triển.
+Chương~\ref{chap:background} giới thiệu cơ sở pháp lý về hiệu lực theo thời gian, kỹ thuật sinh văn bản có hỗ trợ truy xuất và các nghiên cứu liên quan. Chương~\ref{chap:kg} mô tả cách dựng đồ thị và tính khoảng hiệu lực. Chương~\ref{chap:data} trình bày bộ dữ liệu ViLexTime. Chương~\ref{chap:method} mô tả phương pháp truy xuất có ràng buộc thời gian và các hệ đối chứng. Chương~\ref{chap:exp} trả lời ba câu hỏi nghiên cứu. Chương~\ref{chap:concl} nêu kết luận, hạn chế và hướng phát triển.

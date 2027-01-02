@@ -1,7 +1,7 @@
-\chapter{Prompt sinh câu trả lời}
+\chapter{Lời nhắc sinh câu trả lời}
 \label{app:prompt}
 
-Prompt hệ thống dùng chung cho mọi hệ có truy xuất:
+Lời nhắc hệ thống dùng chung cho mọi hệ có truy xuất:
 
 \begin{quote}\small
 Bạn là trợ lý pháp luật Việt Nam. Bạn trả lời câu hỏi về nội dung quy định tại MỘT MỐC THỜI GIAN cụ thể.
@@ -30,74 +30,61 @@ CÁC ĐOẠN CĂN CỨ:\\
 {[1]} <đường dẫn cấu trúc và lời văn>\\
 {[2]} \ldots
 \end{quote}
-Với hệ \SysVer{}, mỗi đoạn được ghi thêm một dòng ``(Hiệu lực của đoạn này: từ <ngày> đến trước <ngày>)''. Mục nêu ở quy tắc~6 chỉ có trong biến thể \SysOursRepeal{}, được thử trên tập phát triển (Mục~\ref{sec:e-analysis}). Các hệ ở Bảng~\ref{tab:systems} nhận cùng lời nhắc nhưng không có mục này.
+Với hệ \SysVer{}, mỗi đoạn được ghi thêm một dòng ``(Hiệu lực của đoạn này: từ <ngày> đến trước <ngày>)''. Mục nêu ở quy tắc~6 chỉ có trong biến thể \SysOursRepeal{}, được thử trên tập phát triển (Mục~\ref{sec:e-analysis}). Các hệ có truy xuất ở Bảng~\ref{tab:systems} nhận cùng lời nhắc nhưng không có mục này. \SysLLM{} dùng lời nhắc riêng vì không có đoạn căn cứ. Lời nhắc soạn riêng cho \SysVer{} được mô tả ở Phụ lục~\ref{app:addendum}.
 
 \chapter{Tái lập kết quả}
 \label{app:repro}
 
-Bộ công cụ tái chấm nằm trong thư mục \path{repro/} cạnh \path{main.tex}. Dữ liệu đầu vào nằm trong bản làm việc nội bộ \path{../uit-thesis/}, với mã nguồn tại commit \path{4463124001ad124026fda6b91acdfa01a5479813}. Ngoài commit này, việc tái lập cần các tệp thực nghiệm cục bộ, gồm cả kết quả oracle và Qwen ngày 14/12/2026. Bảng~\ref{tab:repro} liệt kê các thành phần của lượt chạy chính.
+Mã nguồn, dữ liệu và dự đoán đã lưu nằm trong kho mã tại địa chỉ:
+\begin{center}
+\url{https://github.com/cmtri2005/ViLexGraph}
+\end{center}
+Bảng~\ref{tab:repro} liệt kê các thành phần cần cho việc chấm lại.
 
 \begin{table}[htbp]
 \centering
-\caption{Các thành phần tái lập lượt chạy chính}
+\caption{Các thành phần dùng để tái lập kết quả}
 \label{tab:repro}
 \small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.9cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
-Thành phần & Nội dung \\
+Thư mục & Nội dung \\
 \midrule
-Bộ dữ liệu ViLexTime & Câu hỏi theo mốc thời gian, nhãn và siêu dữ liệu dùng để chấm \\
-Cấu hình niêm phong & Cấu hình phiên bản v5 và bản ghi mã băm để kiểm tra tính toàn vẹn \\
-Dự đoán của từng hệ & Kết quả của hai lượt sinh (r1 và r2) tại mốc giữa khoảng và mốc biên hiệu lực \\
-Báo cáo đánh giá & Điểm theo hệ, kết quả phân rã và kết quả phân loại lỗi \\
-Công cụ thực nghiệm & Dựng đồ thị, truy xuất, sinh câu trả lời và tái chấm \\
-Nhật ký thực nghiệm & Cấu hình và thông tin của từng lượt chạy \\
+\path{dataset/} & Bộ dữ liệu ViLexTime: câu hỏi theo mốc thời gian, nhãn và siêu dữ liệu dùng để chấm \\
+\path{results/predictions/} & Dự đoán của 19 cấu hình ở hai lượt sinh (r1, r2) \\
+\path{src/vilexgraph/} & Mã truy xuất, sinh câu trả lời và chấm điểm \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Lượt chạy dùng mô hình sinh \texttt{gpt-4o-mini-2024-07-18} với nhiệt độ 0, hạt giống 20261109 và giới hạn 1.024 token đầu ra. Mô hình nhúng là \path{dangvantuan/vietnamese-embedding}. Mỗi dự đoán được lưu cùng bản ghi lần gọi mô hình để có thể chấm lại trực tiếp từ kết quả đã lưu.
+Lượt chạy dùng mô hình sinh \texttt{gpt-4o-mini-2024-07-18} với nhiệt độ 0, seed 20261109 và giới hạn 1.024 token đầu ra. Mô hình nhúng là \path{dangvantuan/vietnamese-embedding}. Việc chấm lại chỉ đọc dự đoán đã lưu, không gọi mô hình.
 
-\paragraph{Xác minh bộ dữ liệu.} Trước khi tái chấm, đối chiếu mã băm SHA-256 của dữ liệu và siêu dữ liệu ViLexTime với các giá trị sau.
+\paragraph{Xác minh bộ dữ liệu.} Trước khi chấm lại, đối chiếu mã băm SHA-256 của tệp \path{dataset/vilextime.jsonl} với giá trị sau.
 \begin{quote}\footnotesize
-Dữ liệu ViLexTime\\
-\path{d0248357220bb5ddb6378c76eae55f0bf132a06af1383a839768531226c99046}\\[0.3em]
-Siêu dữ liệu ViLexTime\\
-\path{50ddeea485f2a330602cebd9f23b0b7277ed2f7b98331a001cf2f14486c1cf05}
+\path{d0248357220bb5ddb6378c76eae55f0bf132a06af1383a839768531226c99046}
 \end{quote}
 
-\paragraph{Cấu trúc tệp.} Trong \path{uit-thesis}, thư mục \path{data/benchmark/vilextime_final/} chứa dữ liệu và bộ chấm \path{scripts/evaluate.py}. Trong \path{runs/final_test/}, thư mục \path{resolved_706_audit_revision_20261130/} lưu cấu hình, chỉ mục \path{runtime/index.sqlite} và dự đoán. Ví dụ, \path{generated_v5/r1/mid_interval/proposed2.jsonl} ghi một dòng cho mỗi mẫu của \SysOurs{}. Nhóm ghép dự đoán với nhãn bằng trường \texttt{id}. Các thư mục \path{generated_v6/} và \path{generated_v7/} bổ sung lần lượt hệ xếp hạng lại và hai hệ lọc. Nhánh đối chứng cùng kho nằm trong \path{matched_filters/fresh/}. Các lượt bổ sung khác nằm trong thư mục riêng dưới \path{runs/final_test/}. Phép kiểm 23 câu dùng phiếu đã khóa ở \path{data/labels/source_first_pilot/} và dự đoán ở \path{runs/source_first_pilot_20261207/}.
+\paragraph{Chấm lại dự đoán đã lưu.} Từ thư mục gốc của kho mã, chạy các lệnh sau bằng Python 3.10 trở lên.
 
-\paragraph{Tái chấm dự đoán đã lưu.} Từ thư mục chứa \path{main.tex}, chạy hai lệnh sau bằng Python 3.10 trở lên. Kịch bản kiểm tra mã băm dữ liệu, tính lại điểm, đối chiếu chỉ số trích dẫn với báo cáo đã lưu và in kết quả tổng hợp. Lệnh thứ hai không in khác biệt nếu kết quả khớp.
 \begin{footnotesize}
 \begin{verbatim}
-python3 -B repro/rescore.py ../uit-thesis > /tmp/vilextime.txt
-diff -u repro/expected.txt /tmp/vilextime.txt
+pip install -e .
+vilexgraph evaluate --table r1
+vilexgraph evaluate --table r2
 \end{verbatim}
 \end{footnotesize}
 
-Ở khối r1, dòng \texttt{proposed2} (tên của \SysOurs{} trong mã nguồn) phải có 207 mẫu đúng, 80 cặp đúng và các điểm TV-Recall@10, Accuracy, WV, TCS lần lượt là 0,711, 0,666, 0,000 và 0,656 (Bảng~\ref{tab:main}). Cùng dòng còn có F1 theo token 0,612, TVER và VCR đều bằng 0 (Bảng~\ref{tab:main-full}). Để đối chiếu Bảng~\ref{tab:matched}, đọc các dòng \texttt{GPT-F1}, \texttt{GPT-F2}, \texttt{GPT-F3} theo thứ tự lọc ngày văn bản, cục bộ và lan truyền. Số mẫu đúng lần lượt là 115, 203, 206 ở r1 và 111, 205, 210 ở r2. Hai dòng \texttt{Qwen-F1} và \texttt{Qwen-F2} cho 123 và 214 mẫu đúng ở r1, 123 và 213 ở r2.
+Bộ chấm in điểm ở dạng thập phân từ 0 đến 1, nên đoạn này giữ dạng đó để tiện đối chiếu; các bảng trong khóa luận ghi cùng giá trị theo phần trăm. Ở lượt r1, dòng \SysOurs{} phải có các điểm TV-Recall@10, Accuracy, WV và TCS lần lượt là 0,711, 0,666, 0,000 và 0,656 (Bảng~\ref{tab:main}). Kho mã không kèm dự đoán của phép đối chứng ba bộ lọc (Bảng~\ref{tab:matched}), mẫu chọn từ nguồn, tập phát triển và lượt G4. Lệnh trên tính lại TV-Recall@10, Accuracy, WV, TCS và Joint Accuracy. Kho mã chưa kèm mã tính TVER, VCR và các kiểm định ghép cặp; tệp dự đoán chỉ lưu 10 kết quả truy xuất đầu, nên chưa tính lại được MRR và các tỷ lệ về căn cứ trong lời nhắc.
 
-\paragraph{Bộ số đã chốt.} Tệp \path{repro/SO-LIEU-CHOT.md} ghi các kết quả thực nghiệm trên ViLexTime dùng chung cho báo cáo và slide, gồm cả đợt chạy bổ sung (Phụ lục~\ref{app:addendum}). Tệp do \path{repro/chot.py} sinh ra từ dự đoán đã lưu, không sửa tay. Để kiểm tra, chạy lại và so khớp:
-\begin{footnotesize}
-\begin{verbatim}
-python3 -B repro/chot.py ../uit-thesis > /tmp/chot.md
-diff -u repro/SO-LIEU-CHOT.md /tmp/chot.md
-\end{verbatim}
-\end{footnotesize}
-Kế hoạch, lời nhắc, cấu hình có mã băm và dự đoán của đợt bổ sung nằm trong \path{runs/final_test/thesis_addendum_20261223/}.
+\paragraph{Chạy lại toàn hệ thống.} Muốn sinh dự đoán mới cần kho văn bản đầy đủ, chỉ mục và ma trận nhúng; các bước được hướng dẫn trong tệp \path{README.md}. Lượt sinh mới có thể tốn phí và cho kết quả khác dù giữ nguyên nhiệt độ và seed.
 
-\paragraph{Chạy lại toàn hệ thống.} Tái chấm đọc chỉ mục để kiểm tra trích dẫn, không truy xuất lại hay gọi mô hình. Để sinh dự đoán mới cần khôi phục cả chỉ mục, ma trận nhúng và cấu hình niêm phong của từng lượt, cấu hình dịch vụ sinh rồi chạy các bước truy xuất, sinh và chấm ở thư mục riêng. Các lệnh của lượt chính được lưu trong \path{RUN_MATCHED_v5.sh} cạnh \path{execution_config_v5.json}. Lượt sinh mới có thể tốn phí và cho kết quả khác dù giữ nguyên nhiệt độ và hạt giống.
+Lượt đối chứng với Qwen3.8-27B (Mục~\ref{sec:e-rq3}) dùng vLLM 0.33.0 và trọng số BF16 trên GPU A100 80 GB, với bộ lấy mẫu FlashInfer được tắt. Mã phiên bản trọng số là \path{37561816e66b5b9153b1b64c10968c18c1e6f4a0}.
 
-Hồ sơ phân tích theo lĩnh vực (Mục~\ref{sec:e-transfer}) lưu nhãn lĩnh vực của từng văn bản, mã định danh của hai tập, điểm chọn cấu hình và kết quả trên miền đích. Khi tái chấm, sử dụng các nhãn lĩnh vực đã lưu để giữ nguyên cách phân chia hai miền. Hai nhánh oracle (Mục~\ref{sec:e-rq1}) được chấm bằng cùng bộ chấm. Tổng chi phí của 1.408 lần gọi mô hình là khoảng 0,25 USD.
+\paragraph{Giấy phép và điều kiện chia sẻ.} Câu hỏi, đoạn đáp án và nhãn của ViLexTime dùng giấy phép CC BY 4.0, mã nguồn dùng giấy phép MIT. Văn bản quy phạm pháp luật không thuộc phạm vi bảo hộ quyền tác giả theo khoản~2 Điều~15 Luật Sở hữu trí tuệ~\cite{luatshtt2005}. Bộ dữ liệu không kèm phiếu gốc của người gán nhãn và luật sư; nhóm lưu riêng các phiếu này.
 
-Hồ sơ lượt đối chứng với Qwen3.8-27B (Mục~\ref{sec:e-rq3}) gồm dự đoán, bảng điểm, khoảng tin cậy, cấu hình và mã băm nguồn. Lượt này dùng vLLM 0.33.0 và trọng số BF16 trên GPU A100 80 GB, với bộ lấy mẫu FlashInfer được tắt. Mã phiên bản trọng số là \path{37561816e66b5b9153b1b64c10968c18c1e6f4a0}.
+\paragraph{Hồ sơ phân xử.} Trong 106 mẫu do luật sư xử lý (Mục~\ref{sec:data-label}), 102 mẫu có phiếu ghi kết luận, trạng thái hiệu lực, điều khoản áp dụng, văn bản tác động và nguồn đối chiếu. Bốn mẫu còn lại, đều về bãi bỏ, được rà soát riêng. Ba mẫu bị loại vì bộ chấm bỏ sót đáp án đúng, hoặc vì quy định thay thế chưa được xác nhận hay chưa có trong kho. Sửa đổi còn thiếu mà nhóm bổ sung vào kho sau phân xử có hiệu lực từ ngày 15/08/2023.
 
-\paragraph{Giấy phép và điều kiện chia sẻ.} Bộ dữ liệu được lưu nội bộ. Việc công bố cần người gán nhãn đồng ý về phạm vi chia sẻ, và bản công bố không kèm phiếu gốc. Tài liệu đi kèm ViLexTime dự kiến giấy phép CC BY 4.0 cho câu hỏi, span đáp án, nhãn và chú thích, và giấy phép MIT cho mã chấm điểm và kịch bản. Văn bản quy phạm pháp luật không thuộc phạm vi bảo hộ quyền tác giả theo khoản~2 Điều~15 Luật Sở hữu trí tuệ~\cite{luatshtt2005}. Gói dữ liệu thực nghiệm của khóa luận lưu các phiếu của người gán nhãn và người thẩm định. Luật sư trực tiếp đưa ra 44 quyết định bổ sung (Mục~\ref{sec:data-label}). Hồ sơ còn thiếu thông tin về người nhập kết quả vào Excel. Nhóm giữ các phiếu trong kho nội bộ, không kèm chúng trong thư mục \path{repro/}.
-
-\paragraph{Hồ sơ phân xử.} Trong 106 mẫu do luật sư xử lý (Mục~\ref{sec:data-label}), 102 mẫu có phiếu ghi kết luận, trạng thái hiệu lực, điều khoản áp dụng, văn bản tác động và nguồn đối chiếu. Bốn mẫu về bãi bỏ được rà soát riêng. Ba mẫu có vấn đề về đáp án chấm hoặc quy định thay thế bị loại vì bộ chấm bỏ sót đáp án đúng, hoặc vì quy định thay thế chưa được xác nhận hay chưa có trong kho. Sửa đổi được bổ sung vào kho có hiệu lực ngày 15/08/2023.
-
-Hồ sơ ngày 29/11/2026 gồm 48 mẫu thuộc 22 trường hợp, trong đó bốn mẫu của một trường hợp đã có kết luận trước khi gửi phiếu. Luật sư đã chốt câu hỏi và đáp án ở bốn mốc của trường hợp này và ba mốc của một trường hợp khác. Hồ sơ ghi mã, ngày rà soát và căn cứ của từng mẫu. Khi cập nhật dữ liệu, nhóm loại hai mẫu của một lineage vì câu hỏi cần nhiều điều khoản, và dùng AI để thống nhất cách diễn đạt một câu hỏi khác ở bốn mốc. Phiếu gán nhãn giữ nguyên câu hỏi mà hai sinh viên đã đọc trước khi sửa.
+Đợt rà soát bổ sung ngày 29/11/2026 gồm 48 mẫu thuộc 22 trường hợp, trong đó bốn mẫu của một trường hợp đã có kết luận từ trước. Luật sư chốt câu hỏi và đáp án ở bốn mốc của trường hợp này và ba mốc của một trường hợp khác. Kết quả của luật sư được nhập vào bảng tính, nhưng hồ sơ không ghi người nhập. Khi cập nhật dữ liệu, nhóm loại hai mẫu của một lineage vì câu hỏi cần nhiều điều khoản, và dùng AI để thống nhất cách diễn đạt một câu hỏi khác ở bốn mốc. Phiếu gán nhãn giữ nguyên câu hỏi mà hai sinh viên đã đọc trước khi sửa.
 
 \section{Kết quả đầy đủ trên tập đánh giá chính}
 \label{app:main-results}
@@ -106,75 +93,75 @@ Bảng~\ref{tab:main-full} trình bày bảy thước đo trên 311 mẫu thuộ
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả đầy đủ trên tập đánh giá chính (r1)}
+\caption[Kết quả đầy đủ trên tập đánh giá chính (r1)]{Kết quả đầy đủ trên tập đánh giá chính (r1, tính theo \%)}
 \label{tab:main-full}
 \small
-\setlength{\tabcolsep}{2.8pt}
-\begin{tabular}{@{}lccccccc@{}}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccc@{}}
 \toprule
 & Truy xuất & \multicolumn{2}{c}{Câu trả lời} & \multicolumn{4}{c}{Độ tin cậy thời gian} \\
 \cmidrule(lr){2-2}\cmidrule(lr){3-4}\cmidrule(lr){5-8}
 Hệ & TV-R@10\,$\uparrow$ & Acc\,$\uparrow$ & F1\,$\uparrow$ & WV\,$\downarrow$ & TVER\,$\downarrow$ & VCR\,$\downarrow$ & TCS\,$\uparrow$ \\
 \midrule
-\SysLLM{} & -- & 0,006 & 0,308 & 0,008 & -- & -- & 0,000 \\
+\SysLLM{} & -- & \phantom{0}0,6 & 30,8 & \phantom{0}0,8 & -- & -- & \phantom{0}0,0 \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{RAG phẳng}} \\
-\SysBMctx{} & 0,498 & 0,299 & 0,473 & 0,261 & 0,527 & 0,162 & 0,074 \\
-\SysDense{} & 0,415 & 0,251 & 0,457 & 0,272 & 0,601 & 0,174 & 0,025 \\
-\SysHybrid{} & 0,531 & 0,296 & 0,504 & 0,284 & 0,547 & 0,210 & 0,049 \\
-\SysQE{} & 0,576 & 0,296 & 0,522 & 0,307 & 0,543 & 0,178 & 0,033 \\
-\multicolumn{8}{@{}l}{\emph{GraphRAG phi thời gian và KG phân cấp}} \\
-\SysPPR{} & 0,469 & 0,299 & 0,505 & 0,276 & 0,569 & 0,230 & 0,041 \\
-\SysTree{} & 0,531 & 0,322 & 0,517 & 0,288 & 0,547 & 0,191 & 0,066 \\
+\SysBMctx{} & 49,8 & 29,9 & 47,3 & 26,1 & 52,7 & 16,2 & \phantom{0}7,4 \\
+\SysDense{} & 41,5 & 25,1 & 45,7 & 27,2 & 60,1 & 17,4 & \phantom{0}2,5 \\
+\SysHybrid{} & 53,1 & 29,6 & 50,4 & 28,4 & 54,7 & 21,0 & \phantom{0}4,9 \\
+\SysQE{} & 57,6 & 29,6 & 52,2 & 30,7 & 54,3 & 17,8 & \phantom{0}3,3 \\
+\multicolumn{8}{@{}l}{\emph{GraphRAG phi thời gian}} \\
+\SysPPR{} & 46,9 & 29,9 & 50,5 & 27,6 & 56,9 & 23,0 & \phantom{0}4,1 \\
+\SysTree{} & 53,1 & 32,2 & 51,7 & 28,8 & 54,7 & 19,1 & \phantom{0}6,6 \\
 \multicolumn{8}{@{}l}{\emph{Có thông tin hiệu lực}} \\
-\SysDocDate{} & 0,656 & 0,492 & 0,589 & 0,183 & 0,248 & 0,237 & 0,303 \\
-\SysVer{} & 0,569 & 0,428 & 0,412 & 0,054 & 0,334 & 0,132 & 0,221 \\
-\SysVerRR{} & \textbf{0,723} & 0,457 & 0,456 & 0,070 & 0,302 & 0,141 & 0,213 \\
-\SysVerFilter{} & 0,711 & 0,650 & \textbf{0,617} & 0,004 & \textbf{0,023} & \textbf{0,013} & 0,648 \\
+\SysDocDate{} & 65,6 & 49,2 & 58,9 & 18,3 & 24,8 & 23,7 & 30,3 \\
+\SysVer{} & 56,9 & 42,8 & 41,2 & \phantom{0}5,4 & 33,4 & 13,2 & 22,1 \\
+\SysVerRR{} & \textbf{72,3} & 45,7 & 45,6 & \phantom{0}7,0 & 30,2 & 14,1 & 21,3 \\
+\SysVerFilter{} & 71,1 & 65,0 & \textbf{61,7} & \phantom{0}0,4 & \textbf{\phantom{0}2,3} & \textbf{\phantom{0}1,3} & 64,8 \\
 \midrule
-\SysOurs{} (đề xuất) & 0,711 & \textbf{0,666} & 0,612 & \textbf{0,000} & 0\textsuperscript{\dag} & 0\textsuperscript{\dag} & \textbf{0,656} \\
-\quad w/o mở rộng đồ thị & 0,711 & 0,659 & 0,617 & 0,004 & 0\textsuperscript{\dag} & 0\textsuperscript{\dag} & 0,656 \\
-\quad w/o kiểm chứng & 0,711 & 0,666 & 0,612 & 0,000 & 0\textsuperscript{\dag} & 0\textsuperscript{\dag} & 0,656 \\
-\quad w/o lọc thời gian & 0,569 & 0,315 & 0,509 & 0,323 & 0,527 & 0,250 & 0,025 \\
+\SysOurs{} (đề xuất) & 71,1 & \textbf{66,6} & 61,2 & \textbf{\phantom{0}0,0} & 0\textsuperscript{\dag} & 0\textsuperscript{\dag} & \textbf{65,6} \\
+\quad bỏ mở rộng đồ thị & 71,1 & 65,9 & 61,7 & \phantom{0}0,4 & 0\textsuperscript{\dag} & 0\textsuperscript{\dag} & 65,6 \\
+\quad bỏ kiểm chứng & 71,1 & 66,6 & 61,2 & \phantom{0}0,0 & 0\textsuperscript{\dag} & 0\textsuperscript{\dag} & 65,6 \\
+\quad bỏ lọc thời gian & 56,9 & 31,5 & 50,9 & 32,3 & 52,7 & 25,0 & \phantom{0}2,5 \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Oracle với căn cứ chọn sẵn}} \\
-\SysOracle{} & -- & 0,961 & 0,793 & 0,000 & -- & -- & 0,959 \\
-\SysOracleNow{} & -- & 0,453 & 0,680 & 0,510 & -- & -- & 0,000 \\
+\SysOracle{} & -- & 96,1 & 79,3 & \phantom{0}0,0 & -- & -- & 95,9 \\
+\SysOracleNow{} & -- & 45,3 & 68,0 & 51,0 & -- & -- & \phantom{0}0,0 \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 
 \smallskip
-{\footnotesize\raggedright Số in đậm là giá trị tốt nhất mỗi cột khi so các hệ đối chứng và hệ đề xuất. Dấu -- chỉ thước đo không áp dụng. Ô có ký hiệu \dag{} bằng 0 theo cấu tạo và được bỏ qua khi chọn số in đậm (Mục~\ref{sec:e-threats}). Hai cấu hình oracle được mô tả ở Mục~\ref{sec:e-rq1}.\par}
+{\footnotesize\raggedright Số in đậm là giá trị tốt nhất mỗi cột khi so các hệ đối chứng và hệ đề xuất. Dấu -- chỉ thước đo không áp dụng. Ô có ký hiệu \dag{} gần như luôn bằng 0 do cách thiết kế bộ lọc và được bỏ qua khi chọn số in đậm (Mục~\ref{sec:e-threats}). Hai cấu hình oracle được mô tả ở Mục~\ref{sec:e-rq1}.\par}
 \end{table}
 \FloatBarrier
 
 \section{Thước đo truy xuất cấp điều khoản}
 \label{app:retrieval}
 
-R@10 và MRR chỉ xét điều khoản đích có nằm trong kết quả hay không, kể cả khi đó là phiên bản sai, nên không phân biệt được các hệ theo phiên bản và được tách khỏi Bảng~\ref{tab:main}. Bảng~\ref{tab:retrieval} báo cáo hai thước đo này theo cấu hình truy xuất (311 mẫu, r1).
+R@10 và MRR xét xem kết quả truy xuất có chứa một phiên bản bất kỳ của điều khoản đích, lệnh tác động nhắm vào điều khoản đó hoặc vào đơn vị cấp trên trực tiếp của nó, hay căn cứ được chấp nhận. Vì không phân biệt phiên bản đúng với phiên bản sai, hai thước đo này được tách khỏi Bảng~\ref{tab:main} và báo cáo ở Bảng~\ref{tab:retrieval} theo cấu hình truy xuất (311 mẫu, r1).
 
 \begin{table}[htbp]
 \centering
-\caption{R@10 và MRR cấp điều khoản trên tập đánh giá chính}
+\caption[R@10 và MRR cấp điều khoản trên tập đánh giá chính]{R@10 và MRR cấp điều khoản trên tập đánh giá chính (\%)}
 \label{tab:retrieval}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcc@{}}
 \toprule
 Hệ & R@10 & MRR \\
 \midrule
-\SysBMctx{} & 0,614 & 0,400 \\
-\SysDense{} & 0,514 & 0,335 \\
-\SysHybrid{} & 0,662 & 0,443 \\
-\SysQE{} & 0,691 & 0,445 \\
-\SysPPR{} & 0,605 & 0,383 \\
-\SysTree{} & 0,662 & 0,445 \\
-\SysDocDate{} & 0,772 & 0,492 \\
-\SysVer{} & 0,688 & 0,449 \\
-\SysVerRR{} & 0,817 & 0,623 \\
-\SysVerFilter{} & 0,727 & 0,455 \\
-\SysOurs{} & 0,711 & 0,451 \\
-\quad w/o mở rộng đồ thị & 0,711 & 0,449 \\
-\quad w/o lọc thời gian & 0,688 & 0,450 \\
+\SysBMctx{} & 61,4 & 40,0 \\
+\SysDense{} & 51,4 & 33,5 \\
+\SysHybrid{} & 66,2 & 44,3 \\
+\SysQE{} & 69,1 & 44,5 \\
+\SysPPR{} & 60,5 & 38,3 \\
+\SysTree{} & 66,2 & 44,5 \\
+\SysDocDate{} & 77,2 & 49,2 \\
+\SysVer{} & 68,8 & 44,9 \\
+\SysVerRR{} & 81,7 & 62,3 \\
+\SysVerFilter{} & 72,7 & 45,5 \\
+\SysOurs{} & 71,1 & 45,1 \\
+\quad bỏ mở rộng đồ thị & 71,1 & 44,9 \\
+\quad bỏ lọc thời gian & 68,8 & 45,0 \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -186,7 +173,7 @@ Bảng~\ref{tab:tests} ghi đủ số liệu của Hình~\ref{fig:tests}. Bảng
 
 \begin{table}[htbp]
 \centering
-\caption[Kiểm định ghép cặp trên tập đánh giá chính]{Hiệu Accuracy ghép cặp $\Delta$ (\SysOurs{} trừ hệ so sánh, điểm phần trăm) trên 311 mẫu; $p$ hiệu chỉnh Holm trong từng họ và từng lượt. S4--S6 lấy từ các lượt chạy bổ sung}
+\caption[Kiểm định ghép cặp trên tập đánh giá chính]{Hiệu Accuracy ghép cặp $\Delta$ (\SysOurs{} trừ hệ được so, điểm phần trăm) trên 311 mẫu; $p$ hiệu chỉnh Holm trong từng họ và từng lượt. S4--S6 lấy từ các lượt chạy bổ sung}
 \label{tab:tests}
 \small
 \setlength{\tabcolsep}{3pt}
@@ -194,11 +181,11 @@ Bảng~\ref{tab:tests} ghi đủ số liệu của Hình~\ref{fig:tests}. Bảng
 \toprule
 & & \multicolumn{3}{c}{r1} & \multicolumn{3}{c}{r2} \\
 \cmidrule(lr){3-5}\cmidrule(l){6-8}
-& Hệ so sánh & \multicolumn{2}{c}{$\Delta$ [KTC 95\%]} & $p_{\mathrm{Holm}}$ & \multicolumn{2}{c}{$\Delta$ [KTC 95\%]} & $p_{\mathrm{Holm}}$ \\
+& Hệ được so & \multicolumn{2}{c}{$\Delta$ [KTC 95\%]} & $p_{\mathrm{Holm}}$ & \multicolumn{2}{c}{$\Delta$ [KTC 95\%]} & $p_{\mathrm{Holm}}$ \\
 \midrule
 C1 & \SysHybrid{} & $+$37,0 & [31,1; 42,9] & $<$0,001 & $+$37,3 & [31,5; 43,1] & $<$0,001 \\
-C2 & w/o mở rộng đồ thị & $+$0,6 & [$-$1,3; 2,6] & 1,000 & $-$0,6 & [$-$2,6; 1,3] & 1,000 \\
-C3 & w/o kiểm chứng & 0,0 & [0,0; 0,0] & 1,000 & 0,0 & [0,0; 0,0] & 1,000 \\
+C2 & Bỏ mở rộng đồ thị & $+$0,6 & [$-$1,3; 2,6] & 1,000 & $-$0,6 & [$-$2,6; 1,3] & 1,000 \\
+C3 & Bỏ kiểm chứng & 0,0 & [0,0; 0,0] & 1,000 & 0,0 & [0,0; 0,0] & 1,000 \\
 \midrule
 S1 & \SysQE{} & $+$37,0 & [31,3; 42,8] & $<$0,002 & $+$37,0 & [31,2; 42,8] & $<$0,002 \\
 S2 & \SysPPR{} & $+$36,7 & [31,0; 42,3] & $<$0,002 & $+$36,0 & [30,2; 41,8] & $<$0,002 \\
@@ -215,20 +202,20 @@ S6 & \SysVerRR{} & $+$20,9 & [14,5; 27,2] & $<$0,002 & $+$18,3 & [11,9; 24,6] & 
 \caption[Đối chứng ba bộ lọc trên cùng kho phiên bản]{Đối chứng ba bộ lọc trên cùng kho phiên bản (311 mẫu; 122 cặp hai ngày). Trong mỗi mô hình sinh, các nhánh chỉ khác nhau ở bộ lọc. In đậm: tốt nhất trong từng mô hình sinh}
 \label{tab:matched}
 \small
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l*{4}{>{\centering\arraybackslash}p{1.55cm}}@{}}
 \toprule
-& \multicolumn{2}{c}{Accuracy} & \multicolumn{2}{c}{Cặp đúng hai ngày (/122)} \\
+& \multicolumn{2}{c}{Accuracy (\%)} & \multicolumn{2}{c}{Cặp đúng hai ngày (/122)} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 Bộ lọc & r1 & r2 & r1 & r2 \\
 \midrule
 \multicolumn{5}{@{}l}{\emph{GPT-4o mini}} \\
-Ngày hiệu lực văn bản & 0,370 & 0,357 & 13 & 11 \\
-Khoảng hiệu lực phiên bản, cục bộ & 0,653 & 0,659 & \textbf{80} & \textbf{81} \\
-Khoảng hiệu lực phiên bản, lan truyền & \textbf{0,662} & \textbf{0,675} & \textbf{80} & \textbf{81} \\
+Ngày hiệu lực văn bản & 37,0 & 35,7 & 13 & 11 \\
+Khoảng hiệu lực phiên bản, cục bộ & 65,3 & 65,9 & \textbf{80} & \textbf{81} \\
+Khoảng hiệu lực phiên bản, lan truyền & \textbf{66,2} & \textbf{67,5} & \textbf{80} & \textbf{81} \\
 \midrule
 \multicolumn{5}{@{}l}{\emph{Qwen3.8-27B}} \\
-Ngày hiệu lực văn bản & 0,395 & 0,395 & 11 & 12 \\
-Khoảng hiệu lực phiên bản, cục bộ & \textbf{0,688} & \textbf{0,685} & \textbf{80} & \textbf{80} \\
+Ngày hiệu lực văn bản & 39,5 & 39,5 & 11 & 12 \\
+Khoảng hiệu lực phiên bản, cục bộ & \textbf{68,8} & \textbf{68,5} & \textbf{80} & \textbf{80} \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -236,21 +223,21 @@ Khoảng hiệu lực phiên bản, cục bộ & \textbf{0,688} & \textbf{0,685}
 \chapter{Lịch sử các lượt thử}
 \label{app:history}
 
-Trong quá trình phát triển hệ thống, nhóm đã thực hiện các lượt thử dưới đây. Nhãn hoặc phạm vi của những lượt thử ban đầu khác với yêu cầu của bộ đánh giá cuối. Vì vậy, nhóm báo cáo riêng kết quả của các lượt thử ban đầu.
+Danh sách dưới đây ghi các lượt chạy theo thứ tự thời gian; mục cuối là lượt chạy chính. Nhãn hoặc phạm vi của các lượt thử khác bộ đánh giá cuối, nên kết quả của chúng không được gộp vào Chương~\ref{chap:exp}. Trong các lượt thử này, phụ lục chỉ ghi lại kết quả của G4 (Bảng~\ref{tab:g4}). Mục~\ref{app:addendum} trình bày đợt chạy bổ sung sau lượt chính.
 
 \begin{itemize}
-  \item \textbf{v1.0 (đến 04/11/2026).} 211 mẫu có đáp án, mô hình sinh Qwen3-4B. Sau khi xem kết quả, nhóm chuyển lượt này thành lượt thăm dò.
-  \item \textbf{Test 2 (11/2026).} Bộ thử gồm 227 mẫu. Sau khi phát hiện lỗi liên quan đến đáp án ngắn trong lần chấm đầu, nhóm chấm lại một lần.
-  \item \textbf{Tập phát triển.} 151 mẫu của 81 lineage, dùng để chọn mô hình sinh, cấu hình hệ đề xuất và reranker theo các quy tắc khai trước.
-  \item \textbf{G4 (12--13/11/2026).} Bộ kiểm thử cuối theo kế hoạch phân tích khai trước, 318 mẫu giữa khoảng ngoài nhóm đối chứng trong bộ 722 mẫu; chạy 15 hệ, hai lượt sinh. Sau đó có thêm LightRAG, mô hình mở Qwen3.8-27B và đối chiếu 100 câu với người chấm, đều là phân tích thăm dò.
+  \item \textbf{Lượt thử thứ nhất (đến 04/11/2026).} 211 mẫu có đáp án, mô hình sinh Qwen3-4B. Sau khi xem kết quả, nhóm chuyển lượt này thành lượt thăm dò.
+  \item \textbf{Lượt thử thứ hai (11/2026).} Bộ thử gồm 227 mẫu. Sau khi phát hiện lỗi liên quan đến đáp án ngắn trong lần chấm đầu, nhóm chấm lại một lần.
+  \item \textbf{Tập phát triển.} 151 mẫu của 81 lineage, dùng để chọn mô hình sinh, cấu hình hệ đề xuất và bộ xếp hạng lại theo các quy tắc khai trước.
+  \item \textbf{G4 (12--13/11/2026).} Bộ kiểm thử cuối theo kế hoạch phân tích khai trước, 318 mẫu giữa khoảng ngoài nhóm control trong bộ 722 mẫu; chạy 12 hệ, hai lượt sinh. Sau đó có thêm hai hệ trên kho phiên bản (không lọc và ghi ngày hiệu lực vào lời nhắc), LightRAG, mô hình mở Qwen3.8-27B và đối chiếu 100 câu với người chấm, đều là phân tích thăm dò.
   \item \textbf{ViLexTime (11--12/2026).} Hai sinh viên luật gán nhãn trên mọi mẫu, phân xử, sửa kho và rút các mẫu không đạt; lượt chạy chính của Chương~\ref{chap:exp} dùng bộ này.
 \end{itemize}
 
-Trong các hệ đã thử ở G4, LightRAG chỉ được chạy ở lượt này. Hai hệ đo cận trên (oracle), mô hình không truy xuất (B1), BM25 (B2), truy xuất bằng vectơ (B3) và đồ thị tri thức phân cấp (B6) về sau được chạy bổ sung trên ViLexTime (Mục~\ref{sec:e-rq1} và~\ref{sec:e-rq2}). Bảng~\ref{tab:g4} ghi lại kết quả lượt 1 của G4 để đối chiếu. Các số này đo trên bộ câu hỏi trước, nên không so trực tiếp với Chương~\ref{chap:exp}. Khi chấm lại dự đoán G4 trên 306 mẫu ngoài nhóm đối chứng còn so sánh được của bộ câu hỏi trước, kết luận của bảy phép kiểm khai trước trong kế hoạch của G4 giữ nguyên ở cả hai lượt.
+LightRAG và \SysRel{} chỉ được chạy ở lượt G4. \SysRel{} thêm vào kết quả của \SysHybrid{} các lệnh tác động nhắm vào chính điều khoản của 5 kết quả đầu (tối đa 3 lệnh mỗi điều khoản), không xét thời gian. \SysVerProp{} lọc theo khoảng hiệu lực sau lan truyền nhưng không mở rộng đồ thị và không kiểm chứng, giống nhánh lan truyền ở Hình~\ref{fig:matched}. Hai hệ nhận sẵn căn cứ (oracle), \SysLLM{}, \SysBMctx{}, \SysDense{} và \SysTree{} về sau được chạy bổ sung trên ViLexTime (Mục~\ref{sec:e-rq1} và~\ref{sec:e-rq2}). Bảng~\ref{tab:g4} ghi lại kết quả lượt 1 của các hệ chính ở G4 để đối chiếu. Các số này đo trên bộ câu hỏi trước, nên không so trực tiếp với Chương~\ref{chap:exp}. Khi chấm lại dự đoán G4 trên 306 mẫu ngoài nhóm control còn so sánh được của bộ câu hỏi trước, kết luận của bảy phép kiểm khai trước trong kế hoạch của G4 giữ nguyên ở cả hai lượt.
 
 \begin{table}[htbp]
 \centering
-\caption{Kết quả lượt G4, lượt sinh 1, 318 mẫu, nhãn G4}
+\caption[Kết quả lượt G4, lượt sinh 1, 318 mẫu, chấm theo nhãn của lượt G4]{Kết quả lượt G4, lượt sinh 1, 318 mẫu, chấm theo nhãn của lượt G4 (\%). In đậm: Accuracy cao nhất, không xét oracle}
 \label{tab:g4}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccc@{}}
@@ -258,66 +245,68 @@ Trong các hệ đã thử ở G4, LightRAG chỉ được chạy ở lượt n�
 Hệ & Độ chính xác & Sai phiên bản & TVER \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{Không truy xuất / RAG phẳng}} \\
-\SysLLM{} & 0,006 & 0,008 & -- \\
-\SysBMctx{} & 0,302 & 0,253 & 0,535 \\
-\SysDense{} & 0,283 & 0,264 & 0,601 \\
-\SysHybrid{} & 0,324 & 0,291 & 0,544 \\
+\SysLLM{} & \phantom{0}0,6 & \phantom{0}0,8 & -- \\
+\SysBMctx{} & 30,2 & 25,3 & 53,5 \\
+\SysDense{} & 28,3 & 26,4 & 60,1 \\
+\SysHybrid{} & 32,4 & 29,1 & 54,4 \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{GraphRAG phi thời gian}} \\
-\SysRel{} & 0,311 & 0,294 & 0,566 \\
-LightRAG (thăm dò) & 0,346 & 0,355 & -- \\
-\SysTree{} & 0,340 & 0,283 & 0,553 \\
+\SysRel{} & 31,1 & 29,4 & 56,6 \\
+LightRAG (thăm dò) & 34,6 & 35,5 & -- \\
+\SysTree{} & 34,0 & 28,3 & 55,3 \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{Lọc theo thời gian}} \\
-\SysDocDate{} & 0,487 & 0,177 & 0,248 \\
-\SysVerFilter{} & 0,654 & 0,008 & 0,022 \\
-\SysVerProp{} & 0,660 & 0,008 & 0,000 \\
+\SysDocDate{} & 48,7 & 17,7 & 24,8 \\
+\SysVerFilter{} & 65,4 & \phantom{0}0,8 & \phantom{0}2,2 \\
+\SysVerProp{} & 66,0 & \phantom{0}0,8 & \phantom{0}0,0 \\
 \midrule
-\textbf{\SysOurs{} (đề xuất)} & \textbf{0,667} & 0,008 & 0,013 \\
+\textbf{\SysOurs{} (đề xuất)} & \textbf{66,7} & \phantom{0}0,8 & \phantom{0}1,3 \\
 \midrule
-\multicolumn{4}{@{}l}{\emph{Cận trên tham chiếu}} \\
-\SysOracle{} & 0,956 & 0,000 & 0,000 \\
-\SysOracleNow{} & 0,456 & 0,502 & 0,516 \\
+\multicolumn{4}{@{}l}{\emph{Oracle với căn cứ chọn sẵn}} \\
+\SysOracle{} & 95,6 & \phantom{0}0,0 & \phantom{0}0,0 \\
+\SysOracleNow{} & 45,6 & 50,2 & 51,6 \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-Trong ba hệ dùng đồ thị không có ràng buộc thời gian (\SysRel{}, \SysTree{} và LightRAG), hệ có độ chính xác cao nhất chỉ vượt truy xuất lai \SysHybrid{} ở mức 0,022. Tỷ lệ sai phiên bản của ba hệ nằm trong khoảng 28--36\%. Mức chênh lệch lớn so với truy xuất lai xuất hiện khi hệ thống lọc bằng chứng theo thời gian. Với mô hình mở Qwen3.8-27B thay cho \sys{gpt-4o-mini} (thăm dò, hai lượt), thứ tự các hệ giữ nguyên: hệ đề xuất đạt 0,679 và 0,689, so với 0,355 và 0,358 của \SysHybrid{}. Phép thử đổi cả họ mô hình và quy mô, nên chưa tách được ảnh hưởng riêng của số tham số.
+Với \texttt{gpt-4o-mini}, trong ba hệ dùng đồ thị không có ràng buộc thời gian (\SysRel{}, \SysTree{} và LightRAG), LightRAG có độ chính xác cao nhất, hơn \SysHybrid{} 2,2 điểm phần trăm [$-$3,7; 8,0] ở lượt 1 và 6,0 điểm [0,3; 11,7] ở lượt 2. Tỷ lệ sai phiên bản của ba hệ nằm trong khoảng 28--36\%.
+
+Khi thay bằng mô hình mở Qwen3.8-27B (thăm dò, hai lượt), hệ đề xuất vẫn cao nhất trong các hệ không phải oracle, đạt 67,9\% và 68,9\%, gần ngang \SysVerFilter{} (67,6\% và 67,9\%) và bỏ xa \SysHybrid{} (35,5\% và 35,8\%). Khoảng cách với LightRAG và \SysDocDate{} hẹp lại nhiều so với khi dùng \texttt{gpt-4o-mini}. LightRAG đạt 56,0\% ở cả hai lượt, hơn \SysHybrid{} 20,4 và 20,1 điểm; hệ đề xuất chỉ còn hơn LightRAG 11,9 điểm [5,0; 18,7] và 12,9 điểm [6,3; 19,5], dù tỷ lệ sai phiên bản của LightRAG vẫn là 28,7\% và 28,3\%. \SysDocDate{} đạt 63,5\% ở cả hai lượt, thấp hơn \SysVerFilter{} 4,1 điểm [0,9; 7,3] và 4,4 điểm [1,6; 7,5]. Như vậy, mức hơn của hệ đề xuất so với hai hệ này phụ thuộc nhiều vào mô hình sinh. Phép thử đổi cả họ mô hình và quy mô, nên chưa tách được ảnh hưởng riêng của số tham số. Lượt này gọi mô hình qua dịch vụ Chutes với trọng số lượng tử hóa FP8, không ghim được phiên bản trọng số và không bảo đảm seed, khác với lượt Qwen trên ViLexTime (Phụ lục~\ref{app:repro}).
 
 \section{Đợt chạy bổ sung ngày 23/12/2026}
 \label{app:addendum}
 
-Đợt này trả lời ba câu hỏi còn bỏ ngỏ sau lượt chạy chính: \SysVer{} có bị thiệt vì phải dùng lời nhắc chung hay không, kết quả có phụ thuộc vào $k$ và $n_s$ hay không, và các hệ có lọc xử lý mẫu sát ngày thay đổi ra sao (Bảng~\ref{tab:outside}). Nhóm cũng chạy hai hệ có lọc trên mẫu chọn từ nguồn (Mục~\ref{sec:e-pilot}). Kế hoạch, hai lời nhắc ứng viên đầu tiên và quy tắc chọn được khóa bằng mã băm trước lượt gọi mô hình đầu tiên. Kho, chỉ mục, bộ câu hỏi, mô hình sinh và bộ chấm giữ nguyên như lượt chính. Danh sách truy xuất tính lại trùng từng vị trí với danh sách đã lưu. Các kết quả đều là phân tích hậu kiểm, nằm ngoài hai họ kiểm định C và S.
+Đợt này trả lời ba câu hỏi còn bỏ ngỏ sau lượt chạy chính: \SysVer{} có bị thiệt vì phải dùng lời nhắc chung hay không, kết quả có phụ thuộc vào $k$ và $n_s$ hay không, và các hệ có thông tin hiệu lực xử lý mẫu sát ngày thay đổi ra sao (Bảng~\ref{tab:outside}). Nhóm cũng chạy hai hệ có lọc trên mẫu chọn từ nguồn (Mục~\ref{sec:e-pilot}). Kế hoạch, hai lời nhắc ứng viên đầu tiên và quy tắc chọn được khóa bằng mã băm trước lượt gọi mô hình đầu tiên. Kho, chỉ mục, bộ câu hỏi, mô hình sinh và bộ chấm giữ nguyên như lượt chính. Danh sách truy xuất tính lại trùng từng vị trí với danh sách đã lưu. Các kết quả đều là phân tích hậu kiểm, nằm ngoài hai họ kiểm định C và S.
 
-Trước khi so với lượt chính, nhóm sinh lại 100 mẫu của \SysOurs{} với đúng yêu cầu đã gửi. Lời đáp trùng nguyên văn r1 ở 65 mẫu và r2 ở 72 mẫu, còn r1 và r2 trùng nhau ở 67 mẫu. Mức khác biệt này không lớn hơn giữa hai lượt chính, nên các số mới so được với lượt chính.
+Trước khi so với lượt chính, nhóm sinh lại 100 mẫu của \SysOurs{} với đúng yêu cầu đã gửi. Lời đáp trùng nguyên văn r1 ở 65 mẫu và r2 ở 72 mẫu, còn r1 và r2 trùng nhau ở 67 mẫu. Mức khác biệt này tương đương mức khác biệt giữa hai lượt chính, nên các số mới so được với lượt chính.
 
-\paragraph{Lời nhắc riêng cho \SysVer{}.} Lời nhắc chung được chỉnh khi mô hình đã nhận sẵn phiên bản đúng. \SysVer{} nhận nhiều phiên bản và phải tự chọn, nên nhóm soạn riêng cho hệ này qua hai vòng, chỉ dùng 151 mẫu phát triển. Quy tắc đặt trước là chọn bản có Accuracy cao nhất trên đủ 151 mẫu và chỉ chạy tập chính cho bản đó. Phương án~3 bắt mô hình đối chiếu ngày của mọi đoạn. Ở mẫu thứ 14, đầu ra chạm giới hạn 1.024 token dùng chung cho mọi hệ, nên phương án này không chạy đủ và bị loại (Bảng~\ref{tab:devprompt}). Bảng~\ref{tab:tuned} ghi kết quả trên tập chính.
+\paragraph{Lời nhắc riêng cho \SysVer{}.} \SysVer{} nhận nhiều phiên bản và phải tự chọn, nên nhóm soạn bốn phương án lời nhắc riêng cho hệ này qua hai vòng, chỉ dùng 151 mẫu phát triển (Bảng~\ref{tab:devprompt}). Theo quy tắc đặt trước, phương án có Accuracy cao nhất trên đủ 151 mẫu được chọn để chạy tập chính. Phương án~3 yêu cầu mô hình đối chiếu ngày của mọi đoạn; đến mẫu thứ 14, đầu ra chạm giới hạn 1.024 token dùng chung cho mọi hệ, nên phương án này bị loại. Bảng~\ref{tab:tuned} ghi kết quả trên tập chính.
 
-Phương án~4 được chọn. Phương án này yêu cầu mô hình liệt kê trước mọi đoạn có hiệu lực tại mốc rồi chỉ trả lời từ các đoạn đó, nên cho phép đo mô hình tự lọc theo ngày tốt đến đâu. Ở r1, 219/913 đoạn được \SysVer{} liệt kê thật ra không có hiệu lực tại mốc (24,0\%), và ở 32/201 mẫu có căn cứ đúng trong lời nhắc, mô hình không đưa căn cứ đó vào danh sách (15,9\%). Bộ lọc của \SysOurs{} thực hiện phép so này bằng SQL.
+Phương án~4 được chọn. Phương án này yêu cầu mô hình liệt kê trước mọi đoạn có hiệu lực tại mốc rồi chỉ trả lời từ các đoạn đó, nên cho phép đo mô hình tự lọc theo ngày tốt đến đâu. Ở r1, 219/913 đoạn được \SysVer{} liệt kê thật ra không có hiệu lực tại mốc (24,0\%), và ở 32/201 mẫu có căn cứ đúng trong lời nhắc, mô hình không đưa căn cứ đó vào danh sách (15,9\%). Ở \SysOurs{}, phép so ngày này do bộ lọc SQL thực hiện, không giao cho mô hình.
 
-Khi mô hình ghi ``không'' ở trường hiệu lực, bộ phân tích xóa lời đáp. Nếu giữ lại lời văn mô hình đã viết, Accuracy ở r1 của \SysVer{} là 0,476 với lời nhắc chung và 0,463 với lời nhắc riêng; của \SysVerRR{} là 0,524 và 0,534. \SysOurs{} vẫn cao hơn 20,3 điểm [14,9; 25,8] và 13,2 điểm [7,2; 19,2] so với hai bản dùng lời nhắc riêng.
+Khi mô hình ghi ``không'' ở trường hiệu lực, bộ phân tích xóa lời đáp. Nếu giữ lại lời văn mô hình đã viết, Accuracy ở r1 của \SysVer{} là 47,6\% với lời nhắc chung và 46,3\% với lời nhắc riêng; với \SysVerRR{}, hai số này là 52,4\% và 53,4\%. So với hai hệ dùng lời nhắc riêng, \SysOurs{} vẫn cao hơn lần lượt 20,3 điểm [14,9; 25,8] và 13,2 điểm [7,2; 19,2].
 
 \begin{table}[htbp]
 \centering
-\caption{Các lời nhắc của \SysVer{} trên 151 mẫu phát triển}
+\caption[Các lời nhắc của \SysVer{} trên 151 mẫu phát triển]{Các lời nhắc của \SysVer{} trên 151 mẫu phát triển. Accuracy và WV tính theo \%}
 \label{tab:devprompt}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
 Lời nhắc & Đúng & Accuracy\,$\uparrow$ & WV\,$\downarrow$ & \makecell{Báo hết hiệu lực\\sai (/130)\,$\downarrow$} & \makecell{Nhận đúng\\bãi bỏ (/21)\,$\uparrow$} \\
 \midrule
-Lời nhắc chung & 68 & 0,450 & 0,071 & 35 & 8 \\
-Phương án 1 & 66 & 0,437 & 0,118 & 29 & 6 \\
-Phương án 2 & 72 & 0,477 & 0,118 & 22 & 7 \\
+Lời nhắc chung & 68 & 45,0 & \phantom{0}7,1 & 35 & 8 \\
+Phương án 1 & 66 & 43,7 & 11,8 & 29 & 6 \\
+Phương án 2 & 72 & 47,7 & 11,8 & 22 & 7 \\
 Phương án 3 & \multicolumn{5}{c}{không chạy đủ, vượt giới hạn 1.024 token đầu ra} \\
-Phương án 4 (được chọn) & 78 & 0,517 & 0,200 & 0 & 0 \\
+Phương án 4 (được chọn) & 78 & 51,7 & 20,0 & 0 & 0 \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
 \begin{table}[htbp]
 \centering
-\caption[Tác dụng của lời nhắc riêng trên tập đánh giá chính]{Tác dụng của lời nhắc riêng trên tập đánh giá chính (311 mẫu). Cột cuối là mức \SysOurs{} cao hơn về Accuracy, theo điểm phần trăm, kèm KTC 95\%}
+\caption[Tác dụng của lời nhắc riêng trên tập đánh giá chính]{Tác dụng của lời nhắc riêng trên tập đánh giá chính (311 mẫu). Accuracy và WV tính theo \%. Cột cuối là mức \SysOurs{} cao hơn về Accuracy, theo điểm phần trăm, kèm KTC 95\%}
 \label{tab:tuned}
 \small
 \setlength{\tabcolsep}{3pt}
@@ -326,16 +315,16 @@ Phương án 4 (được chọn) & 78 & 0,517 & 0,200 & 0 & 0 \\
 Lượt & Lời nhắc & Accuracy\,$\uparrow$ & WV\,$\downarrow$ & \makecell{Báo hết hiệu\\lực sai (/289)\,$\downarrow$} & \makecell{Nhận đúng\\bãi bỏ (/22)\,$\uparrow$} & \makecell{\SysOurs{}\\cao hơn} \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{\SysVer{}}} \\
-r1 & chung & 0,428 & 0,054 & 87 & 12 & $+$23,8 [17,5; 30,1] \\
- & riêng & 0,463 & 0,167 & 1 & 0 & $+$20,3 [14,9; 25,8] \\
-r2 & chung & 0,424 & 0,062 & 91 & 12 & $+$23,8 [17,5; 30,0] \\
- & riêng & 0,460 & 0,179 & 1 & 0 & $+$20,3 [14,7; 26,0] \\
+r1 & chung & 42,8 & \phantom{0}5,4 & 87 & 12 & $+$23,8 [17,5; 30,1] \\
+ & riêng & 46,3 & 16,7 & 1 & 0 & $+$20,3 [14,9; 25,8] \\
+r2 & chung & 42,4 & \phantom{0}6,2 & 91 & 12 & $+$23,8 [17,5; 30,0] \\
+ & riêng & 46,0 & 17,9 & 1 & 0 & $+$20,3 [14,7; 26,0] \\
 \midrule
 \multicolumn{7}{@{}l}{\emph{\SysVerRR{}}} \\
-r1 & chung & 0,457 & 0,070 & 83 & 6 & $+$20,9 [14,5; 27,2] \\
- & riêng & 0,534 & 0,167 & 0 & 0 & $+$13,2 [7,2; 19,2] \\
-r2 & chung & 0,479 & 0,066 & 79 & 7 & $+$18,3 [11,9; 24,6] \\
- & riêng & 0,553 & 0,156 & 1 & 0 & $+$10,9 [4,8; 17,0] \\
+r1 & chung & 45,7 & \phantom{0}7,0 & 83 & 6 & $+$20,9 [14,5; 27,2] \\
+ & riêng & 53,4 & 16,7 & 0 & 0 & $+$13,2 [7,2; 19,2] \\
+r2 & chung & 47,9 & \phantom{0}6,6 & 79 & 7 & $+$18,3 [11,9; 24,6] \\
+ & riêng & 55,3 & 15,6 & 1 & 0 & $+$10,9 [4,8; 17,0] \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -344,7 +333,7 @@ r2 & chung & 0,479 & 0,066 & 79 & 7 & $+$18,3 [11,9; 24,6] \\
 
 \begin{table}[!htbp]
 \centering
-\caption[Độ nhạy với số kết quả truy xuất và số hạt giống]{Độ nhạy với số kết quả truy xuất $k$ và số hạt giống $n_s$ trên tập đánh giá chính (r1). Cột ``Căn cứ đúng'' là tỷ lệ mẫu có căn cứ đúng trong lời nhắc. Cột cuối là mức \SysOurs{} cao hơn \SysDocDate{} ở cùng $k$, theo điểm phần trăm}
+\caption[Độ nhạy với số kết quả truy xuất và số hạt giống]{Độ nhạy với số kết quả truy xuất $k$ và số hạt giống $n_s$ trên tập đánh giá chính (r1), các thước đo tính theo \%. Cột ``Căn cứ đúng'' là tỷ lệ mẫu có căn cứ đúng trong lời nhắc. Cột cuối là mức \SysOurs{} cao hơn \SysDocDate{} ở cùng $k$, theo điểm phần trăm}
 \label{tab:sens}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -353,19 +342,19 @@ r2 & chung & 0,479 & 0,066 & 79 & 7 & $+$18,3 [11,9; 24,6] \\
 Tham số & Accuracy\,$\uparrow$ & WV\,$\downarrow$ & \makecell{TV-Recall\\@10\,$\uparrow$} & \makecell{Căn cứ\\đúng\,$\uparrow$} & \SysOurs{} cao hơn \\
 \midrule
 \multicolumn{6}{@{}l}{\emph{\SysOurs{}, đổi $k$ ($n_s = 5$)}} \\
-$k = 10$ & 0,630 & 0,004 & 0,685 & 0,733 & $+$15,4 [11,4; 19,6] \\
-$k = 20$ & 0,666 & 0,000 & 0,711 & 0,814 & $+$17,4 [13,1; 21,7] \\
-$k = 40$ & 0,675 & 0,004 & 0,704 & 0,862 & $+$16,1 [11,9; 20,3] \\
+$k = 10$ & 63,0 & \phantom{0}0,4 & 68,5 & 73,3 & $+$15,4 [11,4; 19,6] \\
+$k = 20$ & 66,6 & \phantom{0}0,0 & 71,1 & 81,4 & $+$17,4 [13,1; 21,7] \\
+$k = 40$ & 67,5 & \phantom{0}0,4 & 70,4 & 86,2 & $+$16,1 [11,9; 20,3] \\
 \midrule
 \multicolumn{6}{@{}l}{\emph{\SysDocDate{}, đổi $k$}} \\
-$k = 10$ & 0,476 & 0,167 & 0,637 & 0,637 & -- \\
-$k = 20$ & 0,492 & 0,183 & 0,656 & 0,752 & -- \\
-$k = 40$ & 0,514 & 0,175 & 0,656 & 0,820 & -- \\
+$k = 10$ & 47,6 & 16,7 & 63,7 & 63,7 & -- \\
+$k = 20$ & 49,2 & 18,3 & 65,6 & 75,2 & -- \\
+$k = 40$ & 51,4 & 17,5 & 65,6 & 82,0 & -- \\
 \midrule
 \multicolumn{6}{@{}l}{\emph{\SysOurs{}, đổi $n_s$ ($k = 20$)}} \\
-$n_s = 3$ & 0,666 & 0,000 & 0,711 & 0,810 & -- \\
-$n_s = 5$ & 0,666 & 0,000 & 0,711 & 0,814 & -- \\
-$n_s = 10$ & 0,672 & 0,000 & 0,711 & 0,823 & -- \\
+$n_s = 3$ & 66,6 & \phantom{0}0,0 & 71,1 & 81,0 & -- \\
+$n_s = 5$ & 66,6 & \phantom{0}0,0 & 71,1 & 81,4 & -- \\
+$n_s = 10$ & 67,2 & \phantom{0}0,0 & 71,1 & 82,3 & -- \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -395,7 +384,7 @@ Hệ & \makecell{Token vào\\(trung vị)} & \makecell{Token vào\\(trung bình)
 
 \paragraph{Phạm vi dữ liệu đạt được.} Đề cương dự kiến 1.100--1.300 câu hỏi. Khi triển khai, nhóm yêu cầu mỗi câu gắn với một điều khoản xác định, có thể đối chiếu lời văn theo ngày và có nhãn trạng thái được kiểm tra thủ công. Ngay từ bước sàng lọc, nhóm chỉ xem xét 374 ứng viên, thấp hơn quy mô dự kiến. Nhóm loại 175 ứng viên, thường do câu hỏi mơ hồ, có nhiều đáp án hoặc không phù hợp với nhóm đã xếp (Bảng~\ref{tab:excluded}). Hai sinh viên luật gán nhãn độc lập cho 722 mẫu của 199 ứng viên còn lại. Phân xử và rà soát tiếp theo loại 14 mẫu, sau đó loại thêm 2 mẫu vì câu hỏi cần nhiều điều khoản (Bảng~\ref{tab:rowflow}).
 
-Kết quả là 196 câu hỏi, thấp hơn 904 câu so với cận dưới của kế hoạch. Việc hỏi lại theo ngày tạo ra 706 mẫu để kiểm tra chuyển tiếp, không làm tăng số câu hỏi độc lập. Tập chính còn thiếu lĩnh vực đất đai và chưa đánh giá được nhóm hiệu lực trở về trước có lợi. Bảng~\ref{tab:deviations} đối chiếu từng hạng mục.
+Kết quả là 196 câu hỏi, tương ứng 706 mẫu câu hỏi--mốc. Đề cương đếm theo mẫu (nhóm T2 ghi 400 câu cho 200 cặp), nên con số để so với kế hoạch là 706, còn thiếu 394 so với cận dưới 1.100. Các mẫu của cùng một câu hỏi không độc lập với nhau, vì vậy khóa luận ước lượng khoảng tin cậy theo lineage. Tập chính không có mẫu nào về đất đai, và khóa luận chưa đánh giá được trường hợp quy định có lợi được áp dụng trở về trước. Bảng~\ref{tab:deviations} đối chiếu từng hạng mục.
 
 {\small\setstretch{1}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{\dimexpr\textwidth-7cm-4\tabcolsep\relax}@{}}
@@ -412,16 +401,17 @@ Nội dung & Đề cương & Thực hiện và lý do \\
 \endhead
 \bottomrule
 \endlastfoot
-Đầu ra của bài toán & Câu trả lời kèm tập bằng chứng gồm các đơn vị pháp lý có hiệu lực tại $t$ & Tập bằng chứng gồm thêm các lệnh tác động đã có hiệu lực tính đến $t$ (công thức~\ref{eq:problem}), vì muốn khẳng định một điều khoản đã hết hiệu lực thì phải dẫn được lệnh bãi bỏ làm căn cứ \\ \addlinespace
-Quy mô ViLexTime & Khoảng 1.100--1.300 câu hỏi (phân bổ dự kiến 1.150 câu) & 196 câu hỏi, 706 mẫu câu hỏi--mốc. Hai sinh viên luật gán nhãn trạng thái từng mẫu. Các mẫu cần rà soát được phân xử như mô tả ở Chương~\ref{chap:data} \\ \addlinespace
-Nhóm câu hỏi & Sáu nhóm T1--T6 & Bốn nhóm (Bảng~\ref{tab:groups}). T1 tương ứng nhóm đối chứng, T2 tương ứng nhóm hai phiên bản, T3 tương ứng nhóm nhiều phiên bản (6 điều khoản). T4 chỉ được đại diện một phần qua phân nhóm lời văn gần trùng trong nhóm hai phiên bản. T6 chỉ được bao quát một phần qua nhóm bãi bỏ, gồm bãi bỏ trực tiếp và bãi bỏ qua đơn vị cấp trên. T5 (hiệu lực trở về trước có lợi) chưa có trường hợp nào đáp ứng tiêu chí lựa chọn \\ \addlinespace
+Đầu ra của bài toán & Câu trả lời kèm tập căn cứ gồm các đơn vị pháp lý có hiệu lực tại $t$ & Tập căn cứ gồm thêm các lệnh tác động đã có hiệu lực tính đến $t$ theo công thức~\eqref{eq:problem}, vì muốn khẳng định một điều khoản đã hết hiệu lực thì phải dẫn được lệnh bãi bỏ làm căn cứ \\ \addlinespace
+Câu hỏi nghiên cứu & RQ1: LLM và RAG áp dụng sai phiên bản ở mức độ nào. RQ2: đồ thị theo phiên bản có giảm lỗi này so với RAG phẳng và GraphRAG phi thời gian không. RQ3: lợi ích đến từ biểu diễn đồ thị hay chỉ từ việc lọc theo siêu dữ liệu thời gian & RQ1 tập trung vào các hệ RAG: khi không truy xuất, mô hình hiếm khi chép đúng nguyên văn nên không xác định được đã dùng phiên bản nào (Mục~\ref{sec:e-rq1}). RQ1 xét thêm ảnh hưởng của việc chọn phiên bản để biết lỗi này làm giảm độ chính xác bao nhiêu. RQ2 so với cả các hệ có thông tin hiệu lực, vì so với riêng các hệ không xét thời gian thì chưa đủ chặt, và đo thêm độ chính xác, tính nhất quán. RQ3 đo riêng từng thành phần; câu hỏi ban đầu của RQ3 được trả lời ở Mục~\ref{sec:e-rq3} qua phép đối chứng chỉ đổi bộ lọc và phép bỏ mở rộng đồ thị \\ \addlinespace
+Quy mô ViLexTime & Khoảng 1.100--1.300 câu hỏi, đếm theo mẫu (phân bổ dự kiến 1.150) & 196 câu hỏi, 706 mẫu câu hỏi--mốc. Hai sinh viên luật gán nhãn trạng thái từng mẫu. Các mẫu cần rà soát được phân xử như mô tả ở Chương~\ref{chap:data} \\ \addlinespace
+Nhóm câu hỏi & Sáu nhóm: T1 một phiên bản (đối chứng), T2 cặp tương phản, T3 chuỗi sửa đổi nhiều bước, T4 phiên bản cũ rất giống về lời văn, T5 hiệu lực trở về trước có lợi, T6 hết hiệu lực một phần ở cấp khoản, điểm & Bốn nhóm (Bảng~\ref{tab:groups}). T1, T2 và T3 lần lượt ứng với nhóm control, nhóm hai phiên bản và nhóm nhiều phiên bản (6 điều khoản). T4 chỉ có một phần, qua phân nhóm lời văn gần trùng trong nhóm hai phiên bản. T6 chỉ có một phần, qua nhóm bãi bỏ trực tiếp và bãi bỏ qua đơn vị cấp trên. T5 chưa được đưa vào: chương trình lọc được 201 điều khoản, nhưng không điều khoản nào thuộc 374 ứng viên được sàng lọc \\ \addlinespace
 Lĩnh vực & Giao thông đường bộ; thuế--phí--hải quan; doanh nghiệp -- đầu tư; đất đai & Bốn lĩnh vực được dùng để chọn văn bản ban đầu, sau đó kho mở rộng theo quan hệ giữa văn bản (Mục~\ref{sec:kg-source}). Lineage của ViLexTime được chọn theo điều kiện về chuỗi phiên bản, không theo lĩnh vực, nên trên tập đánh giá chính chỉ 95/311 mẫu thuộc bốn lĩnh vực này và đất đai không có mẫu nào. Kết quả theo lĩnh vực được báo cáo riêng ở Mục~\ref{sec:e-transfer} \\ \addlinespace
-Vai trò của mô hình ngôn ngữ trong dữ liệu & Chỉ hỗ trợ diễn đạt câu hỏi; câu hỏi được kiểm định thủ công & Viết câu hỏi, chọn đoạn trích làm đáp án và sàng lọc ứng viên. Hai sinh viên luật gán nhãn trạng thái hiệu lực cho từng mẫu \\ \addlinespace
-Phương pháp nền & Năm nhóm: LLM không truy xuất; RAG với BM25, truy xuất dày, truy xuất lai; GraphRAG phi thời gian; KG phân cấp; chỉ lọc theo siêu dữ liệu hiệu lực & Các hệ thuộc đủ năm nhóm. B1, BM25, truy xuất dày và KG phân cấp được chạy bổ sung. PageRank cá nhân hóa đại diện cho GraphRAG phi thời gian trên ViLexTime; LightRAG chỉ chạy ở G4 (Phụ lục~\ref{app:history}). Mục~\ref{sec:e-rq3} tách hiệu quả lọc theo ngày văn bản và theo phiên bản. \\ \addlinespace
-Mở rộng theo đồ thị (L4) & Duyệt theo quan hệ sửa đổi và dẫn chiếu (AMENDS, REFERS\_TO) & Duyệt theo các lệnh sửa đổi, bãi bỏ nhắm vào điều khoản và các đơn vị cấp trên của nó (Mục~\ref{sec:m-expand}). Không duyệt quan hệ dẫn chiếu vì cổng chỉ công bố quan hệ này ở cấp văn bản; mở rộng theo cạnh dẫn chiếu đưa thêm văn bản khác vào ngữ cảnh mà không mang thông tin hiệu lực của điều khoản được hỏi. Chen và Hua~\cite{chen2026versionkg} cũng ghi nhận mở rộng theo cạnh dẫn chiếu làm mô hình sinh trôi sang phiên bản khác \\ \addlinespace
-Thước đo & Recall@$k$, MRR, TV-Recall@$k$; Accuracy, EM/F1, LLM-as-judge; TVER, VCR, TCS & Accuracy được định nghĩa thành độ chính xác có tương phản theo đoạn đáp án, thay cho EM; F1 tính theo token. Ba nhóm thước đo được báo cáo đầy đủ ở Bảng~\ref{tab:main-full}. TCS đo độ nhất quán cặp. Đề cương định nghĩa VCR ở mức truy xuất (đúng đơn vị pháp lý nhưng sai phiên bản); khóa luận tính VCR trên trích dẫn của câu trả lời (Mục~\ref{sec:e-setup}) và báo riêng phép đo ở mức truy xuất theo định nghĩa của đề cương (Mục~\ref{sec:e-rq1}). Không dùng LLM-as-judge; bộ chấm tự động được đối chiếu với người chấm (Mục~\ref{sec:e-analysis}). Bổ sung tỷ lệ sai phiên bản và tỷ lệ nhận đúng việc bãi bỏ \\ \addlinespace
+Vai trò của mô hình ngôn ngữ trong dữ liệu & Chỉ hỗ trợ diễn đạt câu hỏi; câu hỏi được kiểm định thủ công & Viết câu hỏi, chọn đoạn trích làm đáp án và sàng lọc ứng viên. Các nghiên cứu trước đã dùng mô hình ngôn ngữ để soạn câu hỏi từ văn bản pháp luật về y tế~\cite{nguyen2026vihermes} và gán nhãn văn bản~\cite{gray2023gptannotation,gilardi2023chatgpt}. Trong khóa luận, câu hỏi được viết từ lời văn của chính điều khoản được hỏi; một thành viên nhóm xem lại toàn bộ ứng viên. Hai sinh viên luật gán nhãn trạng thái hiệu lực cho từng mẫu \\ \addlinespace
+Hệ đối chứng & Năm nhóm: LLM không truy xuất; RAG với BM25, truy xuất dày, truy xuất lai; GraphRAG phi thời gian; KG phân cấp; chỉ lọc theo siêu dữ liệu hiệu lực & Các hệ thuộc đủ năm nhóm. LLM không truy xuất, BM25, truy xuất dày và KG phân cấp (\SysTree{}) được chạy bổ sung. PageRank cá nhân hóa đại diện cho GraphRAG phi thời gian trên ViLexTime; LightRAG chỉ chạy ở G4 (Phụ lục~\ref{app:history}). Mục~\ref{sec:e-rq3} tách hiệu quả lọc theo ngày văn bản và theo phiên bản \\ \addlinespace
+Mở rộng theo đồ thị (L4) & Duyệt theo quan hệ sửa đổi và dẫn chiếu (AMENDS, REFERS\_TO) & Duyệt theo các lệnh sửa đổi, bãi bỏ nhắm vào điều khoản và các đơn vị cấp trên của nó (Mục~\ref{sec:m-expand}). Không duyệt quan hệ dẫn chiếu vì cổng chỉ công bố quan hệ này ở cấp văn bản; mở rộng theo cạnh dẫn chiếu đưa thêm văn bản khác vào lời nhắc mà không mang thông tin hiệu lực của điều khoản được hỏi. Ở bản đầu của hệ thống Chen và Hua~\cite{chen2026versionkg}, với mô hình sinh nhỏ, mở rộng theo cạnh dẫn chiếu cũng khiến mô hình lấy nhầm nội dung của phiên bản khác \\ \addlinespace
+Thước đo & Recall@$k$, MRR, TV-Recall@$k$; Accuracy, EM/F1, LLM-as-judge; TVER, VCR, TCS & Accuracy được định nghĩa thành độ chính xác có tương phản theo đoạn đáp án, thay cho EM; F1 tính theo token. Ba nhóm thước đo được báo cáo đầy đủ ở Bảng~\ref{tab:main-full} và Bảng~\ref{tab:retrieval}. TCS đo độ nhất quán cặp. Đề cương định nghĩa VCR ở mức truy xuất (đúng đơn vị pháp lý nhưng sai phiên bản); khóa luận tính VCR trên trích dẫn của câu trả lời (Mục~\ref{sec:e-setup}) và báo riêng phép đo ở mức truy xuất theo định nghĩa của đề cương (Mục~\ref{sec:e-rq1}). Không dùng LLM-as-judge; bộ chấm tự động được đối chiếu với người chấm (Mục~\ref{sec:e-analysis}). Bổ sung tỷ lệ sai phiên bản và tỷ lệ nhận đúng việc bãi bỏ \\ \addlinespace
 Thí nghiệm chuyển miền & Có trong kế hoạch thực nghiệm & Thu hẹp thành phân tích theo lĩnh vực trên các mẫu đã chạy: chọn cấu hình trên giao thông và doanh nghiệp -- đầu tư, rồi đánh giá trên thuế--phí--hải quan với văn bản đích tách biệt (Mục~\ref{sec:e-transfer}). Tập miền đích gồm 13 mẫu \\ \addlinespace
 Giao diện minh họa & Có trong kế hoạch xây dựng hệ thống và hoàn thiện demo & Đã có giao diện cục bộ để so cùng câu hỏi ở hai ngày, xem lời đáp, lịch sử phiên bản và kết quả kiểm chứng (Mục~\ref{sec:m-demo}) \\ \addlinespace
-Kiểm chứng kho phiên bản & Kiểm chứng snapshot sau khi hợp nhất phiên bản và lan truyền hiệu lực (kế hoạch giai đoạn 3) & Phiếu kiểm nguồn gồm 200 thao tác sửa đổi ở tầng L2 và 100 truy vấn phiên bản tại một thời điểm. Người kiểm tra đã xác nhận trực tiếp 31 sự kiện và 29 truy vấn, phần còn lại được nêu ở giới hạn và hướng phát triển (Mục~\ref{sec:kg-quality}) \\
+Kiểm chứng kho phiên bản & Kiểm chứng snapshot sau khi hợp nhất phiên bản và lan truyền hiệu lực (kế hoạch giai đoạn 3) & Phiếu kiểm nguồn gồm 200 sự kiện ở tầng L2 và 100 truy vấn phiên bản tại một thời điểm. Kết quả và phần mới kiểm sơ bộ nêu ở Mục~\ref{sec:kg-quality} \\
 \end{longtable}
 }

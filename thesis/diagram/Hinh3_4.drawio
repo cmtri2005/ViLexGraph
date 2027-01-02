@@ -5,8 +5,8 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="c1" value="Văn bản TT 30/2014/TT-NHNN&lt;br&gt;W&lt;sub&gt;d&lt;/sub&gt;" style="text;html=1;align=right;verticalAlign=middle;fontSize=18;" vertex="1" parent="1"><mxGeometry x="0" y="70" width="300" height="50" as="geometry" /></mxCell>
-        <mxCell id="c2" value="Điều 8 (đơn vị cha)&lt;br&gt;Cov(Điều 8)" style="text;html=1;align=right;verticalAlign=middle;fontSize=18;" vertex="1" parent="1"><mxGeometry x="0" y="150" width="300" height="50" as="geometry" /></mxCell>
-        <mxCell id="c3" value="Khoản 4 (đơn vị con): W&lt;sub&gt;v&lt;/sub&gt;&lt;br&gt;không có lệnh bãi bỏ riêng" style="text;html=1;align=right;verticalAlign=middle;fontSize=18;" vertex="1" parent="1"><mxGeometry x="0" y="230" width="300" height="50" as="geometry" /></mxCell>
+        <mxCell id="c2" value="Điều 8 (cấp trên)&lt;br&gt;Cov(Điều 8)" style="text;html=1;align=right;verticalAlign=middle;fontSize=18;" vertex="1" parent="1"><mxGeometry x="0" y="150" width="300" height="50" as="geometry" /></mxCell>
+        <mxCell id="c3" value="Khoản 4 (cấp dưới): W&lt;sub&gt;v&lt;/sub&gt;&lt;br&gt;không có lệnh bãi bỏ riêng" style="text;html=1;align=right;verticalAlign=middle;fontSize=18;" vertex="1" parent="1"><mxGeometry x="0" y="230" width="300" height="50" as="geometry" /></mxCell>
         <mxCell id="c4" value="Khoản 4 sau lan truyền&lt;br&gt;Eff(v) = {W&lt;sub&gt;v&lt;/sub&gt;} ⊓ Cov(Điều 8)" style="text;html=1;align=right;verticalAlign=middle;fontSize=18;" vertex="1" parent="1"><mxGeometry x="0" y="310" width="300" height="50" as="geometry" /></mxCell>
         <mxCell id="c5" value="[01/01/2015, ∞)" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;align=left;spacingLeft=20;" vertex="1" parent="1"><mxGeometry x="320" y="70" width="570.0" height="50" as="geometry" /></mxCell>
         <mxCell id="c6" value="[01/01/2015, 01/07/2016)" style="rounded=0;whiteSpace=wrap;html=1;fontSize=18;" vertex="1" parent="1"><mxGeometry x="320" y="150" width="270.0" height="50" as="geometry" /></mxCell>

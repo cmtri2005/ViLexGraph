@@ -10,7 +10,7 @@
         <mxCell id="eff" value="Bảng hiệu lực Eff&lt;br&gt;sau lan truyền" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="0" y="40" width="220" height="70" />
         </mxCell>
-        <mxCell id="q" value="Câu hỏi tiếng Việt &lt;i&gt;x&lt;/i&gt;&lt;br&gt;và ngày áp dụng &lt;i&gt;t&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
+        <mxCell id="q" value="Câu hỏi tiếng Việt &lt;i&gt;x&lt;/i&gt;&lt;br&gt;và ngày hỏi &lt;i&gt;t&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="255" y="40" width="250" height="70" />
         </mxCell>
         <mxCell id="kg" value="Đồ thị điều khoản&lt;br&gt;và lệnh tác động" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
@@ -19,7 +19,7 @@
         <mxCell id="filter" value="&lt;b&gt;Nhánh 1 (đóng góp chính)&lt;/b&gt;&lt;br&gt;Lọc phiên bản có hiệu lực tại &lt;i&gt;t&lt;/i&gt;&lt;br&gt;trước khi xếp hạng" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="0" y="145" width="360" height="95" />
         </mxCell>
-        <mxCell id="graph" value="&lt;b&gt;Nhánh 2 (thành phần thăm dò)&lt;/b&gt;&lt;br&gt;Duyệt rel_up từ kết quả BM25&lt;br&gt;trước khi lọc thời gian" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
+        <mxCell id="graph" value="&lt;b&gt;Nhánh 2 (thành phần thăm dò)&lt;/b&gt;&lt;br&gt;Duyệt lên cấp trên từ kết quả BM25&lt;br&gt;trước khi lọc thời gian" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="400" y="145" width="360" height="95" />
         </mxCell>
         <mxCell id="rrf" value="Truy xuất lai BM25 và vectơ&lt;br&gt;Gộp thứ hạng bằng RRF" style="rounded=1;whiteSpace=wrap;html=1;fontSize=18;spacing=8;" vertex="1" parent="1">

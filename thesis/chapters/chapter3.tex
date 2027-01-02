@@ -1,18 +1,18 @@
 \chapter{Kho văn bản và đồ thị tri thức có nhận biết thời gian}
 \label{chap:kg}
 
-Đồ thị lưu lịch sử của mỗi điều khoản dưới dạng một chuỗi phiên bản. Khoảng hiệu lực của từng phiên bản phụ thuộc vào các lần sửa đổi điều khoản, hiệu lực của văn bản chứa nó và của các đơn vị cấp trên.
+Để lọc căn cứ theo mốc hỏi, hệ thống phải biết mỗi lời văn có hiệu lực trong khoảng thời gian nào. Khoảng này phụ thuộc vào các lần sửa đổi điều khoản, hiệu lực của văn bản chứa nó và hiệu lực của các đơn vị cấp trên. Chương này trình bày nguồn dữ liệu (Mục~\ref{sec:kg-source}), mô hình dữ liệu (Mục~\ref{sec:kg-model}) và lý do cần đồ thị để tính khoảng hiệu lực (Mục~\ref{sec:kg-why}). Mục~\ref{sec:kg-pipeline} mô tả quy trình dựng đồ thị, Mục~\ref{sec:kg-corpus} mô tả hai tầng dữ liệu dùng cho truy xuất, và Mục~\ref{sec:kg-quality} kiểm chứng chất lượng của kho.
 
 \section{Nguồn dữ liệu và phạm vi}
 \label{sec:kg-source}
 
-Văn bản được thu thập từ Cơ sở dữ liệu quốc gia về văn bản pháp luật (vbpl.vn). Với mỗi văn bản, hệ thống lưu lại văn bản nguồn, siêu dữ liệu (số hiệu, loại văn bản, cơ quan ban hành, ngày ban hành, ngày có hiệu lực, trạng thái hiệu lực) và các quan hệ giữa văn bản do cổng công bố, chẳng hạn ``sửa đổi, bổ sung'', ``thay thế'', ``bãi bỏ'', ``căn cứ'' hay ``dẫn chiếu''. Văn bản nguồn và các tệp trung gian là nguồn để tái dựng; mọi bảng và chỉ mục phục vụ truy vấn đều là kho dẫn xuất, có thể xóa và dựng lại từ nguồn.
+Văn bản được thu thập từ Cơ sở dữ liệu quốc gia về văn bản pháp luật (vbpl.vn, sau đây gọi là cổng). Với mỗi văn bản, hệ thống lưu văn bản nguồn, siêu dữ liệu (số hiệu, loại văn bản, cơ quan ban hành, ngày ban hành, ngày có hiệu lực, trạng thái hiệu lực) và các quan hệ giữa văn bản do cổng công bố, chẳng hạn ``sửa đổi, bổ sung'', ``thay thế'', ``bãi bỏ'', ``căn cứ'' hay ``dẫn chiếu''. Mọi bảng và chỉ mục phục vụ truy vấn đều được dựng từ dữ liệu này.
 
-Trong số 57.074 mục văn bản trung ương trên sơ đồ trang (sitemap) của cổng, hệ thống chọn các văn bản theo từ khóa thuộc bốn lĩnh vực gồm đất đai, thuế, doanh nghiệp -- đầu tư và giao thông. Từ tập ban đầu, hệ thống lần theo các quan hệ quy định chi tiết, hướng dẫn thi hành và sửa đổi, bổ sung để thu thập cả những văn bản liên quan có tên không chứa từ khóa. Bảng~\ref{tab:funnel} cho biết số văn bản qua từng bước, từ thu thập đến xây dựng kho truy xuất.
+Trong số 57.074 mục văn bản trung ương trên sơ đồ trang (sitemap) của cổng, hệ thống chọn các văn bản theo từ khóa thuộc bốn lĩnh vực gồm đất đai, thuế, doanh nghiệp -- đầu tư và giao thông. Từ tập ban đầu, hệ thống lần theo các quan hệ quy định chi tiết, hướng dẫn thi hành và sửa đổi, bổ sung để lấy thêm những văn bản liên quan không chứa từ khóa trong tên. Bảng~\ref{tab:funnel} cho biết số văn bản qua từng bước, từ thu thập đến xây dựng kho truy xuất.
 
 \begin{table}[htbp]
 \centering
-\caption{Số văn bản qua các bước xây dựng kho ViLexTime}
+\caption{Số văn bản qua các bước xây dựng kho dùng cho ViLexTime}
 \label{tab:funnel}
 \small
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X r@{}}
@@ -26,22 +26,22 @@ Văn bản quy phạm pháp luật trung ương trong số đã tải & 20.482 \
 Loại vì thiếu toàn văn & 2.370 \\
 Loại vì không neo được thời gian & 1.021 \\
 \addlinespace
-Văn bản đủ điều kiện làm đích & 17.091 \\
+Văn bản đủ điều kiện để dựng phiên bản & 17.091 \\
 Văn bản có đơn vị trong kho truy xuất & 17.333 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Ngoài 20.482 văn bản quy phạm pháp luật trung ương, tập đã tải gồm 1.666 văn bản địa phương, 481 văn bản hợp nhất, 396 văn bản không thuộc loại quy phạm và 114 bản dịch.
+Ngoài 20.482 văn bản quy phạm pháp luật trung ương, tập đã tải còn có 1.666 văn bản địa phương, 481 văn bản hợp nhất, 396 văn bản không thuộc loại quy phạm và 114 bản dịch.
 
-Trong 1.021 văn bản không neo được thời gian, 674 văn bản bị bãi bỏ toàn bộ nhưng thiếu ngày hết hiệu lực, 226 văn bản thiếu ngày có hiệu lực, 102 văn bản có ngày hết hiệu lực không sau ngày có hiệu lực, 16 văn bản thiếu trạng thái hiệu lực và 3 văn bản vẫn ghi ``còn hiệu lực'' dù đã qua ngày hết hiệu lực. Kho truy xuất gồm 17.091 văn bản đủ điều kiện làm đích và 242 văn bản quy phạm khác chỉ dùng cho truy xuất.
+Một văn bản \emph{neo được thời gian} khi siêu dữ liệu của nó đủ để xác định khoảng hiệu lực. Trong 1.021 văn bản không đạt điều kiện này, 674 văn bản bị bãi bỏ toàn bộ nhưng thiếu ngày hết hiệu lực, 226 văn bản thiếu ngày có hiệu lực, 102 văn bản có ngày hết hiệu lực không sau ngày có hiệu lực, 16 văn bản thiếu trạng thái hiệu lực và 3 văn bản vẫn ghi ``còn hiệu lực'' dù đã qua ngày hết hiệu lực. Kho truy xuất gồm 17.091 văn bản đủ điều kiện để dựng phiên bản và 242 văn bản quy phạm khác chỉ cung cấp câu lệnh tác động.
 
-Phạm vi đánh giá giới hạn ở văn bản quy phạm pháp luật trung ương có đủ thông tin để neo thời gian, tức có ngày có hiệu lực xác định. Văn bản hợp nhất được giữ làm nguồn đối chiếu chứ không đưa vào không gian truy xuất như một văn bản quy phạm độc lập, vì nó tái bản lời văn của các văn bản khác. Khóa luận phân biệt nội dung do cổng cung cấp với nội dung do hệ thống suy ra: việc một trường siêu dữ liệu tồn tại không tự bảo đảm rằng trường đó phản ánh đúng hiệu lực pháp lý. Chẳng hạn, ngày cổng cập nhật một ghi nhận không nhất thiết là ngày điều khoản hết hiệu lực, và trạng thái ``hết hiệu lực một phần'' ở cấp văn bản không cho biết khoản nào đã hết hiệu lực, từ khi nào.
+Phạm vi đánh giá giới hạn ở văn bản quy phạm pháp luật trung ương neo được thời gian theo nghĩa trên. Văn bản hợp nhất được giữ làm nguồn đối chiếu chứ không đưa vào kho truy xuất, vì loại văn bản này chép lại lời văn của các văn bản khác. Siêu dữ liệu của cổng cũng không phải lúc nào cũng phản ánh đúng hiệu lực pháp lý. Chẳng hạn, ngày cổng cập nhật một thay đổi không nhất thiết là ngày điều khoản hết hiệu lực, và trạng thái ``hết hiệu lực một phần'' ở cấp văn bản không cho biết khoản nào đã hết hiệu lực và từ khi nào.
 
 \section{Mô hình dữ liệu}
 \label{sec:kg-model}
 
-Gọi $\mathcal{D}$ là tập văn bản và $\mathcal{U}$ là tập đơn vị pháp lý (phần, chương, mục, điều, khoản, điểm). Mỗi đơn vị $u$ thuộc văn bản $\mathrm{doc}(u)$ và có đơn vị cấp trên trực tiếp $\pi(u)$, với $\pi(u)=\bot$ ở gốc cây.
+Gọi $\mathcal{D}$ là tập văn bản và $\mathcal{U}$ là tập đơn vị pháp lý (phần, chương, mục, tiểu mục, điều, khoản, điểm). Mỗi đơn vị $u$ thuộc văn bản $\mathrm{doc}(u)$ và có đơn vị cấp trên trực tiếp $\pi(u)$, với $\pi(u)=\bot$ ở gốc cây.
 
 Khi sửa một khoản, hệ thống giữ định danh của khoản và thêm một phiên bản vào chuỗi $V_u=(v_1,\ldots,v_n)$. Mỗi $v_i$ có lời văn $\mathrm{text}(v_i)$ và khoảng hiệu lực cục bộ $W_{v_i}=[s_i,e_i)$. Khi chưa xác định mốc kết thúc, kho ghi $e_i=\infty$.
 
@@ -60,32 +60,32 @@ v_i & \text{nếu tồn tại } v_i \in V_u \text{ với } s_i \le t < e_i,\\
 \end{equation}
 \end{dinhnghia}
 
-Chuỗi phiên bản thỏa \emph{bất biến không chồng lấn}: $W_{v_i} \cap W_{v_j} = \emptyset$ với mọi $i \ne j$, nên~\eqref{eq:snapshot} xác định duy nhất. Các mốc $s_i, e_i$ không phải thuộc tính nội tại của đơn vị; chúng sinh ra từ các \emph{sự kiện pháp lý} tác động lên đơn vị. Một sự kiện là bộ
+Chuỗi phiên bản thỏa \emph{bất biến không chồng lấn}: $W_{v_i} \cap W_{v_j} = \emptyset$ với mọi $i \ne j$, nên phiên bản xác định theo~\eqref{eq:snapshot} là duy nhất. Với lời văn gốc, $s_1$ là ngày văn bản có hiệu lực. Các mốc sau đó do \emph{sự kiện pháp lý} tạo ra. Mỗi sự kiện được đọc ra từ một lệnh tác động (Chương~\ref{chap:intro}), và một lệnh có thể cho nhiều sự kiện. Một sự kiện là bộ
 \begin{equation}
 \epsilon = (a, \mathit{op}, P_\epsilon, \tau_\epsilon, \mathit{txt}_\epsilon),
 \label{eq:event}
 \end{equation}
-trong đó $a \in \mathcal{D}$ là văn bản tác động, $\mathit{op}$ thuộc tập \{\textsf{SửaĐổi}, \textsf{BổSung}, \textsf{ThayThế}, \textsf{ĐínhChính}, \textsf{BãiBỏ}\} là thao tác, $P_\epsilon \subseteq \mathcal{U}$ là tập đơn vị đích, $\tau_\epsilon$ là ngày sự kiện có hiệu lực và $\mathit{txt}_\epsilon$ là lời văn mới cho từng đích (rỗng với thao tác bãi bỏ).
+trong đó $a \in \mathcal{D}$ là văn bản tác động, $\mathit{op}$ thuộc tập \{\textsf{SửaĐổi}, \textsf{BổSung}, \textsf{ThayThế}, \textsf{ĐínhChính}, \textsf{BãiBỏ}\} là thao tác (tầng L2 còn nhận diện lệnh tạm ngưng nhưng chưa áp dụng), $P_\epsilon \subseteq \mathcal{U}$ là tập đơn vị đích, $\tau_\epsilon$ là ngày sự kiện có hiệu lực và $\mathit{txt}_\epsilon$ là lời văn mới cho từng đích (rỗng với thao tác bãi bỏ).
 
-\paragraph{Hiệu lực lan truyền.} Một phiên bản tồn tại tại $t$ chưa đủ để kết luận đơn vị có hiệu lực: văn bản chứa nó phải còn hiệu lực, và các đơn vị cấp trên phải còn được ``phủ'' tại $t$. Khóa luận định nghĩa hiệu lực theo đệ quy trên cây:
+\paragraph{Hiệu lực lan truyền.} Việc đơn vị có phiên bản tại $t$ chưa đủ để kết luận đơn vị có hiệu lực: văn bản chứa nó phải còn hiệu lực, và các đơn vị cấp trên cũng phải còn hiệu lực tại $t$. Khóa luận định nghĩa hiệu lực theo đệ quy trên cây:
 \begin{equation}
 \valid(u, t) =
 \begin{cases}
-t \in W_{\mathrm{doc}(u)} & \text{nếu } \pi(u) = \bot \text{ và } V_u = \emptyset,\\
+\big[t \in W_{\mathrm{doc}(u)}\big] & \text{nếu } \pi(u) = \bot \text{ và } V_u = \emptyset,\\
 \valid(\pi(u), t) & \text{nếu } \pi(u) \ne \bot \text{ và } V_u = \emptyset,\\
 \big[\snap(u,t) \ne \bot\big] \wedge \mathrm{up}(u, t) & \text{nếu } V_u \ne \emptyset,
 \end{cases}
 \label{eq:valid}
 \end{equation}
-với $\mathrm{up}(u,t) = \valid(\pi(u), t)$ nếu $\pi(u) \ne \bot$ và $\mathrm{up}(u,t) = [t \in W_{\mathrm{doc}(u)}]$ nếu ngược lại. Hai trường hợp đầu thể hiện quy ước \emph{trong suốt}: một đơn vị không có lời văn riêng (đề mục Chương, Mục, hoặc một Điều mà kho thiếu lời văn) không cung cấp bằng chứng nào về hiệu lực của đơn vị con, nên chỉ chuyển tiếp hiệu lực của cấp trên. Thiếu dữ liệu không được hiểu là đã bị bãi bỏ. Ngược lại, việc sửa lời văn của đơn vị cha cũng không làm đơn vị con hết hiệu lực; điều kiện duy nhất là đơn vị cha còn được phủ tại $t$.
+với $\mathrm{up}(u,t) = \valid(\pi(u), t)$ nếu $\pi(u) \ne \bot$ và $\mathrm{up}(u,t) = [t \in W_{\mathrm{doc}(u)}]$ nếu ngược lại. Hai trường hợp đầu thể hiện quy ước \emph{trong suốt}: một đơn vị không có lời văn riêng (đề mục chương, mục, hoặc một điều mà kho thiếu lời văn) không cho biết gì về hiệu lực của đơn vị cấp dưới, nên chỉ chuyển tiếp hiệu lực của cấp trên. Thiếu dữ liệu không được hiểu là đã bị bãi bỏ. Khi lệnh chỉ sửa lời văn riêng của đơn vị cấp trên, chẳng hạn câu dẫn, các đơn vị cấp dưới không vì thế mà hết hiệu lực; đơn vị cấp dưới chỉ cần đơn vị cấp trên còn hiệu lực tại $t$. Lệnh viết lại cả đơn vị cùng các khoản, điểm bên trong được tách thành lời văn của từng đơn vị ở tầng L2.
 
 \begin{dinhnghia}[Đồ thị pháp luật có phiên bản]
 \label{def:graph}
-Đồ thị $\mathcal{G} = (\mathcal{N}, \mathcal{E})$ có tập nút $\mathcal{N} = \mathcal{D} \cup \mathcal{U} \cup \mathcal{V} \cup \mathcal{A}$ gồm nút văn bản, nút đơn vị, nút phiên bản và nút sự kiện, với tập cạnh
+Đồ thị $\mathcal{G} = (\mathcal{N}, \mathcal{E})$ có tập nút $\mathcal{N} = \mathcal{D} \cup \mathcal{U} \cup \mathcal{V} \cup \mathcal{S}$ gồm nút văn bản, nút đơn vị, nút phiên bản và nút sự kiện, với tập cạnh
 \[
 \mathcal{E} = \mathcal{E}_{\mathrm{part}} \cup \mathcal{E}_{\mathrm{ver}} \cup \mathcal{E}_{\mathrm{evt}} \cup \mathcal{E}_{\mathrm{rel}},
 \]
-trong đó $\mathcal{E}_{\mathrm{part}}$ gồm cạnh văn bản--đơn vị và cấp trên--cấp dưới (mã hóa $\mathrm{doc}$ và $\pi$); $\mathcal{E}_{\mathrm{ver}}$ gồm cạnh đơn vị--phiên bản, mỗi nút phiên bản mang khoảng $W_v$; $\mathcal{E}_{\mathrm{evt}}$ gồm cạnh từ sự kiện đến phiên bản mà nó tạo ra hoặc đóng lại, kèm câu nguồn làm bằng chứng; $\mathcal{E}_{\mathrm{rel}}$ gồm cạnh có kiểu giữa các văn bản theo các loại quan hệ do cổng công bố.
+trong đó $\mathcal{E}_{\mathrm{part}}$ gồm cạnh văn bản--đơn vị và cấp trên--cấp dưới (mã hóa $\mathrm{doc}$ và $\pi$); $\mathcal{E}_{\mathrm{ver}}$ gồm cạnh đơn vị--phiên bản, mỗi nút phiên bản mang khoảng $W_v$; $\mathcal{E}_{\mathrm{evt}}$ gồm cạnh từ sự kiện đến phiên bản mà nó tạo ra hoặc đóng lại, kèm câu lệnh gốc; $\mathcal{E}_{\mathrm{rel}}$ gồm cạnh có kiểu giữa các văn bản theo các loại quan hệ do cổng công bố.
 \end{dinhnghia}
 
 Theo nghĩa này, $\mathcal{G}$ là một đồ thị tri thức có nhận biết thời gian: nút là các đối tượng pháp lý, cạnh là quan hệ có kiểu giữa chúng, nút phiên bản mang khoảng hiệu lực và nút sự kiện mang ngày có hiệu lực. Khác với các đồ thị do mô hình ngôn ngữ trích xuất ở Mục~\ref{sec:bg-graph}, nút và cạnh ở đây lấy từ cấu trúc văn bản, quan hệ do cổng công bố và câu lệnh sửa đổi, nên mỗi cạnh truy được về văn bản nguồn. Bảng~\ref{tab:graphsize} cho biết quy mô đồ thị.
@@ -102,7 +102,7 @@ Nút & Số lượng & Cạnh & Số lượng \\
 Văn bản & 17.333 & Cấu trúc ($\mathcal{E}_{\mathrm{part}}$) & 1.527.211 \\
 Đơn vị pháp lý & 1.527.211 & Đơn vị--phiên bản ($\mathcal{E}_{\mathrm{ver}}$) & 1.477.107 \\
 Phiên bản & 1.477.107 & Sự kiện--phiên bản ($\mathcal{E}_{\mathrm{evt}}$) & 51.100 \\
-Sự kiện đã áp & 21.892 & Văn bản--văn bản ($\mathcal{E}_{\mathrm{rel}}$) & 99.325 \\
+Sự kiện đã áp dụng & 21.892 & Văn bản--văn bản ($\mathcal{E}_{\mathrm{rel}}$) & 99.325 \\
 \bottomrule
 \end{tabular*}
 
@@ -110,16 +110,16 @@ Sự kiện đã áp & 21.892 & Văn bản--văn bản ($\mathcal{E}_{\mathrm{re
 {\footnotesize\raggedright Đơn vị pháp lý gồm cả đề mục không có lời văn riêng, nên nhiều hơn số điều khoản có phiên bản (1.455.373, hơn tầng A ở Bảng~\ref{tab:corpus} một khoản được bổ sung sau khi ban hành). Trong 1.477.107 phiên bản, 21.734 là phiên bản thứ hai trở đi, thuộc 21.014 điều khoản. Số sự kiện và cạnh sự kiện--phiên bản lấy từ nhật ký của lần dựng kho ban đầu.\par}
 \end{table}
 
-Hình~\ref{fig:graph} minh họa Định nghĩa~\ref{def:graph} trên khoản~1 Điều~13 Nghị định 62/2015/NĐ-CP. Các cạnh $\mathcal{E}_{\mathrm{part}}$ nối nút văn bản với Điều~13 và Điều~13 với khoản~1. Khi bị sửa đổi, khoản~1 giữ nguyên định danh và được nối với hai nút phiên bản $v_1, v_2$ qua các cạnh $\mathcal{E}_{\mathrm{ver}}$; mỗi nút phiên bản mang khoảng hiệu lực cục bộ $W_v$. Nghị định 33/2020/NĐ-CP được nối với Nghị định 62/2015/NĐ-CP bằng một cạnh $\mathcal{E}_{\mathrm{rel}}$ kiểu sửa đổi. Lệnh sửa đổi trong văn bản này được biểu diễn thành một nút sự kiện có $\mathit{op} = \textsf{SửaĐổi}$ và $\tau_\epsilon$ là ngày 01/05/2020; qua các cạnh $\mathcal{E}_{\mathrm{evt}}$, sự kiện này đóng $v_1$ và tạo $v_2$.
+Hình~\ref{fig:graph} minh họa Định nghĩa~\ref{def:graph} trên khoản~1 Điều~13 Nghị định \mbox{62/2015/NĐ-CP}. Các cạnh $\mathcal{E}_{\mathrm{part}}$ nối nút văn bản với Điều~13 và Điều~13 với khoản~1. Khi bị sửa đổi, khoản~1 giữ nguyên định danh và được nối với hai nút phiên bản $v_1, v_2$ qua các cạnh $\mathcal{E}_{\mathrm{ver}}$; mỗi nút phiên bản mang khoảng hiệu lực cục bộ $W_v$. Nghị định 33/2020/NĐ-CP được nối với Nghị định 62/2015/NĐ-CP bằng một cạnh $\mathcal{E}_{\mathrm{rel}}$ kiểu sửa đổi. Lệnh sửa đổi trong Nghị định 33/2020/NĐ-CP được biểu diễn thành một nút sự kiện có $\mathit{op} = \textsf{SửaĐổi}$ và $\tau_\epsilon$ là ngày 01/05/2020; qua các cạnh $\mathcal{E}_{\mathrm{evt}}$, sự kiện này đóng $v_1$ và tạo $v_2$.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{diagram/Hinh3_1.pdf}
-\caption[Một phần đồ thị pháp luật có phiên bản]{Một phần đồ thị pháp luật có phiên bản ứng với khoản 1 Điều 13 Nghị định 62/2015/NĐ-CP. Mũi tên đứt nét nối sự kiện với văn bản tác động $a$. Khoảng ghi trong nút phiên bản là khoảng cục bộ $W_v$, chưa xét hiệu lực của văn bản. Vì Nghị định 62/2015/NĐ-CP hết hiệu lực từ 01/07/2026, khoảng hiệu lực thực của $v_2$ kết thúc ở ngày này}
+\caption[Một phần đồ thị pháp luật có phiên bản]{Một phần đồ thị pháp luật có phiên bản ứng với khoản 1 Điều 13 Nghị định 62/2015/NĐ-CP. Mũi tên nét đứt nối sự kiện với văn bản tác động $a$. Khoảng ghi trong nút phiên bản là khoảng cục bộ $W_v$, chưa xét hiệu lực của văn bản. Vì Nghị định 62/2015/NĐ-CP hết hiệu lực từ 01/07/2026, khoảng hiệu lực thực của $v_2$ kết thúc ở ngày này}
 \label{fig:graph}
 \end{figure}
 
-Bảng~\ref{tab:notation} tóm tắt các ký hiệu được dùng thống nhất trong các chương sau.
+Bảng~\ref{tab:notation} tóm tắt các ký hiệu chính.
 
 \begin{table}[htbp]
 \centering
@@ -131,11 +131,11 @@ Bảng~\ref{tab:notation} tóm tắt các ký hiệu được dùng thống nh�
 Ký hiệu & Ý nghĩa \\
 \midrule
 $(x, t)$ & Câu hỏi và mốc thời gian áp dụng \\
-$\hat{y}$, $\mathcal{B}$ & Câu trả lời và tập bằng chứng kèm theo \\
+$\hat{y}$, $\mathcal{B}$ & Câu trả lời và tập căn cứ kèm theo \\
 $u$, $\pi(u)$, $\mathrm{doc}(u)$ & Đơn vị pháp lý, đơn vị cấp trên, văn bản chứa nó \\
 $V_u$, $v$, $W_v$ & Chuỗi phiên bản, một phiên bản, khoảng hiệu lực cục bộ \\
 $\epsilon$, $\tau_\epsilon$ & Sự kiện pháp lý và ngày có hiệu lực của nó \\
-$\eff(v)$ & Khoảng hiệu lực thực của phiên bản sau lan truyền \\
+$\eff(v)$ & Tập khoảng hiệu lực thực của phiên bản sau lan truyền \\
 $\cov(u)$ & Độ phủ hiệu lực của đơn vị (hợp các $\eff$ của nó) \\
 $\mathcal{V}_t$ & Tập phiên bản có hiệu lực tại $t$ \\
 $\mathcal{A}_t$ & Tập lệnh tác động đã bắt đầu có hiệu lực tại $t$ \\
@@ -145,9 +145,9 @@ $R_k(x,t)$ & Danh sách $k$ đơn vị truy xuất đầu tiên \\
 \end{tabular*}
 \end{table}
 
-Hình~\ref{fig:timeline} minh họa chuỗi phiên bản của khoản 2 Điều 22 Nghị định 78/2021/NĐ-CP về Quỹ phòng, chống thiên tai. Trong bản gốc $v_1$, cơ quan quản lý Quỹ đề xuất Chủ tịch Hội đồng quản lý Quỹ xem xét hỗ trợ. Phiên bản $v_2$ quy định báo cáo Bộ trưởng Bộ Nông nghiệp và Phát triển nông thôn để đề nghị Thủ tướng. Phiên bản $v_3$ đổi chức danh thành Bộ trưởng Bộ Nông nghiệp và Môi trường.
+Hình~\ref{fig:timeline} minh họa chuỗi phiên bản của khoản 2 Điều 22 Nghị định \mbox{78/2021/NĐ-CP} về Quỹ phòng, chống thiên tai. Trong bản gốc $v_1$, cơ quan quản lý Quỹ đề xuất Chủ tịch Hội đồng quản lý Quỹ xem xét hỗ trợ. Theo phiên bản $v_2$, cơ quan này báo cáo Bộ trưởng Bộ Nông nghiệp và Phát triển nông thôn để đề nghị Thủ tướng Chính phủ xem xét hỗ trợ. Phiên bản $v_3$ đổi chức danh thành Bộ trưởng Bộ Nông nghiệp và Môi trường.
 
-Để trả lời câu hỏi tại mốc $t$, hệ thống cần chọn phiên bản có khoảng hiệu lực chứa $t$. Tại ngày 17/09/2026, chỉ $v_3$ có hiệu lực. Kho chưa ghi nhận lần sửa đổi tạo ra phiên bản này (Mục~\ref{sec:kg-quality}).
+Tại ngày 17/09/2026, chỉ $v_3$ có hiệu lực. Hình được vẽ theo văn bản nguồn. Kho chưa thu thập văn bản sửa đổi năm 2026 nên chỉ ghi $v_1$, $v_2$ và vẫn coi $v_2$ là còn hiệu lực (Mục~\ref{sec:kg-quality}).
 
 \begin{figure}[htbp]
 \centering
@@ -157,10 +157,10 @@ Hình~\ref{fig:timeline} minh họa chuỗi phiên bản của khoản 2 Điều
 \end{figure}
 \FloatBarrier
 
-\section{Vì sao cần đồ thị có phiên bản khi dựng kho}
+\section{Thông tin cần thiết để xác định hiệu lực}
 \label{sec:kg-why}
 
-Bài toán ở Chương~\ref{chap:intro} chỉ nhận lời văn thuộc $\mathcal{V}_t = \{\snap(u,t) \mid u \in \mathcal{U},\ V_u \ne \emptyset,\ \valid(u,t)\}$, tức các phiên bản có hiệu lực tại $t$. Để tính được $\valid(u,t)$, hệ thống cần những thông tin nào về mỗi đơn vị? Ta gọi \emph{biểu diễn} là ánh xạ $\rho: \mathcal{U} \to \mathcal{R}$ cho biết hệ thống quan sát được gì về một đơn vị.
+Bài toán ở Chương~\ref{chap:intro} chỉ nhận lời văn thuộc $\mathcal{V}_t = \{\snap(u,t) \mid u \in \mathcal{U},\ V_u \ne \emptyset,\ \valid(u,t)\}$, tức các phiên bản có hiệu lực tại $t$. Mục này xét những thông tin cần có về mỗi đơn vị để tính được $\valid(u,t)$ và vai trò của đồ thị khi dựng kho. Gọi \emph{biểu diễn} là ánh xạ $\rho: \mathcal{U} \to \mathcal{R}$ cho biết hệ thống quan sát được gì về một đơn vị.
 
 \begin{dinhnghia}[Biểu diễn đủ]
 Biểu diễn $\rho$ là \emph{đủ} đối với ràng buộc hiệu lực nếu tồn tại hàm $g$ sao cho $\valid(u,t) = g(\rho(u), t)$ với mọi $u \in \mathcal{U}$ và mọi $t$.
@@ -174,67 +174,66 @@ Nếu tồn tại $u, u' \in \mathcal{U}$ và thời điểm $t$ sao cho $\rho(u
 Giả sử tồn tại $g$ như trong định nghĩa. Khi đó $\valid(u,t) = g(\rho(u),t) = g(\rho(u'),t) = \valid(u',t)$, mâu thuẫn với giả thiết.
 \end{proof}
 
-Hệ quả là nếu biểu diễn không đủ, mọi bộ lọc xây trên biểu diễn đó đều không thể đồng thời giữ đủ căn cứ hợp lệ và loại hết căn cứ không hợp lệ: với cặp $u, u'$ trong mệnh đề, bộ lọc phải giữ cả hai (nhận một căn cứ không hợp lệ) hoặc loại cả hai (bỏ một căn cứ hợp lệ). Nguyên nhân nằm ở biểu diễn chứ không ở năng lực của mô hình truy xuất hay mô hình sinh. Từ~\eqref{eq:snapshot}--\eqref{eq:valid}, $\valid(u,t)$ phụ thuộc bốn loại thông tin nằm ngoài lời văn của $u$: (I1) khoảng hiệu lực của văn bản $W_{\mathrm{doc}(u)}$; (I2) chuỗi phiên bản và khoảng hiệu lực $V_u$; (I3) chuỗi đơn vị cấp trên $\pi(u), \pi(\pi(u)), \ldots$; và (I4) các sự kiện do văn bản khác tác động lên $u$. I1 và I2 là thuộc tính của từng văn bản, từng đơn vị; I3 và I4 là quan hệ giữa các đơn vị và văn bản.
+Hệ quả là khi có cặp $u, u'$ như trong mệnh đề, mọi bộ lọc xây trên biểu diễn $\rho$ đều không thể đồng thời giữ đủ căn cứ hợp lệ và loại hết căn cứ không hợp lệ: bộ lọc phải giữ cả hai (nhận một căn cứ không hợp lệ) hoặc loại cả hai (bỏ một căn cứ hợp lệ). Hạn chế này không khắc phục được bằng mô hình truy xuất hay mô hình sinh tốt hơn. Theo~\eqref{eq:snapshot}--\eqref{eq:valid}, việc tính $\valid(u,t)$ cần bốn loại thông tin nằm ngoài lời văn của $u$: (I1) khoảng hiệu lực của văn bản $W_{\mathrm{doc}(u)}$; (I2) chuỗi phiên bản và khoảng hiệu lực $V_u$; (I3) chuỗi đơn vị cấp trên $\pi(u), \pi(\pi(u)), \ldots$; và (I4) các sự kiện do văn bản khác tác động lên $u$, là nguồn của các mốc trong I2. I1 và I2 là thuộc tính của từng văn bản, từng đơn vị; I3 và I4 là quan hệ giữa các đơn vị và văn bản.
 
-Theo Mệnh đề~\ref{prop:eff} ở phần sau, bảng khoảng hiệu lực tính sẵn là biểu diễn đủ khi tra cứu. Đồ thị ở Định nghĩa~\ref{def:graph} cần ở khâu dựng bảng, vì muốn tính $\eff(v)$ phải lần theo I3 và I4. Khóa luận dùng đồ thị làm biểu diễn trung gian ngoại tuyến, không khẳng định đó là biểu diễn đủ duy nhất.
+Theo Mệnh đề~\ref{prop:eff} ở phần sau, bảng hiệu lực tính sẵn đủ để xác định $\valid(u,t)$ cho mọi đơn vị có lời văn, tức mọi đơn vị có thể được trích làm căn cứ. Đồ thị ở Định nghĩa~\ref{def:graph} cần cho khâu dựng bảng, vì muốn tính $\eff(v)$ phải lần theo I3 và I4. Khóa luận dùng đồ thị làm biểu diễn trung gian ngoại tuyến, không khẳng định đó là biểu diễn đủ duy nhất.
 
-Mệnh đề~\ref{prop:insufficient} chỉ cho biết một biểu diễn đơn giản hơn \emph{có thể} thất bại. Để biết các trường hợp thất bại có phổ biến hay không, khóa luận đo trên bản chụp kho ngày 12/09/2026 (22.550 văn bản, 1.264.594 đơn vị điều khoản). Bản chụp này gồm các văn bản đã tải tại thời điểm đó, chưa qua các bước lọc ở Bảng~\ref{tab:funnel}, và chỉ đếm đơn vị có trong cây do cổng công bố. Kho truy xuất ở Bảng~\ref{tab:corpus} có ít văn bản hơn nhưng nhiều đơn vị hơn, vì sau đó tầng L0 đã tách thêm 424.409 khoản và điểm từ lời văn (Mục~\ref{sec:kg-l0}). Bảng~\ref{tab:observations} tóm tắt kết quả.
+Mệnh đề~\ref{prop:insufficient} chỉ cho biết một biểu diễn đơn giản hơn \emph{có thể} thất bại. Để biết những trường hợp như vậy có phổ biến hay không, nhóm đo trên bản chụp kho ngày 12/09/2026 (22.550 văn bản, 1.264.594 đơn vị điều khoản). Bản chụp này gồm các văn bản đã tải tại thời điểm đó, chưa qua các bước lọc ở Bảng~\ref{tab:funnel}, và chỉ đếm đơn vị có trong cây do cổng công bố. Kho truy xuất ở Bảng~\ref{tab:corpus} có ít văn bản hơn nhưng nhiều đơn vị hơn, vì sau đó tầng L0 đã tách thêm 424.409 khoản và điểm từ lời văn (Mục~\ref{sec:kg-l0}). Bảng~\ref{tab:observations} tóm tắt kết quả.
 
 \begin{table}[htbp]
 \centering
 \caption[Quy mô các trường hợp biểu diễn đơn giản không xác định được hiệu lực]{Quy mô các trường hợp mà biểu diễn đơn giản không xác định được hiệu lực (bản chụp 12/09/2026)}
 \label{tab:observations}
 \small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}
 \toprule
 Biểu diễn & Trường hợp làm biểu diễn không đủ & Quy mô đo được \\
 \midrule
-Chỉ lời văn (truy xuất phẳng) & Nhóm điều khoản trùng lời văn ở nhiều văn bản, nhưng hiệu lực trái ngược tại cùng mốc & 8.210 nhóm; chọn ngẫu nhiên trong nhóm sai 47,5\% \\
-Lời văn + hiệu lực cấp văn bản & Văn bản hết hiệu lực một phần chứa cả đơn vị còn và hết hiệu lực & 351.813 đơn vị (27,8\%) thuộc văn bản hết hiệu lực một phần; trạng thái văn bản không cho biết đơn vị nào đã hết hiệu lực \\
-Hiệu lực riêng từng đơn vị & Đơn vị con mất hiệu lực chỉ vì đơn vị cấp trên bị bãi bỏ & 14.157 đơn vị, gấp 2,4 lần số đơn vị bị bãi bỏ trực tiếp \\
-Không có quan hệ bắc cầu & Văn bản tác động lại bị văn bản khác tác động & Bao đóng bắc cầu trung vị 4, lớn nhất 2.963 văn bản \\
+Chỉ lời văn (truy xuất phẳng) & Nhóm điều khoản trùng lời văn ở nhiều văn bản, nhưng hiệu lực trái ngược tại cùng mốc & 8.210 nhóm; chọn ngẫu nhiên trong nhóm sai 47,5\% \\ \addlinespace
+Lời văn + hiệu lực cấp văn bản & Văn bản hết hiệu lực một phần chứa cả đơn vị còn và hết hiệu lực & 351.813 đơn vị (27,8\%) thuộc văn bản hết hiệu lực một phần; trạng thái văn bản không cho biết đơn vị nào đã hết hiệu lực \\ \addlinespace
+Hiệu lực riêng từng đơn vị & Đơn vị cấp dưới mất hiệu lực chỉ vì đơn vị cấp trên bị bãi bỏ & 14.157 đơn vị, gấp 2,4 lần số đơn vị bị bãi bỏ trực tiếp \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Ví dụ cho hàng đầu tiên: Điều~1 Nghị định 41/2025/NĐ-CP (hiệu lực từ 01/03/2025 đến 24/07/2026) và Điều~1 Nghị định 297/2026/NĐ-CP (thay thế văn bản trước, hiệu lực từ 24/07/2026) có cùng lời văn về chức năng của Bộ Dân tộc và Tôn giáo. Bộ mã hóa văn bản là hàm tất định của lời văn, nên hai điều nhận cùng điểm tương đồng với mọi câu hỏi; không bộ xếp hạng nào dựa trên lời văn có thể ưu tiên điều còn hiệu lực. Ngày hiệu lực của hai nghị định đủ phân biệt trường hợp này, nhưng không đủ cho hàng thứ hai: với 2.051 văn bản hết hiệu lực một phần, bộ lọc cấp văn bản hoặc giữ lại ít nhất 12.331 đơn vị đã hết hiệu lực, hoặc loại bỏ 339.482 đơn vị không có căn cứ nào cho thấy đã hết hiệu lực.
+Ví dụ cho hàng đầu tiên: Điều~1 Nghị định 41/2025/NĐ-CP (có hiệu lực từ 01/03/2025 đến hết ngày 23/07/2026) và Điều~1 Nghị định 297/2026/NĐ-CP (thay thế văn bản trước, có hiệu lực từ 24/07/2026) có cùng lời văn về chức năng của Bộ Dân tộc và Tôn giáo. Bộ mã hóa văn bản là hàm tất định của lời văn, nên hai điều nhận cùng điểm tương đồng với mọi câu hỏi; không bộ xếp hạng nào chỉ dựa trên lời văn có thể ưu tiên điều còn hiệu lực. Ngày hiệu lực của hai nghị định đủ để phân biệt trường hợp này, nhưng không đủ cho hàng thứ hai: với 2.051 văn bản hết hiệu lực một phần, bộ lọc cấp văn bản hoặc giữ lại ít nhất 12.331 đơn vị đã hết hiệu lực, hoặc loại bỏ 339.482 đơn vị không có căn cứ nào cho thấy đã hết hiệu lực.
 
-Các số trong Bảng~\ref{tab:observations} là cận dưới. Nhóm trùng lời văn chỉ tính trùng khớp tuyệt đối sau chuẩn hóa; các đơn vị bị bãi bỏ chỉ tính 73,8\% ghi nhận bãi bỏ định vị được trên cây. Các số đo này chỉ cho biết thông tin quyết định hiệu lực có trong dữ liệu và bị các biểu diễn đơn giản đánh mất. Chúng chưa chứng minh hệ thống dùng khoảng hiệu lực dựng từ $\mathcal{G}$ trả lời đúng hơn; điều đó được kiểm ở Chương~\ref{chap:exp}.
+Số nhóm trùng lời văn và số đơn vị mất hiệu lực theo cấp trên là cận dưới: nhóm trùng lời văn chỉ tính trùng khớp tuyệt đối sau chuẩn hóa, còn các đơn vị bị bãi bỏ chỉ tính trên 73,8\% số ghi nhận bãi bỏ định vị được trên cây. Các số đo này cho thấy biểu diễn đơn giản bỏ mất thông tin cần để xác định hiệu lực. Việc dùng khoảng hiệu lực dựng từ $\mathcal{G}$ có giúp hệ thống trả lời đúng hơn hay không được kiểm tra ở Chương~\ref{chap:exp}.
 
 \section{Quy trình dựng đồ thị ngoại tuyến}
 \label{sec:kg-pipeline}
 
-Đồ thị được dựng qua bốn tầng (Hình~\ref{fig:pipeline}). Mỗi tầng là một hàm thuần của đầu ra tầng trước: chạy lại trên cùng đầu vào cho cùng kết quả, và mỗi tệp đầu ra được ghi kèm mã băm SHA-256 của đầu vào để truy nguyên.
+Đồ thị được dựng qua bốn tầng L0--L3 (Hình~\ref{fig:pipeline}). Tầng L2 gồm hai bước: trích xuất sự kiện (L2) và áp sự kiện vào chuỗi phiên bản (L2$'$). Mỗi tầng chỉ dùng đầu ra của các tầng trước, nên chạy lại trên cùng đầu vào và cùng ngày tham chiếu cho cùng kết quả. Kho truy xuất được lưu kèm mã băm SHA-256 của các tệp đầu vào để truy ngược khi cần.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{diagram/Hinh3_3.pdf}
-\caption[Quy trình dựng đồ thị ngoại tuyến]{Quy trình dựng đồ thị ngoại tuyến. Hệ thống chuyển các sự kiện chưa áp dụng được vào hàng đợi để xem xét.}
+\caption[Quy trình dựng đồ thị ngoại tuyến]{Quy trình dựng đồ thị ngoại tuyến. Hệ thống chuyển các sự kiện chưa áp dụng được vào hàng đợi để xem xét}
 \label{fig:pipeline}
 \end{figure}
 
 \subsection{L0: Phân tích cấu trúc văn bản}
 \label{sec:kg-l0}
 
-Khung phần, chương, mục, điều, khoản, điểm của mỗi văn bản lấy từ cây điều khoản do cổng công bố. Lời văn được gắn vào từng nút theo mã đoạn trong bản HTML hoặc theo số thứ tự. Ở 4.545 văn bản, cây của cổng dừng ở cấp điều hoặc khoản dù lời văn vẫn đánh số tiếp. Với các văn bản này, hệ thống tách thêm 424.409 khoản và điểm theo ký hiệu ``$n$.'' và ``a)'', ``b)'', \ldots{} Phép tách chỉ được nhận khi dãy số liên tục; nếu không, hệ thống giữ nguyên đơn vị cấp trên. Mỗi đơn vị nhận một định danh ổn định gắn với văn bản và đường dẫn cấu trúc, chẳng hạn \emph{Chương~II~›~Điều~5~›~Khoản~2}, cùng với thứ tự trong đơn vị cha. Định danh ổn định là điều kiện để các tầng sau tham chiếu cùng một đơn vị qua nhiều lần dựng. Đơn vị nằm trong ngoặc trích dẫn (lời văn mới do một văn bản sửa đổi đưa vào) được nhận diện riêng để không bị đọc nhầm thành cấu trúc của chính văn bản sửa đổi.
+Khung phần, chương, mục, tiểu mục, điều, khoản, điểm của mỗi văn bản được lấy từ cây điều khoản do cổng công bố. Lời văn được gắn vào từng nút theo mã đoạn trong bản HTML hoặc theo số thứ tự. Ở 4.545 văn bản, cây của cổng dừng ở cấp điều hoặc khoản dù lời văn vẫn đánh số tiếp. Với các văn bản này, hệ thống tách thêm 424.409 khoản và điểm theo ký hiệu ``$n$.'' và ``a)'', ``b)'', \ldots{} Phép tách chỉ được nhận khi dãy số liên tục; nếu không, hệ thống giữ nguyên đơn vị cấp trên. Mỗi đơn vị nhận một định danh ổn định gắn với văn bản và đường dẫn cấu trúc, chẳng hạn \emph{Chương~II~›~Điều~5~›~Khoản~2}, cùng với thứ tự trong đơn vị cấp trên. Nhờ định danh này, các tầng sau tham chiếu được cùng một đơn vị qua nhiều lần dựng. Đơn vị nằm trong ngoặc trích dẫn (lời văn mới do một văn bản sửa đổi đưa vào) được nhận diện riêng để không bị đọc nhầm thành cấu trúc của chính văn bản sửa đổi.
 
 \subsection{L1: Cạnh quan hệ giữa văn bản}
 \label{sec:kg-l1}
 
-Các quan hệ do cổng công bố được chuẩn hóa thành cạnh có kiểu trong $\mathcal{E}_{\mathrm{rel}}$, sau đó hợp nhất các bản ghi trùng theo bộ (văn bản nguồn, văn bản đích, loại quan hệ). Các cạnh tác động (sửa đổi, bổ sung, thay thế, bãi bỏ) chỉ ra \emph{văn bản nào} cần được đọc ở tầng L2, nhưng chưa cho biết điều khoản nào bị tác động và từ ngày nào. Ngoài ra, cổng công bố danh sách ``điều khoản hết hiệu lực'' cho một phần văn bản; danh sách này được phân giải về đơn vị trên cây và dùng làm nguồn xác nhận cho sự kiện bãi bỏ ở L2.
+Các quan hệ do cổng công bố được chuẩn hóa thành cạnh có kiểu trong $\mathcal{E}_{\mathrm{rel}}$, sau đó các bản ghi trùng được hợp nhất theo bộ (văn bản nguồn, văn bản đích, loại quan hệ). Các cạnh tác động (sửa đổi, bổ sung, thay thế, bãi bỏ) chỉ ra \emph{văn bản nào} cần được đọc ở tầng L2, nhưng chưa cho biết điều khoản nào bị tác động và từ ngày nào. Ngoài ra, cổng công bố danh sách ``điều khoản hết hiệu lực'' cho một phần văn bản; danh sách này được phân giải về đơn vị trên cây và dùng để xác nhận sự kiện ở L2.
 
 \subsection{L2: Trích xuất sự kiện cấp điều khoản}
 \label{sec:kg-l2}
 
 Tầng L2 đọc lời văn của từng văn bản tác động để tìm các câu lệnh pháp lý, chẳng hạn ``Bãi bỏ khoản 2 Điều 11 Nghị định số~\ldots'' hoặc ``Điều 1. Sửa đổi, bổ sung một số điều của Nghị định số~\ldots{} như sau: 1. Sửa đổi khoản 2 Điều 5 như sau: `\ldots'\,''.
 
-Trong Thuật toán~\ref{alg:extract}, hệ thống che các đoạn trích dẫn trước khi nhận dạng câu lệnh vì những đoạn này chứa lời văn mới của điều khoản. Với mỗi câu lệnh, hệ thống xác định đơn vị đích trên cây dựa vào số hiệu văn bản và vị trí điều, khoản hoặc điểm. Bước này dùng cùng bộ phân giải với danh sách điều khoản hết hiệu lực do cổng công bố. Nếu tham chiếu còn mơ hồ hoặc không phân giải được, hệ thống ghi nhận câu lệnh cùng mã lý do để xem xét.
+Trong Thuật toán~\ref{alg:extract}, hệ thống che các đoạn trích dẫn trước khi nhận dạng câu lệnh vì những đoạn này chứa lời văn mới của điều khoản. Với mỗi câu lệnh, hệ thống xác định đơn vị đích trên cây dựa vào số hiệu văn bản và vị trí điều, khoản hoặc điểm. Bước này dùng chung bộ phân giải với bước xử lý danh sách điều khoản hết hiệu lực do cổng công bố ở tầng L1. Nếu tham chiếu còn mơ hồ hoặc không phân giải được, hệ thống ghi nhận câu lệnh cùng mã lý do để xem xét.
 
-Câu lệnh được nhận dạng bằng quy tắc và biểu thức chính quy, không dùng mô hình ngôn ngữ. Động từ chỉ thao tác phải mở đầu câu hoặc mở đầu danh sách chứa câu (``Bãi bỏ Điều 8''), hoặc đứng sau vị trí bị tác động ở thể bị động (``Khoản 1 Điều 13 được sửa đổi''). Chỉ văn bản được dẫn đầu tiên trong câu là văn bản đích; câu trỏ về chính văn bản tác động (``Nghị định này'') bị bỏ qua. Nhiều câu lệnh không nhắc lại số hiệu. Khi đó, hệ thống tìm số hiệu ở câu dẫn hoặc câu kế tiếp của danh sách, ở tên điều, tên chương, rồi ở tên của văn bản tác động. Khoảng 28\% sự kiện có số hiệu ngay trong câu lệnh, 61\% lấy từ câu dẫn và 6\% lấy từ tên văn bản tác động. Thiết kế này ưu tiên độ chính xác hơn độ phủ, vì một ngày bãi bỏ sai tạo ra câu trả lời sai mà không có dấu hiệu nào. Bảng~\ref{tab:cmdexamples} nêu năm câu lệnh thật và cách hệ thống đọc chúng.
+Câu lệnh được nhận dạng bằng quy tắc và biểu thức chính quy, không dùng mô hình ngôn ngữ. Động từ chỉ thao tác phải mở đầu câu hoặc mở đầu danh sách chứa câu (``Bãi bỏ Điều 8''), hoặc đứng sau vị trí bị tác động ở thể bị động (``Khoản 1 Điều 13 được sửa đổi''). Chỉ văn bản được dẫn đầu tiên trong câu là văn bản đích; câu trỏ về chính văn bản tác động (``Nghị định này'') bị bỏ qua. Nhiều câu lệnh không nhắc lại số hiệu. Khi đó, hệ thống tìm số hiệu ở câu dẫn hoặc câu kế tiếp của danh sách, ở tên điều, tên chương, rồi ở tên của văn bản tác động. Khoảng 28\% sự kiện có số hiệu ngay trong câu lệnh, 61\% lấy từ câu dẫn và 6\% lấy từ tên văn bản tác động; phần còn lại lấy từ câu kế tiếp, tên điều hoặc tên chương. Thiết kế này ưu tiên độ chính xác hơn độ phủ, vì một ngày bãi bỏ sai tạo ra câu trả lời sai mà không có dấu hiệu nào. Bảng~\ref{tab:cmdexamples} nêu năm câu lệnh trích từ văn bản và cách hệ thống đọc chúng.
 
 \begin{table}[htbp]
 \centering
-\caption{Năm câu lệnh thật và kết quả đọc ở tầng L2}
+\caption{Ví dụ năm câu lệnh và kết quả đọc ở tầng L2}
 \label{tab:cmdexamples}
 \small
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
@@ -259,28 +258,28 @@ Câu lệnh và văn bản tác động & Số hiệu đích lấy từ & Kết 
 \label{alg:extract}
 \begin{algorithmic}[1]
 \raggedright
-\Require Văn bản tác động $a$ có cạnh tác động trong $\mathcal{E}_{\mathrm{rel}}$ và chỉ mục cây $\mathcal{T}$.\newline
-Danh sách hết hiệu lực của cổng $X$.
+\Require Văn bản tác động $a$ có cạnh tác động trong $\mathcal{E}_{\mathrm{rel}}$ hoặc có tên cho biết văn bản sửa đổi, bãi bỏ văn bản khác; chỉ mục cây $\mathcal{T}$.\newline
+$X(d)$: danh sách điều khoản hết hiệu lực của văn bản $d$ do cổng công bố.
 \Ensure Tập sự kiện $\mathcal{S}_a$, mỗi sự kiện có trạng thái và mã lý do
 \State $\mathcal{S}_a \gets \emptyset$
 \State $Q \gets$ lời văn của $a$ sau khi che các đoạn trong ngoặc trích dẫn
-\For{câu lệnh $m$ trong $Q$ khớp quy tắc nhận dạng}
-  \State $(\mathit{op}, \ell, d^\star) \gets$ thao tác, bộ định vị và văn bản đích của $m$
+\For{câu lệnh $m$ trong $Q$ khớp quy tắc nhận dạng, với từng vị trí mà $m$ nêu}
+  \State $(\mathit{op}, \mathit{loc}, d^\star) \gets$ thao tác, bộ định vị và văn bản đích của $m$
   \Statex \hspace{\algorithmicindent}$\triangleright$ Dùng ngày riêng nếu thi hành hoãn, còn lại lấy ngày hiệu lực của $a$.
   \State $\tau \gets$ ngày hiệu lực của $m$
-  \State $P \gets \Call{PhânGiải}{\mathcal{T}, d^\star, \ell}$
+  \State $P \gets \Call{PhânGiải}{\mathcal{T}, d^\star, \mathit{loc}}$
   \If{$P$ rỗng hoặc mơ hồ}
-    \State thêm $(a, \mathit{op}, \ell, \tau)$ vào $\mathcal{S}_a$ với trạng thái \textsf{CầnXemLại} và mã lý do
+    \State thêm $(a, \mathit{op}, \mathit{loc}, \tau)$ vào $\mathcal{S}_a$ với trạng thái \textsf{CầnXemLại} và mã lý do
     \State \textbf{tiếp tục}
   \EndIf
   \Statex \hspace{\algorithmicindent}$\triangleright$ Lấy từ trích dẫn của $m$ hoặc thực hiện phép thay cụm từ.
   \State $\mathit{txt} \gets$ lời văn mới cho từng $p \in P$
-  \If{$\mathit{op} = \textsf{BãiBỏ}$ và $P \subseteq X(a)$}
-    \State $\mathit{st} \gets$ \textsf{ĐãXácNhận}
-  \ElsIf{$\tau$ xác định và ($\mathit{op} = \textsf{BãiBỏ}$ hoặc $\mathit{txt}$ đầy đủ)}
-    \State $\mathit{st} \gets$ \textsf{TựĐộngChấpNhận}
-  \Else
+  \If{$\tau$ không xác định, hoặc $\mathit{op}$ là \textsf{BổSung} hay tạm ngưng, hoặc $\mathit{op} \ne \textsf{BãiBỏ}$ mà $\mathit{txt}$ không đầy đủ, hoặc $\mathit{op} = \textsf{BãiBỏ}$ nhưng chỉ bỏ một phần lời văn của đơn vị}
     \State $\mathit{st} \gets$ \textsf{CầnXemLại}
+  \ElsIf{$P \cap X(d^\star) \ne \emptyset$}
+    \State $\mathit{st} \gets$ \textsf{ĐãXácNhận}
+  \Else
+    \State $\mathit{st} \gets$ \textsf{TựĐộngChấpNhận}
   \EndIf
   \State thêm $(a, \mathit{op}, P, \tau, \mathit{txt})$ với trạng thái $\mathit{st}$ và câu nguồn vào $\mathcal{S}_a$
 \EndFor
@@ -288,7 +287,7 @@ Danh sách hết hiệu lực của cổng $X$.
 \end{algorithmic}
 \end{algorithm}
 
-Trong lần dựng kho ban đầu cho ViLexTime, tầng L2 trích xuất 56.624 sự kiện (Bảng~\ref{tab:events}). Trong đó, 22.824 sự kiện (40,3\%) được xác nhận hoặc tự động chấp nhận ở bước trích xuất. Việc ghi nhận sự kiện vào chuỗi phiên bản còn qua kiểm tra ở tầng L2$'$. Bảng thống kê cả các sự kiện tạm ngưng mà L2 nhận diện được, dù hệ thống chưa áp dụng thao tác này.
+Trong lần dựng kho ban đầu cho ViLexTime, tầng L2 trích xuất 56.624 sự kiện (Bảng~\ref{tab:events}). Trong đó, 22.824 sự kiện (40,3\%) được xác nhận hoặc tự động chấp nhận ở bước trích xuất. Việc ghi nhận sự kiện vào chuỗi phiên bản còn qua kiểm tra ở bước L2$'$. Bảng thống kê cả sự kiện bổ sung và tạm ngưng mà L2 nhận diện được. Hệ thống chưa tự động áp dụng hai thao tác này nên xếp chúng vào nhóm cần xem lại.
 
 \begin{table}[H]
 \centering
@@ -311,13 +310,11 @@ Tổng & 56.624 & Tổng & 56.624 \\
 \end{tabular*}
 \end{table}
 
-Ở bước trích xuất, 33.800 sự kiện được đánh dấu cần xem lại. Những nguyên nhân phổ biến nhất gồm không tìm thấy vị trí được chỉ định trên cây đích (11.165), thiếu lời văn sau sửa đổi (6.279), câu lệnh tác động đến toàn bộ văn bản (5.777) và cấu trúc không khớp (5.161). Độ phủ sự kiện vì thế là giới hạn chính của kho. Khi hệ thống bỏ sót một lần sửa đổi, khoảng hiệu lực mà kho ghi nhận cho phiên bản trước có thể kéo dài quá thời điểm sửa đổi đó.
+Ở bước trích xuất, 33.800 sự kiện được đánh dấu cần xem lại. Những nguyên nhân phổ biến nhất gồm không tìm thấy vị trí được chỉ định trên cây đích (11.165), thiếu lời văn sau sửa đổi (6.279), câu lệnh tác động đến toàn bộ văn bản (5.777) và cấu trúc không khớp (5.161). Mục~\ref{sec:kg-quality} bàn về ảnh hưởng của những sự kiện chưa áp dụng này.
 
-\subsection{L2': Áp sự kiện và dựng chuỗi phiên bản}
+\subsection{\texorpdfstring{L2$'$}{L2'}: Áp sự kiện và dựng chuỗi phiên bản}
 
-Sự kiện đủ điều kiện được áp lần lượt lên trạng thái của từng văn bản đích theo thứ tự $(\tau_\epsilon, a, \kappa_\epsilon, \text{thứ tự nguồn})$, trong đó $\kappa_\epsilon = 1$ nếu sự kiện là phép thay cụm từ và $0$ nếu ngược lại. Khóa phụ $\kappa_\epsilon$ xử lý trường hợp cùng một văn bản, trong cùng một ngày, vừa viết lại hoặc bãi bỏ một khoản vừa thay một cụm từ trong khoản đó: lời văn viết lại đã mang cụm từ mới, còn khoản bị bãi bỏ không còn gì để sửa, nên phép thay cụm từ phải đi sau.
-
-Thuật toán~\ref{alg:apply} mô tả bước áp một sự kiện. Mỗi sự kiện được áp trên bản sao của trạng thái và chỉ được ghi nhận khi mọi bất biến của chuỗi còn được giữ; nếu không, trạng thái cũ được giữ nguyên và sự kiện bị ghi vào nhật ký với lý do từ chối. Các bất biến gồm: (i) phiên bản không chồng lấn; (ii) mỗi chuỗi có nhiều nhất một phiên bản mở ($e = \infty$); (iii) một phiên bản phải có hiệu lực ít nhất một ngày trước khi bị đóng, tức $\tau_\epsilon > s$; (iv) thứ tự phiên bản và định danh không trùng. Bất biến (iii) loại các sự kiện có ngày sai hoặc bị áp hai lần trong cùng ngày.
+Sự kiện đủ điều kiện được áp lần lượt lên trạng thái của từng văn bản đích theo thứ tự $(\tau_\epsilon, a, c_\epsilon, \text{thứ tự nguồn})$, trong đó $c_\epsilon = 1$ nếu sự kiện là phép thay cụm từ và $0$ nếu ngược lại. Khóa phụ $c_\epsilon$ xử lý trường hợp cùng một văn bản, trong cùng một ngày, vừa viết lại hoặc bãi bỏ một khoản vừa thay một cụm từ trong khoản đó: lời văn viết lại đã mang cụm từ mới, còn khoản bị bãi bỏ không còn gì để sửa, nên phép thay cụm từ được xếp sau và sẽ bị từ chối ở bước kiểm tra dưới đây.
 
 \begin{algorithm}[htbp]
 \caption{Áp một sự kiện lên chuỗi phiên bản (nguyên tử)}
@@ -328,21 +325,20 @@ Thuật toán~\ref{alg:apply} mô tả bước áp một sự kiện. Mỗi sự
 Sự kiện $\epsilon = (a, \mathit{op}, P, \tau, \mathit{txt})$ đã chấp nhận.
 \Ensure Trạng thái mới, hoặc $S$ không đổi kèm lý do từ chối
 \State $S' \gets \Call{SaoChép}{S}$
-\For{$p \in P$}
-  \State $v \gets$ phiên bản mở của $V_p$ trong $S'$
-  \If{$v$ không tồn tại hoặc $\tau \le s_v$}
-    \State \Return $(S, \textsf{TừChối})$ \Comment{bất biến (ii) hoặc (iii)}
-  \EndIf
-  \If{$\mathit{op} \in \{\textsf{SửaĐổi}, \textsf{ThayThế}, \textsf{ĐínhChính}\}$}
-    \State $e_v \gets \tau$ \Comment{đóng phiên bản hiện hành: $W_v = [s_v, \tau)$}
-    \State thêm $v' = (\mathit{txt}(p), [\tau, \infty))$ vào cuối $V_p$, ghi $\epsilon$ là nguồn của $v'$
-  \ElsIf{$\mathit{op} = \textsf{BãiBỏ}$}
-    \State $e_v \gets \tau$ \Comment{chuỗi kết thúc, không có phiên bản mới}
-  \EndIf
-\EndFor
 \If{$\mathit{op} = \textsf{BổSung}$}
-  \State tạo đơn vị mới dưới cha, sau đơn vị neo chỉ định
+  \State tạo đơn vị mới dưới đơn vị cấp trên, tại vị trí được chỉ định
   \Statex \hspace{\algorithmicindent}mỗi đơn vị có $v_1 = (\mathit{txt}, [\tau, \infty))$
+\Else
+  \For{$p \in P$}
+    \State $v \gets$ phiên bản mở của $V_p$ trong $S'$
+    \If{$v$ không tồn tại hoặc $\tau \le s_v$}
+      \State \Return $(S, \textsf{TừChối})$ \Comment{không đóng được, hoặc vi phạm (iii)}
+    \EndIf
+    \State $e_v \gets \tau$ \Comment{đóng phiên bản hiện hành: $W_v = [s_v, \tau)$}
+    \If{$\mathit{op} \ne \textsf{BãiBỏ}$}
+      \State thêm $v' = (\mathit{txt}(p), [\tau, \infty))$ vào cuối $V_p$, ghi $\epsilon$ là nguồn của $v'$
+    \EndIf
+  \EndFor
 \EndIf
 \If{$S'$ vi phạm một bất biến}
   \State \Return $(S, \textsf{TừChối})$
@@ -351,15 +347,17 @@ Sự kiện $\epsilon = (a, \mathit{op}, P, \tau, \mathit{txt})$ đã chấp nh�
 \end{algorithmic}
 \end{algorithm}
 
-Với câu lệnh ``thay thế cụm từ A bằng cụm từ B tại khoản~2'', tầng L2 tìm cụm từ A trong lời văn \emph{lúc ban hành}. Nếu khoản này đã qua một lần sửa đổi, hệ thống cần xác định lại vị trí của A trên lời văn \emph{đang có hiệu lực} tại $\tau_\epsilon$. Để xác nhận đúng thao tác, hệ thống thử thay cụm từ trên lời văn ban đầu. Chỉ khi kết quả trùng với lời văn đã trích, hệ thống mới tìm lại vị trí cần thay trong phiên bản đang có hiệu lực.
+Thuật toán~\ref{alg:apply} mô tả bước áp một sự kiện. Mỗi sự kiện được áp trên bản sao của trạng thái và chỉ được ghi nhận khi mọi bất biến của chuỗi còn được giữ; nếu không, trạng thái cũ được giữ nguyên và sự kiện bị ghi vào nhật ký với lý do từ chối. Các bất biến gồm: (i) phiên bản không chồng lấn; (ii) mỗi chuỗi có nhiều nhất một phiên bản mở ($e = \infty$); (iii) một phiên bản phải có hiệu lực ít nhất một ngày trước khi bị đóng, tức $\tau_\epsilon > s$; (iv) thứ tự phiên bản và định danh không trùng. Bất biến (iii) loại các sự kiện có ngày sai hoặc bị áp hai lần trong cùng ngày. Nhánh \textsf{BổSung} trong thuật toán đã được cài đặt nhưng chưa dùng cho các sự kiện trích tự động.
+
+Với câu lệnh ``thay thế cụm từ A bằng cụm từ B tại khoản~2'', tầng L2 tìm cụm từ A trong lời văn \emph{lúc ban hành}. Nếu khoản này đã qua một lần sửa đổi, hệ thống cần xác định lại vị trí của A trên lời văn \emph{đang có hiệu lực} tại $\tau_\epsilon$. Để xác nhận đúng thao tác, hệ thống thử thay cụm từ trên lời văn ban đầu. Chỉ khi kết quả trùng với lời văn mới mà L2 đã tính, hệ thống mới tìm lại vị trí cần thay trong phiên bản đang có hiệu lực. Nếu cụm từ A không còn trong phiên bản đó, hệ thống giữ lời văn mà L2 đã tính từ bản ban hành; khi ấy phiên bản mới có thể thiếu nội dung của lần sửa trước.
 
 \begin{samepage}
-\paragraph{Đối soát nhật ký áp dụng.} Theo nhật ký áp sự kiện, trong 22.824 sự kiện được xác nhận hoặc tự động chấp nhận ở L2, tầng L2$'$ từ chối 982 sự kiện: 647 có ngày tác động trùng hoặc sớm hơn ngày bắt đầu của phiên bản đang mở, 130 có đích chưa có phiên bản, 129 có đích không còn phiên bản mở và 76 có văn bản đích thiếu ngày bắt đầu hiệu lực. Tầng này cũng áp dụng được 50 sự kiện ban đầu ở trạng thái cần xem lại, sau khi xác định lại vị trí cụm từ cần thay trong lời văn đang có hiệu lực. Vì vậy, số sự kiện áp dụng trong lần dựng kho ban đầu là $22.824 - 982 + 50 = 21.892$, thấp hơn số được chấp nhận ở L2 đúng 932 sự kiện.\par
+\paragraph{Đối soát nhật ký áp dụng.} Theo nhật ký áp sự kiện, trong 22.824 sự kiện được xác nhận hoặc tự động chấp nhận ở L2, bước L2$'$ từ chối 982 sự kiện: 647 có ngày tác động trùng hoặc sớm hơn ngày bắt đầu của phiên bản đang mở, 130 có đích chưa có phiên bản, 129 có đích không còn phiên bản mở và 76 có văn bản đích thiếu ngày bắt đầu hiệu lực. Bước này cũng áp dụng được 50 sự kiện ban đầu ở trạng thái cần xem lại, sau khi xác định lại vị trí cụm từ cần thay trong lời văn đang có hiệu lực. Vì vậy, số sự kiện áp dụng trong lần dựng kho ban đầu là $22.824 - 982 + 50 = 21.892$, ít hơn 932 sự kiện so với số được chấp nhận ở L2.\par
 \end{samepage}
 
 \subsection{L3: Lan truyền hiệu lực}
 
-Tầng L3 tính trước, cho mỗi phiên bản, tập các khoảng thời gian mà phiên bản đó thực sự được dùng làm căn cứ, sau khi xét văn bản chứa nó và các đơn vị cấp trên. Định nghĩa đệ quy như sau. Với đơn vị gốc, độ phủ của cấp trên là khoảng hiệu lực của văn bản: $\cov(\pi(u)) := \{W_{\mathrm{doc}(u)}\}$ khi $\pi(u) = \bot$. Với mỗi đơn vị $u$:
+Tầng L3 tính trước, cho mỗi phiên bản, tập các khoảng thời gian mà phiên bản đó thực sự có hiệu lực, sau khi xét văn bản chứa nó và các đơn vị cấp trên. Định nghĩa đệ quy như sau. Với đơn vị gốc, độ phủ của cấp trên là khoảng hiệu lực của văn bản: $\cov(\pi(u)) := \{W_{\mathrm{doc}(u)}\}$ khi $\pi(u) = \bot$. Với mỗi đơn vị $u$:
 \begin{align}
 \eff(v) &= \{W_v\} \sqcap \cov(\pi(u)), & v \in V_u, \label{eq:eff}\\
 \cov(u) &=
@@ -369,14 +367,14 @@ Tầng L3 tính trước, cho mỗi phiên bản, tập các khoảng thời gia
 \end{cases}
 \label{eq:cov}
 \end{align}
-trong đó $A \sqcap B = \{\, I \cap J \mid I \in A, J \in B, I \cap J \ne \emptyset \,\}$ là giao từng cặp của hai tập khoảng, và $\text{Gộp}$ hợp nhất các khoảng chồng lấn hoặc kề nhau nhưng giữ nguyên các khoảng hở thật. Kết quả $\eff(v)$ có thể gồm nhiều khoảng rời nhau, chẳng hạn khi một đơn vị cấp trên bị tạm ngưng rồi khôi phục, nên không được thu gọn thành một khoảng bao.
+trong đó $A \sqcap B = \{\, I \cap J \mid I \in A, J \in B, I \cap J \ne \emptyset \,\}$ là giao từng cặp của hai tập khoảng, và $\text{Gộp}$ hợp nhất các khoảng chồng lấn hoặc kề nhau nhưng giữ nguyên các khoảng hở thật. Về nguyên tắc, $\eff(v)$ có thể gồm nhiều khoảng rời nhau, chẳng hạn khi một đơn vị cấp trên bị tạm ngưng rồi tiếp tục có hiệu lực, nên định nghĩa giữ nguyên tập khoảng thay vì thu gọn thành một khoảng bao. Kho hiện tại chưa áp dụng thao tác tạm ngưng (Mục~\ref{sec:kg-l2}).
 
-Hình~\ref{fig:propagation} minh họa phép lan truyền trên một chuỗi phiên bản thuộc nhóm bãi bỏ qua đơn vị cha của ViLexTime (Mục~\ref{sec:data-stats}). Thông tư 14/2016/TT-NHNN bãi bỏ Điều~8 Thông tư 30/2014/TT-NHNN từ ngày 01/07/2016, nhưng không có lệnh nào nhắc tới khoản~4 của điều này. Do đó, phiên bản $v$ của khoản~4 có $W_v = [01/01/2015, \infty)$, và văn bản chứa nó chưa hết hiệu lực toàn bộ. Theo~\eqref{eq:eff}, $\eff(v) = \{W_v\} \sqcap \cov(\text{Điều 8}) = \{[01/01/2015, 01/07/2016)\}$. Tại mốc 30/06/2016, $v$ được giữ; tại mốc 01/07/2016, $v$ bị loại dù khoản~4 không có lệnh bãi bỏ riêng. Một bộ lọc chỉ xét $W_v$ sẽ vẫn giữ $v$ ở mốc sau.
+Hình~\ref{fig:propagation} minh họa phép lan truyền trên một chuỗi phiên bản thuộc nhóm bãi bỏ qua cấp trên của ViLexTime (Mục~\ref{sec:data-stats}). Thông tư 14/2016/TT-NHNN bãi bỏ Điều~8 Thông tư 30/2014/TT-NHNN từ ngày 01/07/2016, nhưng không có lệnh nào nhắc tới khoản~4 của điều này. Do đó, phiên bản $v$ của khoản~4 có $W_v = [01/01/2015, \infty)$, và văn bản chứa nó chưa hết hiệu lực toàn bộ. Theo~\eqref{eq:eff}, $\eff(v) = \{W_v\} \sqcap \cov(\text{Điều 8}) = \{[01/01/2015, 01/07/2016)\}$. Tại mốc 30/06/2016, $v$ được giữ; tại mốc 01/07/2016, $v$ bị loại dù khoản~4 không có lệnh bãi bỏ riêng. Một bộ lọc chỉ xét $W_v$ sẽ vẫn giữ $v$ ở mốc sau.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{diagram/Hinh3_4.pdf}
-\caption{Lan truyền hiệu lực từ Điều 8 xuống khoản 4 Thông tư 30/2014/TT-NHNN}
+\caption{Lan truyền hiệu lực từ Điều 8 xuống khoản 4 Thông tư \mbox{30/2014/TT-NHNN}}
 \label{fig:propagation}
 \end{figure}
 
@@ -393,7 +391,7 @@ Xét lần lượt các đơn vị từ gốc xuống dưới. Với đơn vị 
 Nếu $u$ không có lời văn riêng, theo~\eqref{eq:cov}, đơn vị kế thừa độ phủ của cấp trên. Khi đó $t \in \bigcup\cov(u) \iff \valid(u,t)$ theo~\eqref{eq:valid}. Nếu $u$ có lời văn riêng, xét một phiên bản $v \in V_u$. Theo~\eqref{eq:eff}, $t \in \bigcup\eff(v)$ khi và chỉ khi $t \in W_v$ và $\mathrm{up}(u,t)$ đúng. Do các phiên bản không chồng lấn, $t \in W_v$ tương đương với $\snap(u,t)=v$. Kết hợp hai điều kiện theo~\eqref{eq:valid} cho ta $\snap(u,t)=v \wedge \valid(u,t)$, đúng như mệnh đề. Lấy hợp trên các phiên bản của $u$ và lưu ý rằng phép $\text{Gộp}$ giữ nguyên hợp các khoảng, ta cũng được $t \in \bigcup\cov(u) \iff \valid(u,t)$. Như vậy điều kiện dùng cho bước quy nạp tiếp theo đúng trong cả hai trường hợp.
 \end{proof}
 
-Mệnh đề~\ref{prop:eff} là cơ sở để chuyển phép duyệt đồ thị thành một phép tra bảng: thay vì đi ngược lên cây cho mỗi ứng viên trong lúc trả lời, hệ thống lưu $\eff(v)$ vào một bảng khoảng và kiểm điều kiện $t \in \bigcup \eff(v)$ bằng một vị từ SQL ngay trong câu truy vấn truy xuất. Thuật toán~\ref{alg:propagate} cài đặt~\eqref{eq:eff}--\eqref{eq:cov} bằng đệ quy có ghi nhớ; mỗi đơn vị được tính một lần, nên chi phí tuyến tính theo số đơn vị và phiên bản của văn bản (bỏ qua chi phí giao khoảng, vốn nhỏ vì số khoảng trên mỗi đơn vị rất ít). Trường hợp phát hiện chu trình trong quan hệ cấp trên được báo lỗi thay vì bỏ qua.
+Mệnh đề~\ref{prop:eff} cho phép thay việc duyệt đồ thị bằng tra bảng. Hệ thống lưu $\eff(v)$ vào bảng hiệu lực và kiểm tra $t \in \bigcup \eff(v)$ bằng một điều kiện SQL ngay trong câu truy vấn truy xuất, không phải đi ngược lên cây cho từng ứng viên khi trả lời. Thuật toán~\ref{alg:propagate} cài đặt~\eqref{eq:eff}--\eqref{eq:cov} bằng đệ quy có ghi nhớ; mỗi đơn vị được tính một lần, nên chi phí tuyến tính theo số đơn vị và phiên bản của văn bản (bỏ qua chi phí giao khoảng, vốn nhỏ vì số khoảng trên mỗi đơn vị rất ít). Nếu quan hệ cấp trên có chu trình, thuật toán dừng và báo lỗi.
 
 \begin{algorithm}[htbp]
 \caption{Lan truyền hiệu lực trên cây của một văn bản (L3)}
@@ -440,76 +438,72 @@ Cây đơn vị của $d$ và chuỗi phiên bản $V_u$ của mỗi đơn vị 
 
 \paragraph{Bốn mức thông tin thời gian.} Gọi $\mathcal{C}$ là miền ứng viên của một hệ. Từ cùng kho, khóa luận định nghĩa bốn bộ lọc tương ứng bốn mức thông tin mà một hệ có thể dùng, mỗi mức thêm đúng một loại thông tin:
 \begin{align*}
-\mathcal{C}_t^{\mathrm{none}} &= \mathcal{C}, &
+\mathcal{C}_t^{\mathrm{none}} &= \mathcal{C},\\
 \mathcal{C}_t^{\mathrm{doc}} &= \{c \in \mathcal{C} : t \in W_{\mathrm{doc}(c)}\},\\
-\mathcal{C}_t^{\mathrm{ver}} &= \{v \in \mathcal{C} : t \in W_{\mathrm{doc}(v)} \cap W_v\}, &
+\mathcal{C}_t^{\mathrm{ver}} &= \{v \in \mathcal{C} : t \in W_{\mathrm{doc}(v)} \cap W_v\},\\
 \mathcal{C}_t^{\mathrm{prop}} &= \{v \in \mathcal{C} : t \in W_{\mathrm{doc}(v)} \wedge t \in \textstyle\bigcup \eff(v)\}.
 \end{align*}
-Trên tầng phiên bản, $\mathcal{C}_t^{\mathrm{prop}}$ chính là $\mathcal{V}_t$.
-Miền ứng viên có thể gồm ba loại đơn vị: \emph{đơn vị lời văn} $u \in \mathcal{U}^{A}$ của văn bản gốc (tầng A), \emph{phiên bản} $v \in \mathcal{V}$ của kho phiên bản (tầng B) và \emph{lệnh tác động} $\epsilon \in \mathcal{A}$, tức các câu lệnh sửa đổi, thay thế hoặc bãi bỏ trong văn bản tác động. Mỗi loại dùng một vị từ thời gian riêng:
+Trên tầng phiên bản, $\mathcal{C}_t^{\mathrm{prop}}$ chính là $\mathcal{V}_t$. Điều kiện $t \in W_{\mathrm{doc}(v)}$ trong $\mathcal{C}_t^{\mathrm{prop}}$ đã được bao hàm trong $\eff(v)$ theo~\eqref{eq:eff}; công thức ghi lại điều kiện này để bốn mức có cùng dạng.
+Miền ứng viên có thể gồm ba loại đơn vị: \emph{đơn vị lời văn} $u \in \mathcal{U}^{A}$ của văn bản gốc (tầng A), \emph{phiên bản} $v \in \mathcal{V}$ của kho phiên bản (tầng B) và \emph{lệnh tác động} $\epsilon \in \mathcal{A}$, tức các câu lệnh đọc được từ văn bản tác động, kể cả những lệnh chưa áp được vào chuỗi phiên bản (Bảng~\ref{tab:graphsize} chỉ đếm sự kiện đã áp dụng). Mỗi loại dùng một điều kiện thời gian riêng:
 \begin{itemize}
-  \item với $u \in \mathcal{U}^{A}$, chỉ có mức \texttt{doc}: $t \in W_{\mathrm{doc}(u)}$;
+  \item với $u \in \mathcal{U}^{A}$, mức có lọc duy nhất là \texttt{doc}: $t \in W_{\mathrm{doc}(u)}$;
   \item với $v \in \mathcal{V}$, cả bốn mức như công thức trên; hai mức \texttt{ver} và \texttt{prop} chỉ có nghĩa trên tầng này;
-  \item với $\epsilon \in \mathcal{A}$, ở mọi mức có lọc, lệnh được giữ khi $\tau_\epsilon \le t$, tức lệnh đã bắt đầu có hiệu lực. Lệnh vẫn được giữ khi văn bản tác động đã hết hiệu lực, vì kết quả của lệnh, tức một phiên bản mới hoặc một lần bãi bỏ, vẫn còn. Nếu không xác định được ngày có hiệu lực của lệnh, lệnh bị loại; hệ thống không lấy ngày của văn bản tác động để thay thế.
+  \item với $\epsilon \in \mathcal{A}$, ở mọi mức có lọc, lệnh được giữ khi $\tau_\epsilon \le t$, tức lệnh đã bắt đầu có hiệu lực. Theo quy ước của khóa luận, lệnh vẫn được giữ khi văn bản tác động đã hết hiệu lực, vì phiên bản mới hoặc lần bãi bỏ do lệnh tạo ra thường vẫn còn. Trường hợp chính lệnh sửa đổi bị bãi bỏ chưa được mô hình hóa riêng. Ngày $\tau_\epsilon$ đã được xác định ở tầng L2: ngày riêng nếu lệnh được thi hành muộn hơn, còn lại là ngày có hiệu lực của văn bản tác động. Lệnh không có $\tau_\epsilon$ thì bị loại khi lọc.
 \end{itemize}
-Vì mỗi mức giao thêm một điều kiện, ta có quan hệ lồng nhau $\mathcal{C}_t^{\mathrm{prop}} \subseteq \mathcal{C}_t^{\mathrm{ver}} \subseteq \mathcal{C}_t^{\mathrm{doc}} \subseteq \mathcal{C}_t^{\mathrm{none}}$ (hai mức sau xét trên tầng phiên bản). Quan hệ này được kiểm bằng chương trình trên các dòng thực của kho. Nhờ tính lồng nhau, chênh lệch giữa hai hệ chỉ khác nhau ở mức lọc có thể quy cho đúng loại thông tin được thêm, thay vì lẫn với ``thông tin khác'' (Chương~\ref{chap:method}). Bảng~\ref{tab:propagation} ở Mục~\ref{sec:e-rq3} so sánh ba mức \texttt{doc}, \texttt{ver} và \texttt{prop} trên các mẫu của ViLexTime cần truy theo chuỗi cấp trên, tức trường hợp mà chỉ phép lan truyền mới loại được lời văn đã hết hiệu lực.
+Vì mỗi mức giao thêm một điều kiện, ta có quan hệ lồng nhau $\mathcal{C}_t^{\mathrm{prop}} \subseteq \mathcal{C}_t^{\mathrm{ver}} \subseteq \mathcal{C}_t^{\mathrm{doc}} \subseteq \mathcal{C}_t^{\mathrm{none}}$ (\texttt{ver} và \texttt{prop} chỉ xét trên tầng phiên bản). Nhóm đã kiểm tra quan hệ này bằng chương trình trên một mẫu dòng của kho. Khi hai hệ chỉ khác nhau ở mức lọc, chênh lệch giữa chúng phản ánh loại thông tin thời gian được thêm vào (Chương~\ref{chap:method}). Bảng~\ref{tab:propagation} ở Mục~\ref{sec:e-rq3} so sánh ba mức \texttt{doc}, \texttt{ver} và \texttt{prop} trên các mẫu của ViLexTime cần truy theo chuỗi cấp trên, tức trường hợp mà chỉ phép lan truyền mới loại được lời văn đã hết hiệu lực.
 
-\section{Hai kho dữ liệu và chỉ mục truy xuất}
+\section{Hai tầng dữ liệu và chỉ mục truy xuất}
 \label{sec:kg-corpus}
 
-Từ cùng một tập văn bản đủ điều kiện, hệ thống xây dựng hai tầng dữ liệu phục vụ truy xuất (Bảng~\ref{tab:corpus}).
+Hệ thống xây dựng hai tầng dữ liệu phục vụ truy xuất (Bảng~\ref{tab:corpus}). Lời văn gốc và các phiên bản lấy từ 17.091 văn bản đủ điều kiện; tầng A có thêm câu lệnh của 242 văn bản khác.
 
 \begin{itemize}
-  \item \textbf{Tầng A (văn bản gốc).} Mỗi đơn vị mang lời văn lúc ban hành; các câu lệnh sửa đổi, bãi bỏ là những đơn vị truy xuất riêng. Một hệ dùng tầng A vẫn có thể lấy được câu lệnh đã viết ra phiên bản mới, nên không bị giới hạn ở lời văn ban đầu. Đây là tầng của các hệ đối chứng không có phiên bản.
-  \item \textbf{Tầng B (phiên bản).} Mỗi phiên bản là một đơn vị truy xuất mang lời văn đã hợp nhất cùng $W_v$, và bảng $\eff$ lưu các khoảng của Mục~\ref{sec:kg-pipeline}. Tầng B đem lại lợi ích của công đoạn ngoại tuyến; khi so sánh hai tầng cần nhận diện lợi ích này trước khi quy chênh lệch cho suy luận đồ thị trong lúc trả lời.
+  \item \textbf{Tầng A (văn bản gốc).} Mỗi đơn vị mang lời văn lúc ban hành; các câu lệnh sửa đổi, bãi bỏ là những đơn vị truy xuất riêng. Một hệ dùng tầng A vẫn có thể lấy được câu lệnh chứa lời văn mới, nên không bị giới hạn ở lời văn ban đầu. Đây là tầng của các hệ đối chứng không có phiên bản.
+  \item \textbf{Tầng B (phiên bản).} Mỗi phiên bản là một đơn vị truy xuất mang lời văn đã hợp nhất cùng $W_v$, và bảng hiệu lực lưu các khoảng $\eff(v)$ của Mục~\ref{sec:kg-pipeline}. Chênh lệch giữa một hệ dùng tầng A và một hệ dùng tầng B vì thế đã bao gồm lợi ích của việc hợp nhất lời văn từ trước, không thể quy hết cho cách truy xuất khi trả lời.
 \end{itemize}
 
 \begin{table}[htbp]
 \centering
-\caption{Quy mô corpus truy xuất của ViLexTime}
+\caption{Quy mô kho truy xuất của ViLexTime}
 \label{tab:corpus}
 \small
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lr@{}}
 \toprule
 Thành phần & Số lượng \\
 \midrule
-Văn bản sở hữu đơn vị corpus & 17.333 \\
+Văn bản có đơn vị trong kho truy xuất & 17.333 \\
 Đơn vị lời văn gốc (tầng A) & 1.455.372 \\
-Đơn vị câu lệnh sửa đổi hoặc bãi bỏ (tầng A) & 53.990 \\
+Đơn vị lệnh tác động (tầng A) & 53.990 \\
 Đơn vị phiên bản (tầng B) & 1.477.107 \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-Hệ thống dùng một tệp SQLite với chỉ mục toàn văn FTS5 để truy xuất từ vựng, bảng đơn vị và bảng khoảng hiệu lực $\eff$ để lọc theo thời gian, cùng các bảng cạnh để mở rộng truy xuất sang các nút lân cận. Vectơ nhúng của hai tầng được lưu trong hai ma trận riêng.
-
-Cách tổ chức này cho phép lọc và xếp hạng trong cùng một truy vấn, đồng thời cho phép dựng lại kho từ các tệp nguồn. Do phần lớn thông tin đồ thị đã được lưu thành bảng ở bước ngoại tuyến, hệ thống có thể dùng thông tin này khi trả lời mà không cần duyệt nhiều bước trên máy chủ đồ thị cho từng câu hỏi.
+Hệ thống dùng một tệp SQLite với chỉ mục toàn văn FTS5 để truy xuất từ vựng, bảng đơn vị và bảng hiệu lực để lọc theo thời gian, cùng cây điều khoản và mã đơn vị đích của từng lệnh để mở rộng truy xuất. Vectơ nhúng của hai tầng được lưu trong hai ma trận riêng. Nhờ vậy, hệ thống lọc và xếp hạng được trong cùng một truy vấn và không cần máy chủ đồ thị khi trả lời.
 
 \section{Kiểm chứng chất lượng của kho}
 \label{sec:kg-quality}
 
-Các phép kiểm dưới đây xem xét độ chính xác của sự kiện, độ phủ và mức độ khớp của lời văn. Mỗi kết quả cần được hiểu trong phạm vi của mẫu dùng cho phép kiểm đó.
+Các phép kiểm dưới đây xem xét độ chính xác của sự kiện, độ phủ và mức độ khớp của lời văn.
 
-\paragraph{Độ chính xác của sự kiện đã áp.} Trong mẫu 60 sự kiện đã áp dụng, kết quả kiểm tra thủ công ghi nhận 58 sự kiện đúng (96,7\%, khoảng tin cậy Wilson 95\% từ 88,6\% đến 99,1\%). Mẫu nhỏ này chỉ gồm các sự kiện đã áp dụng nên chỉ cho phép đánh giá độ chính xác trong nhóm đó. Việc đánh giá độ phủ cần một danh sách sự kiện để đối chiếu.
+\paragraph{Độ chính xác của sự kiện đã áp dụng.} Trong mẫu 60 sự kiện đã áp dụng, kết quả kiểm tra thủ công ghi nhận 58 sự kiện đúng (96,7\%, khoảng tin cậy Wilson 95\% từ 88,6\% đến 99,1\%). Mẫu chỉ gồm sự kiện đã áp dụng nên không cho biết độ phủ.
 
-\paragraph{Độ phủ so với danh sách của cổng.} Đối chiếu với danh sách điều khoản hết hiệu lực do cổng công bố, tầng L2 phục hồi được 5.007 trên 8.046 cặp (62,2\%). Hai số đo trên có mẫu số khác nhau, nên không được nhân với nhau để suy ra xác suất một điều khoản bất kỳ có lịch sử đúng.
+\paragraph{Độ phủ so với danh sách của cổng.} Đối chiếu với danh sách điều khoản hết hiệu lực do cổng công bố, tầng L2 tìm lại được 5.007 trên 8.046 cặp văn bản -- điều khoản (62,2\%). Tỷ lệ này và tỷ lệ 96,7\% ở trên tính trên hai tập khác nhau, nên không gộp được thành một con số chung về chất lượng kho.
 
-\paragraph{Đối chiếu với văn bản hợp nhất.} Trên 51 văn bản có văn bản hợp nhất đủ điều kiện so sánh, 5.762 trên 7.201 cặp lời văn khớp chính xác (80,0\%). Văn bản hợp nhất được tải từ cùng cổng, theo một quy trình biên tập khác; vì vậy đây là phép đối chiếu chéo trên phần quan sát được, không phải một nguồn độc lập hay một kiểm định pháp lý.
+\paragraph{Đối chiếu với văn bản hợp nhất.} Trên 51 văn bản có văn bản hợp nhất đủ điều kiện so sánh, 5.762 trên 7.201 cặp lời văn khớp chính xác (80,0\%). Văn bản hợp nhất được tải từ cùng cổng, theo một quy trình biên tập khác; vì vậy phép đối chiếu này giúp phát hiện sai lệch nhưng không thay được một nguồn độc lập.
 
-\paragraph{Phiếu kiểm nguồn 300 dòng.} Nhóm lấy mẫu phân tầng 200 sự kiện L2 theo thao tác và kết quả xử lý (68 đã áp dụng, 132 chưa áp dụng), đồng thời chọn có chủ đích 100 truy vấn để kiểm tra phiên bản tại một thời điểm.
+\paragraph{Phiếu kiểm nguồn 300 dòng.} Để kiểm tra cả những sự kiện chưa áp dụng được, nhóm lấy mẫu phân tầng 200 sự kiện L2 theo thao tác và kết quả xử lý (68 đã áp dụng, 132 chưa áp dụng), đồng thời chọn có chủ đích 100 truy vấn để kiểm tra phiên bản tại một thời điểm.
 
-Trong phiếu này, người kiểm tra đã trực tiếp đối chiếu nguồn cho 31 sự kiện đã áp dụng (27 đúng, 4 có lỗi) và 29 truy vấn (đều đúng). Tổng cộng 60 dòng này thuộc phép kiểm khác với mẫu 60 sự kiện dùng để tính tỷ lệ 58/60 ở trên. Kết quả của 169 sự kiện và 71 truy vấn còn lại mới là sơ bộ.
+Trong phiếu này, người kiểm tra đã trực tiếp đối chiếu nguồn cho 31 sự kiện đã áp dụng (27 đúng, 4 có lỗi) và 29 truy vấn (đều đúng). Tỷ lệ này thấp hơn mức 58/60 ở trên, nhưng hai mẫu được chọn khác nhau nên không gộp được. Với 169 sự kiện và 71 truy vấn còn lại, người kiểm tra chưa đối chiếu trực tiếp với nguồn, nên kết quả mới là sơ bộ.
 
-Tính cả phần sơ bộ, phiếu ghi nhận 79/200 sự kiện đúng, 44 có lỗi và 77 chưa đủ căn cứ. Riêng 68 sự kiện đã áp dụng có 63 đúng, 4 có lỗi và 1 chưa đủ căn cứ. Cả 100 truy vấn đều được ghi là đúng trên phiếu. Do số sự kiện lấy ở từng tầng không tỷ lệ với quy mô thực tế và truy vấn được chọn có chủ đích, các số liệu này chỉ mô tả mẫu kiểm tra.
+Trên phiếu, một sự kiện được ghi là đúng khi đơn vị đích, thao tác, lời văn trích và ngày hiệu lực đều khớp với văn bản nguồn, kể cả khi hệ thống chưa áp dụng được sự kiện đó. Tính cả phần sơ bộ, phiếu ghi nhận 79/200 sự kiện đúng, 44 có lỗi và 77 chưa đủ căn cứ. Riêng 68 sự kiện đã áp dụng có 63 đúng, 4 có lỗi và 1 chưa đủ căn cứ. Cả 100 truy vấn đều được ghi là đúng trên phiếu. Do số sự kiện lấy ở từng tầng không tỷ lệ với quy mô thực tế và truy vấn được chọn có chủ đích, các số liệu này chỉ mô tả mẫu kiểm tra.
 
-Trong bốn sự kiện đã áp dụng có lỗi trên phiếu, dòng số 48 phản ánh khác biệt giữa bản Công báo và bản scan. Nhóm ghi nhận khác biệt và giữ lời văn của kho ở dòng này. Qua đợt rà soát, nhóm bổ sung 3 phiên bản, sửa 150 khoảng hiệu lực và điều chỉnh 3 đơn vị câu lệnh. Các đơn vị được sửa đều nằm ngoài tập phiên bản đáp án và tập bằng chứng được chấp nhận của bộ dữ liệu.
+Trong bốn sự kiện đã áp dụng có lỗi, một trường hợp là do bản Công báo và bản quét khác nhau; nhóm giữ lời văn của kho ở trường hợp này. Qua đợt rà soát, nhóm bổ sung 3 phiên bản, sửa 150 khoảng hiệu lực và điều chỉnh 3 đơn vị câu lệnh. Đây là chỉnh sửa thủ công sau khi dựng, nên chạy lại quy trình từ văn bản nguồn không tự tạo ra các thay đổi này. Các đơn vị được sửa đều nằm ngoài tập phiên bản đáp án và tập căn cứ được chấp nhận của bộ dữ liệu.
 
-\paragraph{Đối chiếu trên mẫu chọn từ nguồn.} Để việc chọn mẫu độc lập với kho, nhãn và đầu ra của hệ thống, nhóm chọn ngẫu nhiên 24 nghị định từ danh mục của cổng nguồn, mỗi nghị định chọn một vị trí cấp Điều hoặc Khoản. Với từng vị trí, người kiểm dựng lại chuỗi sự kiện tính đến ngày 17/09/2026 từ văn bản ban hành và các văn bản tác động. Nguồn của từng mốc được ghi vào phiếu. Việc phân xử và khóa phiếu hoàn tất trước khi đối chiếu với kho.
+\paragraph{Đối chiếu trên mẫu chọn từ nguồn.} Để việc chọn mẫu độc lập với kho, nhãn và đầu ra của hệ thống, nhóm chọn ngẫu nhiên 24 nghị định của Chính phủ trong số đã tải về từ cổng, mỗi nghị định chọn một vị trí cấp điều hoặc khoản. Cách chọn này không đo được tỷ lệ văn bản gốc bị thiếu. Với từng vị trí, người kiểm tra dựng lại chuỗi sự kiện tính đến ngày 17/09/2026 từ văn bản ban hành và các văn bản tác động. Phiếu được phân xử và khóa trước khi đối chiếu với kho.
 
-Người kiểm xác định được 23/24 chuỗi. Chuỗi còn lại chưa rõ hiệu lực của văn bản quy định chi tiết khi luật được thay thế. Kho ghi đủ 19/23 chuỗi có thể đối chiếu. Hai chuỗi có trạng thái đúng nhưng sai ngày kết thúc. Ở trường hợp thứ nhất, kho lấy ngày có hiệu lực của văn bản thay thế dù điều khoản thi hành quy định một mốc khác. Ở trường hợp thứ hai, ngày trong kho bị ghi sai. Một chuỗi thiếu phiên bản vì kho chưa thu thập văn bản sửa đổi năm 2026, dẫn đến sai lời văn tại ngày hỏi. Ở chuỗi còn lại, cây cấu trúc của nguồn thiếu số điều nên kho không có vị trí cần tra. Nếu chỉ xét trạng thái tại ngày hỏi, kho ghi nhận đúng 22/23 trường hợp. Vì thí điểm chỉ xét một ngày tham chiếu, kết quả được báo cáo theo số trường hợp. Mục~\ref{sec:e-pilot} trình bày kết quả hỏi đáp trên cùng mẫu.
+Người kiểm tra xác định được 23/24 chuỗi. Chuỗi còn lại chưa rõ hiệu lực của văn bản quy định chi tiết khi luật được thay thế. Kho ghi đủ 19/23 chuỗi có thể đối chiếu. Hai chuỗi có trạng thái đúng nhưng sai ngày kết thúc. Ở trường hợp thứ nhất, kho lấy ngày có hiệu lực của văn bản thay thế dù điều khoản thi hành quy định một mốc khác. Ở trường hợp thứ hai, ngày trong kho bị ghi sai. Một chuỗi thiếu phiên bản vì kho chưa thu thập văn bản sửa đổi năm 2026, dẫn đến sai lời văn tại ngày hỏi. Ở chuỗi còn lại, cây cấu trúc của nguồn thiếu số điều nên kho không có vị trí cần tra. Nếu chỉ xét điều khoản còn hay hết hiệu lực tại ngày hỏi, không xét lời văn, kho ghi đúng 22/23 trường hợp. Mục~\ref{sec:e-pilot} trình bày kết quả hỏi đáp trên cùng mẫu.
 
-\paragraph{Giới hạn.} Trong lần dựng kho ban đầu (Bảng~\ref{tab:events}), 34.732 trong số 56.624 sự kiện (61,3\%) chưa được áp dụng. Số này gồm 982 sự kiện bị từ chối sau khi qua L2 và 33.750 sự kiện vẫn chưa áp dụng được trong nhóm cần xem lại. Các nguyên nhân thường gặp gồm không tìm thấy vị trí điều khoản đích, thiếu lời văn sau sửa đổi và cấu trúc không khớp (Mục~\ref{sec:kg-l2}). Khi một lần sửa đổi chưa được áp dụng, khoảng hiệu lực ghi trong kho có thể dài hơn thực tế, khiến bộ lọc vẫn chấp nhận lời văn cũ. Do kho dựa vào một nguồn duy nhất, sai sót về ngày hiệu lực hoặc cấp cấu trúc ở nguồn cũng ảnh hưởng đến đồ thị. Mô hình hiện chưa xử lý các quy tắc đặc thù như hiệu lực hồi tố hay việc áp dụng quy định có lợi hơn cho đối tượng bị xử phạt.
+\paragraph{Giới hạn.} Trong lần dựng kho ban đầu (Bảng~\ref{tab:events}), 34.732 trong số 56.624 sự kiện (61,3\%) chưa được áp dụng. Số này gồm 982 sự kiện bị từ chối sau khi qua L2 và 33.750 sự kiện vẫn chưa áp dụng được trong nhóm cần xem lại. Các lệnh bổ sung điều khoản mới cũng thuộc nhóm này, nên lời văn của điều khoản được bổ sung chủ yếu chỉ có trong câu lệnh ở tầng A. Khi một lần sửa đổi chưa được áp dụng, khoảng hiệu lực ghi trong kho có thể dài hơn thực tế, khiến bộ lọc vẫn chấp nhận lời văn cũ. Do kho dựa vào một nguồn duy nhất, sai sót về ngày hiệu lực hoặc cấp cấu trúc ở nguồn cũng ảnh hưởng đến đồ thị. Mô hình hiện chưa xử lý các quy tắc đặc thù như hiệu lực trở về trước hay việc áp dụng quy định có lợi hơn cho đối tượng bị xử phạt.
 
-Tầng L3 chỉ xét trong một văn bản, nên kho có thể giữ lại văn bản hướng dẫn đã hết hiệu lực theo khoản~2 Điều~57 Luật Ban hành văn bản quy phạm pháp luật mà cổng chưa cập nhật (Mục~\ref{sec:bg-law}), như chuỗi chưa xác định được ở mẫu 24 nghị định.
-
-Mẫu có chủ đích trên phiếu chưa thay được phép kiểm 100 truy vấn ở mốc ngẫu nhiên của đề cương. Kết quả chỉ mô tả từng mẫu, chưa đủ để đánh giá toàn kho.
+Tầng L3 chỉ lan truyền trong một văn bản. Khi văn bản được hướng dẫn hết hiệu lực, văn bản hướng dẫn cũng có thể hết hiệu lực theo, với quy tắc khác nhau qua các thời kỳ (Mục~\ref{sec:bg-law}). Nếu cổng chưa cập nhật trạng thái này, kho vẫn coi văn bản hướng dẫn là còn hiệu lực. Chuỗi chưa xác định được ở mẫu 24 nghị định thuộc trường hợp này. Các phép kiểm trong mục này mô tả từng mẫu và chưa đủ để ước lượng chất lượng của toàn kho.

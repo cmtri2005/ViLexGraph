@@ -62,6 +62,8 @@
 \settowidth\mylen{\bfseries\cftchappresnum\thechapter\cftpartaftersnum\ \ \ }
 \addtolength\cftpartnumwidth{\mylen}
 \cftsetindents{chap}{0pt}{\mylen}
+\setlength{\cftsecnumwidth}{2.7em}
+\setlength{\cfttabnumwidth}{2.7em}
 
 \setlength\headheight{32pt}
 
@@ -87,7 +89,12 @@
 \DefineBibliographyStrings{english}{and={và}}
 \DefineBibliographyStrings{english}{pages={trang}}
 \DefineBibliographyStrings{english}{in={trong}}
+\DefineBibliographyStrings{english}{page={trang}, url={[Trực tuyến]\adddot\addspace Địa chỉ}}
+% Mục đã có DOI thì không in thêm URL.
+\AtEveryBibitem{\iffieldundef{doi}{}{\clearfield{url}}}
+\hyphenation{ViHERMES ViLexGraph ViLexTime HippoRAG LightRAG GraphRAG TempLAMA VersionRAG}
 
+\renewcommand*{\mkpagegrouped}[1]{#1}
 \addbibresource{references.bib}
 % Giữ nguyên chữ hoa của tiêu đề như trong references.bib (số hiệu văn bản, tên riêng).
 \DeclareFieldFormat{titlecase}{#1}
@@ -173,9 +180,9 @@
 \newcommand{\sys}[1]{\texttt{#1}}
 % Tên hiển thị của các hệ (đổi tên tại đây, áp dụng cho toàn bộ khóa luận)
 \newcommand{\SysOurs}{ViLexGraph}
-\newcommand{\SysOursNoExp}{ViLexGraph w/o mở rộng đồ thị}
-\newcommand{\SysOursNoVer}{ViLexGraph w/o kiểm chứng}
-\newcommand{\SysOursNoFilter}{ViLexGraph w/o lọc thời gian}
+\newcommand{\SysOursNoExp}{ViLexGraph bỏ mở rộng đồ thị}
+\newcommand{\SysOursNoVer}{ViLexGraph bỏ kiểm chứng}
+\newcommand{\SysOursNoFilter}{ViLexGraph bỏ lọc thời gian}
 \newcommand{\SysOursRepeal}{ViLexGraph + thông báo bãi bỏ}
 \newcommand{\SysLLM}{Chỉ LLM}
 \newcommand{\SysBMctx}{BM25 (kèm tiêu đề)}
@@ -191,7 +198,7 @@
 \newcommand{\SysVerFilter}{Versioned RAG + lọc phiên bản}
 \newcommand{\SysVerProp}{Versioned RAG + lọc lan truyền}
 \newcommand{\SysOracle}{Oracle (phiên bản đúng)}
-\newcommand{\SysOracleNow}{Oracle (phiên bản hiện hành)}
+\newcommand{\SysOracleNow}{Oracle (phiên bản cuối trong kho)}
 \newcommand{\valid}{\mathrm{valid}}
 \newcommand{\snap}{\mathrm{snapshot}}
 \newcommand{\eff}{\mathrm{Eff}}
@@ -227,11 +234,11 @@
                           {\csname RIGHT\string#1\endcsname*}%
 }}}
 
-\renewcommand{\chaptermark}[1]{\markboth{\scshape\MakeLowercase{
-  \ifnum\c@secnumdepth > \m@ne \@chapapp\ \protect\resizebox{!}{1.2ex}{\thechapter}.\ \fi #1}}{}}
+\renewcommand{\chaptermark}[1]{\markboth{\small
+  \ifnum\c@secnumdepth > \m@ne \@chapapp\ \thechapter.\ \fi #1}{}}
 
-\renewcommand{\sectionmark}[1]{\markboth{\scshape\MakeLowercase{
-  \ifnum\c@secnumdepth > \m@ne \protect\resizebox{!}{1.2ex}{\thesection}.\ \fi #1}}{}}
+\renewcommand{\sectionmark}[1]{\markboth{\small
+  \ifnum\c@secnumdepth > \m@ne \thesection.\ \fi #1}{}}
 
 \makeatother
 
@@ -240,6 +247,12 @@
 
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{3}
+
+% Cho phép hình và bảng lớn đứng cùng trang với lời văn, tránh trang thưa.
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.7}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.85}
 
 \begin{document}
 

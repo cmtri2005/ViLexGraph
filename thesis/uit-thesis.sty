@@ -81,8 +81,8 @@
 	    \includegraphics[scale=0.1]{misc/uit_logo.pdf}
 	\end{figure}
 	\vspace*{5ex}
-	{{\textbf{\@author}}\par
-	{\textbf{\@authorsecond}}\par
+	{{\textbf{\@author{} -- \mssvone}}\par
+	{\textbf{\@authorsecond{} -- \mssvsecond}}\par
 	\vspace*{9ex}}
     {{\textbf{\@thesistitle}}\par
     \vspace*{2ex}}
@@ -91,7 +91,7 @@
     \vspace*{7.5ex}
     {{\textbf{\@degree}}\par}
     \vspace*{6ex}
-	{{\textbf{\@supervisor}}\par\vspace*{15mm}} 
+	{{\textbf{\@supervisor}}\par\vspace*{5mm}} 
 	\vfill
 	{{\textbf{\@degreedate}}}
     \vspace{0ex}
@@ -135,6 +135,7 @@
 }
 
 \def\afterpreface{
+    \renewcommand{\footrulewidth}{0pt}% các trang đầu không đánh số nên bỏ vạch chân trang
     \pagestyle{customfancy}
     
     % UIT Phụ lục 2: các trang trước Tóm tắt không đánh số, nên không đưa vào mục lục.
@@ -159,6 +160,7 @@
 
     % Đánh số Ả-rập bắt đầu từ trang Tóm tắt và chạy liên tục sang các chương.
     \cleardoublepage
+    \renewcommand{\footrulewidth}{1pt}
     \pagenumbering{arabic}
     \phantomsection
     \addcontentsline{toc}{chapter}{Tóm tắt khóa luận}
